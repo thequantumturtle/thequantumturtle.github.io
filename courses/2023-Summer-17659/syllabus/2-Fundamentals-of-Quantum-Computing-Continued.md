@@ -20,7 +20,7 @@ image: DALLE_2023_prompt_mysterious_and_futuristic_visualization_of_quantum_qubi
 - [Blue Book](https://www.amazon.com/Quantum-Computing-Computer-Scientists-Yanofsky/dp/0521879965)
   This book provides a comprehensive explanation of how to conceptualize Quantum Computers. It is especially beneficial for those who may not feel confident with the mathematical aspects of the subject. The initial chapters offer valuable insights to establish a solid foundation.
 
-- [Gentle Book](http://mmrc.amss.cas.cn/tlb/201702/W020170224608150244118.pdf)
+- [Gentle Book](https://mitpress.mit.edu/9780262526678/quantum-computing/)
   This book takes a computer science-oriented approach to quantum computers. It is highly recommended for individuals who aspire to conduct research in the field. The content explores various aspects of quantum computing from a computer science perspective and serves as an interesting resource for gaining a deeper understanding.
 
 ### Notes
