@@ -10,8 +10,8 @@ layout: default
   .course-page__title { font-size: clamp(1.8rem, 4vw, 2.65rem); line-height: 1.18; letter-spacing: -.025em; margin: 0; }
   .course-page__instructors { font-size: 1rem; margin: .75rem 0 0; color: #555c62; }
   .course-page__instructors a { font-weight: 600; text-underline-offset: .15em; }
-  .course-page__paths { margin-top: .9rem; }
-  .course-page__paths a { min-height: 44px; }
+  .course-page__paths { display: flex; flex-wrap: wrap; column-gap: 1.1rem; margin-top: .55rem; }
+  .course-page__paths a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; text-decoration: underline; text-underline-offset: .15em; }
   .course-page__summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, .7fr); gap: 1.25rem 2rem; padding: 1.25rem 0 1.5rem; border-bottom: 1px solid #e6e8ea; margin-bottom: 1.5rem; }
   .course-page__facts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-content: start; }
   .course-page__fact { min-width: 12rem; }
@@ -45,7 +45,7 @@ layout: default
     <div class="course-page__eyebrow">Carnegie Mellon University {% if page.course_term %}&middot; {{ page.course_term }}{% elsif page.type and page.date %}&middot; {{ page.type | escape }} {{ page.date | date: "%Y" }}{% endif %}</div>
     <h1 class="course-page__title">{{ page.title | escape }}</h1>
     {% if page.course_paths and page.course_paths.size > 0 %}
-    <nav class="course-page__links course-page__paths" aria-label="Find information for you">
+    <nav class="course-page__paths" aria-label="On this course page">
       {% for path in page.course_paths %}<a href="{{ path.url | escape }}">{{ path.label | escape }}</a>{% endfor %}
     </nav>
     {% endif %}
