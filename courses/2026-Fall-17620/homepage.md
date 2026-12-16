@@ -44,7 +44,7 @@ Course resources and assignments will be shared here and on Canvas.
 ### Books and additional reading
 - [Practical Quantum Machine Learning and Quantum Optimization](https://www.amazon.com/Practical-Quantum-Machine-Learning-Optimization/dp/1804613835)
 - [Machine Learning with Quantum Computers](https://link.springer.com/book/10.1007/978-3-030-83098-4)
-- [A Gentle Introduction to Quantum Computing](http://mmrc.amss.cas.cn/tlb/201702/W020170224608150244118.pdf)
+- [A Gentle Introduction to Quantum Computing](https://mitpress.mit.edu/9780262526678/quantum-computing/)
 
 ## Class schedule
 

@@ -16,7 +16,7 @@ title: Introduction
 
 #### Extra Reading:
 - [ML w/ QC](https://link.springer.com/book/10.1007/978-3-030-83098-4)    
-- [Gentle Book](http://mmrc.amss.cas.cn/tlb/201702/W020170224608150244118.pdf)    
+- [Gentle Book](https://mitpress.mit.edu/9780262526678/quantum-computing/)
     A very computer science take on quantum computers. A good read if you are hoping to do research.
 
 ### Summary

@@ -38,8 +38,7 @@ Students will gain familiarity with current universal gate quantum computing too
 #### Extra Reading:
 - [Blue Book](https://www.amazon.com/Quantum-Computing-Computer-Scientists-Yanofsky/dp/0521879965)  
   This book gives a great explanation on how to conceptualize Quantum Computers. First few chapters are great if you don't feel confident with the math.
-- [Gentle Book](http://mmrc.amss.cas.cn/tlb/201702/W020170224608150244118.pdf)  
-  A very computer science take on quantum computers. A good read if you are hoping to do research.
+- [*Quantum Computing: A Gentle Introduction*](https://mitpress.mit.edu/9780262526678/quantum-computing/) by Eleanor G. Rieffel and Wolfgang H. Polak. A computer science introduction to quantum computing.
 
 ## Grading
 30% Homeworks, 30% Group Project, 10% Participation, 30% weekly quizzes.
