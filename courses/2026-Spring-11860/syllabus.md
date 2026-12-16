@@ -38,14 +38,12 @@ Python, Jupyter Notebooks, Linear Algebra. Students do not need prior quantum me
 
 ## Required and Recommended Reading
 **Main Book (recommended)**  
-- *Programming Quantum Computers* (Johnston, Harrigan, and Gimeno-Segovia)  
-  O'Reilly Online: https://learning.oreilly.com/library/view/programming-quantum-computers/9781492039679/
+- [*Programming Quantum Computers*](https://www.oreilly.com/library/view/programming-quantum-computers/9781492039679/) (Johnston, Harrigan, and Gimeno-Segovia)
 
 **Additional Reading**
 - *Quantum Computing for Computer Scientists* (Yanofsky and Mannucci)  
   https://www.amazon.com/Quantum-Computing-Computer-Scientists-Yanofsky/dp/0521879965
-- *Quantum Computing: A Gentle Introduction* (Rieffel and Polak)  
-  https://mitpress.mit.edu/9780262526678/quantum-computing/
+- [*Quantum Computing: A Gentle Introduction*](https://mitpress.mit.edu/9780262526678/quantum-computing/) (Rieffel and Polak)
 
 ## Course Materials and Communication
 - **Canvas**: Homework, assignments, and course materials will be posted on Canvas.  
