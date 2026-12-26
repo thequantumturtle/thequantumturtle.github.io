@@ -82,6 +82,24 @@ author_profile: false
 .chsh-after-match>summary,.chsh-advanced>summary,.chsh-bottom summary{font-weight:800;cursor:pointer}
 .chsh-puzzle{margin-top:12px}.chsh-bottom{font-size:.95rem}.chsh button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
+
+/* Feedback motion is triggered by actual player actions, never a simulated signal. */
+.chsh-referee{margin:10px auto;text-align:center;border:1px dashed #b99e79;border-radius:12px;padding:9px;background:#fff8ed;font-size:.78rem;font-weight:850;letter-spacing:.06em;color:#594c39}
+.chsh-referee span{display:block;font-size:.78rem;font-weight:500;letter-spacing:normal;margin-top:2px}
+.chsh-round-feedback{min-height:2rem;text-align:center;border-radius:11px;background:#ede4d3;color:#493a29;font-weight:800;padding:9px 12px;margin:10px 0}
+.chsh-round-feedback.chsh-win{background:#d9eddd;color:#205038}
+.chsh-round-feedback.chsh-loss{background:#f9e4da;color:#843f2d}
+.chsh-round-feedback.chsh-locked{background:#dfece6;color:#315c47}
+.chsh-playing .chsh-player{border-color:#527c68}
+#chsh-classical .chsh-grid{grid-template-rows:repeat(2,auto);grid-auto-flow:column}
+.chsh button.chsh-answer-flip{animation:chsh-card-flip .34s ease-in-out}
+.chsh-feedback-enter{animation:chsh-spotlight .42s ease-out both}
+.chsh-reveal-bit{animation:chsh-deal .44s ease-out both}
+@keyframes chsh-card-flip{0%{transform:scaleX(1)}48%{transform:scaleX(.18)}100%{transform:scaleX(1)}}
+@keyframes chsh-spotlight{0%{opacity:.3;transform:translateY(7px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes chsh-deal{0%{opacity:.3;transform:translateY(-10px) scale(.82)}70%{transform:translateY(2px) scale(1.09)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:630px){#chsh-classical .chsh-grid{grid-auto-flow:row;grid-template-rows:none}}
+@media(prefers-reduced-motion:reduce){.chsh button.chsh-answer-flip,.chsh-feedback-enter,.chsh-reveal-bit{animation:none!important}}
 </style>
 <div class="chsh" id="chsh">
 <p class="qt-kicker">The Quantum Turtle · Quantum Play Lab</p>
@@ -89,25 +107,20 @@ author_profile: false
 <p class="chsh-intro">Can two players beat the best classical strategy without talking? Play the CHSH game with classical answers or measurements on an entangled pair. Discover why entanglement changes the odds.</p>
 <div class="chsh-board">
 <div class="chsh-board-header"><span>COOPERATE · NO COMMUNICATION</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
+<div class="chsh-referee" id="chsh-referee" aria-label="Referee">REFEREE <span>Two independent questions, one for each player</span></div>
 <div class="chsh-players">
 <section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice</h2><p>Receives x and responds with a</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
 <section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob</h2><p>Receives y and responds with b</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
 </div>
 
+<div id="chsh-round-feedback" class="chsh-round-feedback" aria-live="off">Agree on a strategy together, then face the referee.</div>
 <div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
 <p class="chsh-status" role="status" aria-live="polite" id="chsh-status">Choose a strategy, then start a match.</p>
 <div class="chsh-toolbar">
-<button type="button" id="chsh-round">Play one round</button>
+<button type="button" id="chsh-round">Try a practice round</button>
 
 <button type="button" id="chsh-reset">Clear results</button>
 </div>
-
-<section class="chsh-match" aria-label="Match play">
-<h3>Take on the referee</h3>
-<p class="chsh-instruction">Commit to a strategy, then play a fixed match. The referee draws two fresh independent random questions each round. Settings are locked during the match.</p>
-<div class="chsh-match-controls"><label for="chsh-match-length"><strong>Match length</strong></label><select id="chsh-match-length"><option value="10">10 rounds</option><option value="25" selected>25 rounds</option><option value="100">100 rounds</option></select><button type="button" id="chsh-match-start">Start match</button></div>
-<p class="chsh-match-progress" id="chsh-match-progress" role="status" aria-live="polite">Choose a strategy to begin.</p>
-</section>
 
 <div id="chsh-setup">
 <div class="chsh-modes" role="group" aria-label="Select game mode">
@@ -118,8 +131,8 @@ author_profile: false
 <p class="chsh-instruction" id="chsh-instruction">Alice and Bob agree on their answers before receiving random questions. During a round they cannot communicate.</p>
 <p class="chsh-rule">Your mission: give matching answers, except when both questions are 1.</p>
 <div class="chsh-config" id="chsh-classical">
-<h3>Agree on a strategy before the questions arrive</h3>
-<p class="chsh-instruction">Choose the bit each player returns for each possible question. Try different answer combinations, then commit to your strategy before the referee asks questions.</p>
+<h3>Step 1 · Agree on both players' strategies</h3>
+<p class="chsh-instruction">You control both teammates during setup. Each answer is a fixed rule: when Alice or Bob sees 0 or 1, they return the bit you choose. The rules are locked during a match.</p>
 <div class="chsh-grid">
 <div class="chsh-choice"><label for="chsh-ca0">Alice: x = 0</label><button id="chsh-ca0" type="button" data-classical="a0" aria-label="Alice's answer when x is zero: 0">0</button></div>
 <div class="chsh-choice"><label for="chsh-ca1">Alice: x = 1</label><button id="chsh-ca1" type="button" data-classical="a1" aria-label="Alice's answer when x is one: 0">0</button></div>
@@ -139,6 +152,14 @@ author_profile: false
 <div class="chsh-toolbar"><button type="button" id="chsh-optimal">Load optimal CHSH angles</button></div>
 </div>
 </div><!-- end setup -->
+<section class="chsh-match" aria-label="Match play">
+<h3>Step 2 · Lock the plan and face the referee</h3>
+<p class="chsh-instruction">Commit to a strategy, then play a fixed match. The referee draws two fresh independent random questions each round. Settings are locked during the match.</p>
+<div class="chsh-match-controls"><label for="chsh-match-length"><strong>Match length</strong></label><select id="chsh-match-length"><option value="10">10 rounds</option><option value="25" selected>25 rounds</option><option value="100">100 rounds</option></select><button type="button" id="chsh-match-start">Lock strategy &amp; start match</button></div>
+<p class="chsh-match-progress" id="chsh-match-progress" role="status" aria-live="polite">Choose a strategy to begin.</p>
+</section>
+
+
 <details class="chsh-after-match" id="chsh-reveal" hidden><summary>Discover why the classical strategy has a limit</summary>
 <section class="chsh-puzzle" id="chsh-puzzle" aria-label="Classical strategy analysis">
 <h3>Can one classical strategy win all four questions?</h3>
@@ -197,7 +218,7 @@ function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
  matchStarted=false;matchFinished=false;matchLength=0;el("chsh-reveal").open=false;
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
- ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";render();
+ ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
 function render(){
  root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
@@ -209,8 +230,8 @@ function render(){
  el("chsh-match-start").disabled=locked;
  el("chsh-batch").disabled=locked;
  el("chsh-round").disabled=matchFinished;
- el("chsh-round").textContent=locked?"Play next round":"Play one round";
- el("chsh-match-start").textContent=matchFinished?"Match completed":"Start match";
+ el("chsh-round").textContent=locked?"Reveal next round":matchFinished?"Match complete":"Try a practice round";
+ el("chsh-match-start").textContent=matchFinished?"Match completed":"Lock strategy & start match";
  el("chsh-match-progress").textContent=locked?"Match: "+played+" / "+matchLength+" rounds · "+wins+" wins":matchFinished?"Match complete: "+wins+" wins out of "+played+". Change your strategy and try again, or clear results.":"Choose a strategy to begin.";
  el("chsh-reveal").hidden=!(isClassical&&matchFinished);
  el("chsh-setup").hidden=locked;
@@ -218,6 +239,8 @@ function render(){
  el("chsh-score-round").textContent=played+" / "+(matchLength||Number(el("chsh-match-length").value));
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
+ root.classList.toggle("chsh-playing",locked);
+ el("chsh-referee").querySelector("span").textContent=locked?"Questions are dealt independently; no messages cross between the players.":"Two independent questions, one for each player";
  el("chsh-puzzle").hidden=!isClassical;
  if(isClassical){
   const grid=el("chsh-puzzle-grid");grid.replaceChildren();
@@ -275,6 +298,14 @@ function play(n){
  }
  el("chsh-x").textContent=last.x;el("chsh-y").textContent=last.y;
  el("chsh-a").textContent=last.a;el("chsh-b").textContent=last.b;
+ const feedback=el("chsh-round-feedback");
+ feedback.className="chsh-round-feedback";
+ void feedback.offsetWidth; // restart a brief, accessible feedback animation
+ feedback.textContent=last.won?"WIN · Both answers satisfy the referee's rule.":"LOSS · The answers did not satisfy this question pair.";
+ feedback.classList.add(last.won?"chsh-win":"chsh-loss","chsh-feedback-enter");
+ ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{
+  const node=el(id);node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");
+ });
  el("chsh-status").textContent=(n===1?"Last round: ":"Last of "+n.toLocaleString()+" rounds: ")+(last.won?"WIN":"LOSS")+" · "+(last.a^last.b)+" = "+(last.x&last.y)+". "+wins.toLocaleString()+" wins out of "+played.toLocaleString()+".";
  if(matchStarted&&played>=matchLength){matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). Theoretical expectation: "+pct(predicted())+". A short match can exceed a theoretical limit through chance.";}
  render();
@@ -285,7 +316,8 @@ root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
  if(mode==="challenge")quantum={a0:0,a1:0,b0:0,b1:0};
  reset("Strategy changed. Results start fresh so comparisons stay fair.");
 }));
-root.querySelectorAll("[data-classical]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.classical;classical[k]^=1;reset("Classical answers changed. Results cleared.");}));
+root.querySelectorAll("[data-classical]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.classical;classical[k]^=1;reset("Classical answers changed. Results cleared.");
+ b.classList.remove("chsh-answer-flip");void b.offsetWidth;b.classList.add("chsh-answer-flip");}));
 root.querySelectorAll("[data-angle]").forEach(input=>input.addEventListener("input",()=>{
  quantum[input.dataset.angle]=Number(input.value);
  reset("Measurement settings changed. Results cleared.");
@@ -295,6 +327,8 @@ el("chsh-match-start").addEventListener("click",()=>{
  if(matchStarted||matchFinished)return;
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  matchLength=Number(el("chsh-match-length").value);matchStarted=true;el("chsh-lab").open=false;
+ el("chsh-round-feedback").textContent="STRATEGIES LOCKED · The referee is ready to deal.";
+ el("chsh-round-feedback").className="chsh-round-feedback chsh-locked chsh-feedback-enter";
  el("chsh-status").textContent="Strategy committed. Play the next round. Settings are locked until the match ends or you clear results.";
  render();
 });
