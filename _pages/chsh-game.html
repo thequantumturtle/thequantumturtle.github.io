@@ -385,6 +385,8 @@ root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListe
 }));
 el("chsh-guided-start").addEventListener("click",()=>{
  if(planStep!==planSequence.length)return;
+ root.dataset.planStep="playing";
+ el("chsh-guided-plan").hidden=true;
  el("chsh-match-start").click();
  el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
 });
