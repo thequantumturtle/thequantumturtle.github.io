@@ -83,6 +83,25 @@ author_profile: false
 .chsh-puzzle{margin-top:12px}.chsh-bottom{font-size:.95rem}.chsh button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
 
+/* The first visit is a guided story, not a dashboard. */
+.chsh[data-intro-step="0"] .chsh-board,.chsh[data-intro-step="1"] .chsh-board,.chsh[data-intro-step="2"] .chsh-board,
+.chsh[data-intro-step="0"] .chsh-bottom,.chsh[data-intro-step="1"] .chsh-bottom,.chsh[data-intro-step="2"] .chsh-bottom{display:none}
+#chsh-welcome[hidden]{display:none}
+.chsh-welcome{background:#f8f1e3;border:4px solid #a97444;border-radius:23px;box-shadow:0 7px 0 #8b5f39;padding:clamp(18px,4vw,35px);text-align:center;max-width:700px;margin:20px auto 28px}
+.chsh-welcome-step{font-size:.78rem;letter-spacing:.12em;font-weight:850;color:#806140;margin:0 0 15px}
+.chsh-welcome h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:12px 0;color:#30493d}
+.chsh-welcome>p:not(.chsh-welcome-step){max-width:520px;line-height:1.6;margin:10px auto 20px}
+.chsh-welcome-scene{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,25px);min-height:130px}
+.chsh-welcome-person{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:42%;font-size:.88rem}
+.chsh-welcome-avatar{display:grid;place-items:center;width:clamp(62px,14vw,92px);height:clamp(62px,14vw,92px);border-radius:50%;background:#39725a;color:white;font-size:2.5rem;font-weight:850;box-shadow:0 5px 0 #244c39}
+#chsh-intro-bob .chsh-welcome-avatar{background:#477e9c;box-shadow:0 5px 0 #2d5268}
+.chsh-welcome-connector{font-size:1.8rem;font-weight:850;color:#9e7446}
+.chsh-welcome button{background:#365d49;border:2px solid #294a38;color:#fff;border-radius:14px;padding:14px 25px;min-height:52px;font-size:1.08rem;font-weight:850;min-width:min(100%,230px)}
+.chsh-welcome button:hover{background:#28513b}
+.chsh-welcome button:focus-visible{outline:3px solid #1a4b79;outline-offset:4px}
+.chsh-welcome[data-scene="1"] #chsh-intro-bob,.chsh-welcome[data-scene="2"] #chsh-intro-connector{animation:chsh-welcome-appear .5s ease-out both}
+@keyframes chsh-welcome-appear{from{opacity:.2;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.chsh-welcome[data-scene="1"] #chsh-intro-bob,.chsh-welcome[data-scene="2"] #chsh-intro-connector{animation:none}}
 /* Feedback motion is triggered by actual player actions, never a simulated signal. */
 .chsh-referee{margin:10px auto;text-align:center;border:1px dashed #b99e79;border-radius:12px;padding:9px;background:#fff8ed;font-size:.78rem;font-weight:850;letter-spacing:.06em;color:#594c39}
 .chsh-referee span{display:block;font-size:.78rem;font-weight:500;letter-spacing:normal;margin-top:2px}
@@ -107,10 +126,21 @@ author_profile: false
 .chsh-answer-hint{font-size:.86rem;color:#4d6456}#chsh-answer-panel[hidden]{display:none}
 @media(max-width:630px){.chsh-players{grid-template-columns:repeat(2,minmax(0,1fr))}.chsh-player h2{font-size:1rem}.chsh-player p{font-size:.78rem}.chsh-bit{display:block}}
 </style>
-<div class="chsh" id="chsh">
+<div class="chsh" id="chsh" data-intro-step="0">
 <p class="qt-kicker">The Quantum Turtle · Quantum Play Lab</p>
 <h1>Alice &amp; Bob's Quantum Challenge</h1>
-<p class="chsh-intro"><strong>You are Alice.</strong> Bob is your computer teammate. Plan together, then answer the referee without seeing Bob’s private question.</p>
+<p class="chsh-intro">A cooperative game about winning together when you cannot communicate.</p>
+<section id="chsh-welcome" class="chsh-welcome" aria-label="Game introduction">
+ <p id="chsh-welcome-step" class="chsh-welcome-step">01 · YOUR ROLE</p>
+ <div class="chsh-welcome-scene" aria-hidden="true">
+  <div class="chsh-welcome-person" id="chsh-intro-alice"><span class="chsh-welcome-avatar">A</span><strong>You are Alice</strong></div>
+  <span class="chsh-welcome-connector" id="chsh-intro-connector">?</span>
+  <div class="chsh-welcome-person" id="chsh-intro-bob"><span class="chsh-welcome-avatar">B</span><strong>Bob, your teammate</strong></div>
+ </div>
+ <h2 id="chsh-welcome-title">You are Alice.</h2>
+ <p id="chsh-welcome-description">Bob will be your teammate. Together, you will try to beat a referee, but once the questions arrive, you cannot talk to each other.</p>
+ <button type="button" id="chsh-welcome-next">Meet Bob</button>
+</section>
 <div class="chsh-board">
 <div class="chsh-board-header"><span>YOU ARE ALICE · BOB IS YOUR TEAMMATE</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
 <div class="chsh-referee" id="chsh-referee" aria-label="Referee">REFEREE <span>Two independent questions, one for each player</span></div>
@@ -210,6 +240,34 @@ author_profile: false
 "use strict";
 const root=document.getElementById("chsh");if(!root)return;
 const el=id=>document.getElementById(id);
+let introStep=0;
+const welcomeScenes=[
+ {step:"01 · YOUR ROLE",title:"You are Alice.",description:"Bob will be your teammate. Together, you will try to beat a referee, but once the questions arrive, you cannot talk to each other.",button:"Meet Bob",connector:"?"},
+ {step:"02 · YOUR TEAMMATE",title:"Meet Bob.",description:"Bob is your computer teammate. Before the game, you and Bob can agree on a plan for either possible question. After you separate, Bob follows that plan on his own.",button:"Meet the referee",connector:"Together"},
+ {step:"03 · THE CHALLENGE",title:"The referee has two questions.",description:"You and Bob each receive a private question: 0 or 1. Give the same answer unless both questions are 1, when your answers must differ. You won't know Bob's question when you answer.",button:"Plan with Bob",connector:"No talking"}
+];
+function showIntroduction(){
+ const scene=welcomeScenes[introStep];
+ root.dataset.introStep=String(introStep);
+ el("chsh-welcome").dataset.scene=String(introStep);
+ if(introStep>=welcomeScenes.length){el("chsh-welcome").hidden=true;return;}
+ el("chsh-welcome").hidden=false;
+ el("chsh-welcome-step").textContent=scene.step;
+ el("chsh-welcome-title").textContent=scene.title;
+ el("chsh-welcome-description").textContent=scene.description;
+ el("chsh-welcome-next").textContent=scene.button;
+ el("chsh-intro-connector").textContent=scene.connector;
+}
+el("chsh-welcome-next").addEventListener("click",()=>{
+ if(introStep>=welcomeScenes.length)return;
+ introStep++;
+ showIntroduction();
+ if(introStep===welcomeScenes.length){
+  el("chsh-classical").scrollIntoView({block:"nearest",behavior:"auto"});
+  el("chsh-ca0").focus({preventScroll:true});
+ }
+});
+showIntroduction();
 let mode="classical";
 let classical={a0:0,a1:0,b0:0,b1:0};
 let quantum={a0:0,a1:45,b0:22.5,b1:-22.5};
