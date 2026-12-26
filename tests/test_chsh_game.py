@@ -27,10 +27,25 @@ with sync_playwright() as pw:
     page.locator("#chsh-welcome-next").click()
     assert page.locator("#chsh-welcome").is_hidden()
     assert page.locator(".chsh-board").is_visible()
+    assert page.locator("#chsh-guided-plan").is_visible()
+    assert page.locator("#chsh-modes").count() == 0  # mode choice is not a first action
+    assert page.locator(".chsh-modes").is_hidden()
+    assert page.locator("#chsh-classical").is_hidden()
+    assert "Bob receives 0" in page.locator("#chsh-guided-prompt").inner_text()
+    for step, answer in enumerate(("1", "0", "1", "0")):
+        assert f"{step + 1} OF 4" in page.locator("#chsh-guided-step").inner_text()
+        page.locator('[data-plan-answer="' + answer + '"]').click()
+        assert "answer " + answer in page.locator("#chsh-guided-confirmation").inner_text()
+    assert page.locator("#chsh-guided-summary").is_visible()
+    assert "question 0 → 1" in page.locator("#chsh-guided-summary-text").inner_text()
+    assert page.locator("#chsh-match-start").is_hidden()
+    page.locator("#chsh-guided-review").click()
     assert page.locator("#chsh-classical").is_visible()
     # After the guided intro, planning must visually precede the playing board.
     assert page.locator("#chsh-setup").bounding_box()["y"] < page.locator(".chsh-referee").bounding_box()["y"]
     assert page.locator(".chsh-match").bounding_box()["y"] < page.locator(".chsh-players").bounding_box()["y"]
+    for key in ("a0", "b0"):
+        page.locator("#chsh-c" + key).click()
     assert page.locator("#chsh-expected").text_content() == "75.00%"
     assert page.locator("#chsh-bound").text_content() == "75.00%"
     assert page.locator("#chsh-count").text_content() == "0 rounds"
@@ -176,6 +191,19 @@ with sync_playwright() as pw:
     for _ in range(3):
         phone.locator("#chsh-welcome-next").click()
     assert phone.locator(".chsh-board").is_visible()
+    assert phone.locator("#chsh-guided-plan").is_visible()
+    assert phone.locator(".chsh-modes").is_hidden()
+    for _ in range(4):
+        phone.locator('[data-plan-answer="0"]').click()
+    assert phone.locator("#chsh-guided-start").is_visible()
+    phone.locator("#chsh-guided-start").click()
+    assert phone.locator("#chsh-guided-plan").is_hidden()
+    assert phone.locator(".chsh-referee").is_visible()
+    assert phone.locator("#chsh-match-start").is_disabled()
+    assert phone.locator("#chsh-setup").is_hidden()
+    phone.locator("#chsh-reset").click()
+    assert phone.locator("#chsh-setup").is_visible()
+    phone.locator("#chsh-guided-review").click() if phone.locator("#chsh-guided-review").is_visible() else None
     assert phone.locator("#chsh-setup").bounding_box()["y"] < phone.locator(".chsh-referee").bounding_box()["y"]
     assert phone.locator(".chsh-match").bounding_box()["y"] < phone.locator(".chsh-players").bounding_box()["y"]
     phone.locator('[data-mode="quantum"]').click()
