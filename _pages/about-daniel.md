@@ -10,6 +10,9 @@ author_profile: false
     <p class="qt-kicker">About</p>
     <h1>The hard part isn’t always building the technology. It’s knowing when and how to use it.</h1>
     <p class="qt-lede">I’m Daniel Justice. I teach quantum computing at Carnegie Mellon University and work across quantum computing, software engineering, machine learning, and emerging technology.</p>
+    <div class="qt-actions">
+      <a class="qt-button qt-button--primary" href="mailto:djustice@andrew.cmu.edu">Email: djustice@andrew.cmu.edu</a>
+    </div>
   </section>
 
   <section class="qt-section qt-about-copy">
