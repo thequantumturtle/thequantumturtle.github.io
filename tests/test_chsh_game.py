@@ -31,9 +31,18 @@ with sync_playwright() as pw:
     page.evaluate("Math.random = () => 0.99")
     page.locator("#chsh-round").click()
     assert page.locator("#chsh-x").inner_text() == "1"
+    assert page.locator("#chsh-y").inner_text() == "?"
+    assert page.locator("#chsh-a").inner_text() == "?"
+    assert page.locator("#chsh-b").inner_text() == "?"
+    assert page.locator("#chsh-answer-panel").is_visible()
+    assert page.locator("#chsh-round").is_disabled()
+    assert page.locator("#chsh-count").text_content() == "0 rounds"
+    assert "Only Alice sees" in page.locator("#chsh-round-feedback").inner_text()
+    page.locator('[data-alice-answer="0"]').click()
     assert page.locator("#chsh-y").inner_text() == "1"
     assert page.locator("#chsh-a").inner_text() == "0"
     assert page.locator("#chsh-b").inner_text() == "0"
+    assert page.locator("#chsh-answer-panel").is_hidden()
     assert "LOSS" in page.locator("#chsh-status").inner_text()
     assert "LOSS" in page.locator("#chsh-round-feedback").inner_text()
     assert "chsh-loss" in page.locator("#chsh-round-feedback").get_attribute("class")
@@ -100,13 +109,20 @@ with sync_playwright() as pw:
     page.locator("#chsh-match-length").select_option("10")
     page.locator("#chsh-match-start").click()
     assert page.locator("#chsh-setup").is_hidden()
-    assert "STRATEGIES LOCKED" in page.locator("#chsh-round-feedback").inner_text()
+    assert "SEPARATED" in page.locator("#chsh-round-feedback").inner_text()
     assert page.locator("#chsh-ca0").is_disabled()
+    assert "Alice (you)" in page.locator(".chsh-player").first.inner_text()
+    assert "Bob (computer)" in page.locator(".chsh-player").nth(1).inner_text()
     assert page.locator('[data-mode="quantum"]').is_disabled()
     assert page.locator("#chsh-match-length").is_disabled()
     assert page.locator("#chsh-batch").is_disabled()
     for round_number in range(1, 11):
         page.locator("#chsh-round").click()
+        assert page.locator("#chsh-y").inner_text() == "?"
+        assert page.locator("#chsh-answer-panel").is_visible()
+        assert page.locator("#chsh-count").text_content() == f"{round_number - 1} round" + ("" if round_number == 2 else "s")
+        x = page.locator("#chsh-x").inner_text()
+        page.locator('[data-alice-answer="' + page.locator("#chsh-c" + "a" + x).text_content() + '"]').click()
         assert page.locator("#chsh-count").text_content() == f"{round_number} round" + ("" if round_number == 1 else "s")
     assert "MATCH COMPLETE" in page.locator("#chsh-status").inner_text()
     assert page.locator("#chsh-reveal").is_visible()
