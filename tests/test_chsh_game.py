@@ -11,6 +11,23 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(page_path.resolve().as_uri())
+    # First-time visitor sees a single guided call to action.
+    assert page.locator("#chsh-welcome").is_visible()
+    assert page.locator("#chsh-welcome-next").inner_text() == "Meet Bob"
+    assert page.locator(".chsh-board").is_hidden()
+    assert page.locator("#chsh-lab").is_hidden()
+    page.locator("#chsh-welcome-next").click()
+    assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text()
+    assert page.locator("#chsh-welcome-next").inner_text() == "Meet the referee"
+    assert page.locator(".chsh-board").is_hidden()
+    page.locator("#chsh-welcome-next").click()
+    assert "referee has two questions" in page.locator("#chsh-welcome-title").inner_text()
+    assert page.locator("#chsh-welcome-next").inner_text() == "Plan with Bob"
+    assert page.locator(".chsh-board").is_hidden()
+    page.locator("#chsh-welcome-next").click()
+    assert page.locator("#chsh-welcome").is_hidden()
+    assert page.locator(".chsh-board").is_visible()
+    assert page.locator("#chsh-classical").is_visible()
     assert page.locator("#chsh-expected").text_content() == "75.00%"
     assert page.locator("#chsh-bound").text_content() == "75.00%"
     assert page.locator("#chsh-count").text_content() == "0 rounds"
@@ -151,6 +168,11 @@ with sync_playwright() as pw:
     phone_errors = []
     phone.on("pageerror", lambda e: phone_errors.append(str(e)))
     phone.goto(page_path.resolve().as_uri())
+    assert phone.locator("#chsh-welcome-next").inner_text() == "Meet Bob"
+    assert phone.locator(".chsh-board").is_hidden()
+    for _ in range(3):
+        phone.locator("#chsh-welcome-next").click()
+    assert phone.locator(".chsh-board").is_visible()
     phone.locator('[data-mode="quantum"]').click()
     phone.locator("#chsh-round").click()
     assert phone.locator("#chsh-count").text_content() == "1 round"
