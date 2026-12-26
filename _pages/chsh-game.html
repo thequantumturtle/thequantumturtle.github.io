@@ -393,7 +393,7 @@ el("chsh-guided-start").addEventListener("click",()=>{
 el("chsh-guided-review").addEventListener("click",()=>{
  root.dataset.planStep="review";
  el("chsh-guided-plan").hidden=true;
- el("chsh-match").scrollIntoView({block:"nearest",behavior:"auto"});
+ root.querySelector(".chsh-match").scrollIntoView({block:"nearest",behavior:"auto"});
 });
 let introStep=0;
 const welcomeScenes=[
