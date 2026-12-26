@@ -17,7 +17,13 @@ with sync_playwright() as pw:
     assert page.locator("#chsh .chsh-players").count() == 1
     assert page.locator("#chsh-score-round").inner_text() == "0 / 25"
     assert page.locator("#chsh-reveal").is_hidden()
+    assert page.locator("#chsh-setup").is_visible()
+    assert page.locator("#chsh-setup").evaluate("(el) => el.compareDocumentPosition(document.querySelector('.chsh-match')) & Node.DOCUMENT_POSITION_FOLLOWING") != 0
+    assert "Agree on a strategy together" in page.locator("#chsh-round-feedback").inner_text()
     assert page.locator("#chsh-lab").is_visible()
+    if errors:
+        print("PAGE ERROR DETAILS:", repr(errors))
+        print("PAGE SCRIPT INFO:", page.evaluate("() => [...document.scripts].map(s => ({src:s.src, len:s.textContent.length, tail:s.textContent.slice(-140)}))"))
     assert not errors, repr(errors)
 
     # Deterministic classical strategy: zero output loses only on x=y=1.
@@ -29,9 +35,13 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-a").inner_text() == "0"
     assert page.locator("#chsh-b").inner_text() == "0"
     assert "LOSS" in page.locator("#chsh-status").inner_text()
+    assert "LOSS" in page.locator("#chsh-round-feedback").inner_text()
+    assert "chsh-loss" in page.locator("#chsh-round-feedback").get_attribute("class")
+    assert "chsh-reveal-bit" in page.locator("#chsh-x").get_attribute("class")
     assert page.locator("#chsh-actual").text_content() == "0.00%"
 
     page.locator("#chsh-ca0").click()
+    assert "chsh-answer-flip" in page.locator("#chsh-ca0").get_attribute("class")
     assert page.locator("#chsh-count").text_content() == "0 rounds"
     assert page.locator("#chsh-expected").text_content() == "25.00%"
     page.locator("#chsh-ca0").click()
@@ -90,6 +100,7 @@ with sync_playwright() as pw:
     page.locator("#chsh-match-length").select_option("10")
     page.locator("#chsh-match-start").click()
     assert page.locator("#chsh-setup").is_hidden()
+    assert "STRATEGIES LOCKED" in page.locator("#chsh-round-feedback").inner_text()
     assert page.locator("#chsh-ca0").is_disabled()
     assert page.locator('[data-mode="quantum"]').is_disabled()
     assert page.locator("#chsh-match-length").is_disabled()
@@ -130,6 +141,9 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-score-wins").is_visible()
     assert phone.locator("#chsh-players").count() == 0  # class-based player grid
     assert phone.locator(".chsh-players").is_visible()
+    assert phone.locator("#chsh-round-feedback").is_visible()
+    phone.emulate_media(reduced_motion="reduce")
+    assert phone.locator("#chsh-round-feedback").evaluate("(el) => getComputedStyle(el).animationName") == "none"
     assert not phone_errors, repr(phone_errors)
     browser.close()
     print("PASS CHSH: classical logic, quantum bound and sampling, angle inputs, challenge and mobile")
