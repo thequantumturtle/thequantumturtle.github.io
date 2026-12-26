@@ -83,6 +83,81 @@ author_profile: false
 .chsh-puzzle{margin-top:12px}.chsh-bottom{font-size:.95rem}.chsh button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
 
+/* A focused conversation precedes strategy editor and the referee board. */
+.chsh-guided-plan{background:#fff8ea;border:2px solid #cbb491;border-radius:17px;padding:clamp(14px,3vw,24px);margin:8px 0 16px;scroll-margin-top:115px}
+.chsh-guided-step{font-size:.8rem;letter-spacing:.08em;font-weight:850;color:#816041}
+.chsh-guided-speech{display:flex;align-items:flex-start;gap:12px;margin:16px 0;background:#e6f0e9;border-radius:15px;padding:13px}
+.chsh-guided-speech p{margin:0;line-height:1.5;font-weight:650}
+.chsh-guided-avatar{flex:none;display:grid;place-items:center;width:49px;height:49px;border-radius:50%;background:#447c9a;color:white;font-size:1.6rem;font-weight:800}
+.chsh-guided-choices{display:flex;gap:12px;margin:15px 0}
+.chsh-guided-choices button,#chsh-guided-start{min-height:55px;padding:12px 18px;border-radius:12px;border:2px solid #315a45;background:#365d49;color:#fff;font-weight:800}
+.chsh-guided-choices button{flex:1;font-size:1.08rem}
+.chsh-guided-choices button:hover,#chsh-guided-start:hover{background:#254a36}
+#chsh-guided-review{display:block;margin-top:12px;padding:10px;border:1px solid #b49d7c;border-radius:10px;background:#fff8ed;color:#4f3f2d}
+.chsh-guided-confirmation{min-height:1.3em;font-weight:700;color:#2d6546}
+#chsh-guided-summary[hidden],.chsh-guided-choices[hidden],#chsh-guided-prompt[hidden],#chsh-guided-plan[hidden]{display:none}
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-modes,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-modes,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-modes,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-modes,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-modes,
+.chsh[data-intro-step="3"][data-plan-step="0"] #chsh-instruction,
+.chsh[data-intro-step="3"][data-plan-step="1"] #chsh-instruction,
+.chsh[data-intro-step="3"][data-plan-step="2"] #chsh-instruction,
+.chsh[data-intro-step="3"][data-plan-step="3"] #chsh-instruction,
+.chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-instruction,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-rule,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-rule,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-rule,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-rule,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-rule,
+.chsh[data-intro-step="3"][data-plan-step="0"] #chsh-classical,
+.chsh[data-intro-step="3"][data-plan-step="1"] #chsh-classical,
+.chsh[data-intro-step="3"][data-plan-step="2"] #chsh-classical,
+.chsh[data-intro-step="3"][data-plan-step="3"] #chsh-classical,
+.chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-classical,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-match,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-match,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-match,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-match,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-match,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-referee,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-referee,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-referee,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-referee,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-referee,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-players,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-players,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-players,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-players,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-players,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-scoreboard,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-scoreboard,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-scoreboard,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-scoreboard,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-scoreboard,
+.chsh[data-intro-step="3"][data-plan-step="0"] .chsh-board>.chsh-toolbar,
+.chsh[data-intro-step="3"][data-plan-step="1"] .chsh-board>.chsh-toolbar,
+.chsh[data-intro-step="3"][data-plan-step="2"] .chsh-board>.chsh-toolbar,
+.chsh[data-intro-step="3"][data-plan-step="3"] .chsh-board>.chsh-toolbar,
+.chsh[data-intro-step="3"][data-plan-step="complete"] .chsh-board>.chsh-toolbar,
+.chsh[data-intro-step="3"][data-plan-step="0"] #chsh-status,
+.chsh[data-intro-step="3"][data-plan-step="1"] #chsh-status,
+.chsh[data-intro-step="3"][data-plan-step="2"] #chsh-status,
+.chsh[data-intro-step="3"][data-plan-step="3"] #chsh-status,
+.chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-status,
+.chsh[data-intro-step="3"][data-plan-step="0"] #chsh-round-feedback,
+.chsh[data-intro-step="3"][data-plan-step="1"] #chsh-round-feedback,
+.chsh[data-intro-step="3"][data-plan-step="2"] #chsh-round-feedback,
+.chsh[data-intro-step="3"][data-plan-step="3"] #chsh-round-feedback,
+.chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-round-feedback,
+.chsh[data-intro-step="3"][data-plan-step="0"] #chsh-lab,
+.chsh[data-intro-step="3"][data-plan-step="1"] #chsh-lab,
+.chsh[data-intro-step="3"][data-plan-step="2"] #chsh-lab,
+.chsh[data-intro-step="3"][data-plan-step="3"] #chsh-lab,
+.chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-lab{display:none}
+.chsh[data-plan-step="complete"] #chsh-guided-start{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.chsh-guided-confirmation{animation:none!important}}
 /* Story first, then strategy planning, then the board. The DOM still keeps its stable IDs. */
 .chsh-board{display:flex;flex-direction:column}
 .chsh-board-header{order:0}
@@ -181,6 +256,23 @@ author_profile: false
 </div>
 
 <div id="chsh-setup">
+<section id="chsh-guided-plan" class="chsh-guided-plan" aria-label="Plan with Bob">
+ <p class="chsh-guided-step" id="chsh-guided-step">04 · PLAN WITH BOB · 1 OF 4</p>
+ <div class="chsh-guided-speech"><span class="chsh-guided-avatar" aria-hidden="true">B</span><p id="chsh-bob-says" aria-live="polite">Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?</p></div>
+ <h3 id="chsh-guided-prompt">Bob receives 0. What should he answer?</h3>
+ <div class="chsh-guided-choices" id="chsh-guided-choices">
+  <button type="button" data-plan-answer="0">Answer 0</button>
+  <button type="button" data-plan-answer="1">Answer 1</button>
+ </div>
+ <p id="chsh-guided-confirmation" class="chsh-guided-confirmation" aria-live="polite"></p>
+ <div id="chsh-guided-summary" hidden>
+  <h3>Your agreed strategy</h3>
+  <p id="chsh-guided-summary-text"></p>
+  <p>When you separate, Bob will follow his two rules. You will answer using only Alice's question.</p>
+  <button type="button" id="chsh-guided-start">Separate and start the match</button>
+  <button type="button" id="chsh-guided-review">Review strategy or explore quantum mode</button>
+ </div>
+</section>
 <div class="chsh-modes" role="group" aria-label="Select game mode">
 <button type="button" data-mode="classical" aria-pressed="true">Classical strategy</button>
 <button type="button" data-mode="quantum" aria-pressed="false">Quantum strategy</button>
@@ -256,6 +348,53 @@ author_profile: false
 "use strict";
 const root=document.getElementById("chsh");if(!root)return;
 const el=id=>document.getElementById(id);
+let planStep=0;
+const planSequence=[
+ {key:"b0",player:"Bob",question:0,speech:"Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?"},
+ {key:"b1",player:"Bob",question:1,speech:"Bob: Great. Now, what should I answer if the referee gives me question 1?"},
+ {key:"a0",player:"Alice",question:0,speech:"Bob: Now let's plan your answers, Alice. What will you say if your question is 0?"},
+ {key:"a1",player:"Alice",question:1,speech:"Bob: One last choice. What will you answer if your question is 1?"}
+];
+function renderPlan(){
+ const complete=planStep>=planSequence.length;
+ root.dataset.planStep=complete?"complete":String(planStep);
+ el("chsh-guided-summary").hidden=!complete;
+ el("chsh-guided-choices").hidden=complete;
+ el("chsh-guided-prompt").hidden=complete;
+ el("chsh-guided-step").textContent=complete?"04 · PLAN COMPLETE":"04 · PLAN WITH BOB · "+(planStep+1)+" OF 4";
+ if(complete){
+  el("chsh-bob-says").textContent="Bob: We have our plan! Once we separate, I won't be able to tell you what question I receive.";
+  el("chsh-guided-summary-text").textContent="Bob: question 0 → "+classical.b0+", question 1 → "+classical.b1+". Alice: question 0 → "+classical.a0+", question 1 → "+classical.a1+".";
+ }else{
+  const item=planSequence[planStep];
+  el("chsh-bob-says").textContent=item.speech;
+  el("chsh-guided-prompt").textContent=item.player+" receives "+item.question+". What should "+(item.player==="Bob"?"he":"you")+" answer?";
+ }
+}
+root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListener("click",()=>{
+ if(planStep>=planSequence.length||introStep<welcomeScenes.length)return;
+ const item=planSequence[planStep],answer=Number(button.dataset.planAnswer);
+ classical[item.key]=answer;
+ reset("Strategy updated. No rounds have been played.");
+ planStep++;
+ el("chsh-guided-confirmation").textContent=(item.player==="Bob"?"Bob: Got it! ":"Agreed! ")+(item.player==="Bob"?"I'll":"You'll")+" answer "+answer+" when "+(item.player==="Bob"?"my":"your")+" question is "+item.question+".";
+ el("chsh-guided-confirmation").classList.remove("chsh-feedback-enter");
+ void el("chsh-guided-confirmation").offsetWidth;
+ el("chsh-guided-confirmation").classList.add("chsh-feedback-enter");
+ renderPlan();
+}));
+el("chsh-guided-start").addEventListener("click",()=>{
+ if(planStep!==planSequence.length)return;
+ root.dataset.planStep="playing";
+ el("chsh-guided-plan").hidden=true;
+ el("chsh-match-start").click();
+ el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+});
+el("chsh-guided-review").addEventListener("click",()=>{
+ root.dataset.planStep="review";
+ el("chsh-guided-plan").hidden=true;
+ root.querySelector(".chsh-match").scrollIntoView({block:"nearest",behavior:"auto"});
+});
 let introStep=0;
 const welcomeScenes=[
  {step:"01 · YOUR ROLE",title:"You are Alice.",description:"Bob will be your teammate. Together, you will try to beat a referee, but once the questions arrive, you cannot talk to each other.",button:"Meet Bob",connector:"?"},
@@ -279,9 +418,11 @@ el("chsh-welcome-next").addEventListener("click",()=>{
  introStep++;
  showIntroduction();
  if(introStep===welcomeScenes.length){
-  el("chsh-setup").scrollIntoView({block:"start",behavior:"auto"});
+  renderPlan();
+  el("chsh-guided-plan").scrollIntoView({block:"start",behavior:"auto"});
   el("chsh-setup").setAttribute("tabindex","-1");
-  el("chsh-setup").focus({preventScroll:true});
+  el("chsh-guided-plan").setAttribute("tabindex","-1");
+  el("chsh-guided-plan").focus({preventScroll:true});
  }
 });
 showIntroduction();
