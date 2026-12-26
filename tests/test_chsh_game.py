@@ -28,6 +28,9 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-welcome").is_hidden()
     assert page.locator(".chsh-board").is_visible()
     assert page.locator("#chsh-classical").is_visible()
+    # After the guided intro, planning must visually precede the playing board.
+    assert page.locator("#chsh-setup").bounding_box()["y"] < page.locator(".chsh-referee").bounding_box()["y"]
+    assert page.locator(".chsh-match").bounding_box()["y"] < page.locator(".chsh-players").bounding_box()["y"]
     assert page.locator("#chsh-expected").text_content() == "75.00%"
     assert page.locator("#chsh-bound").text_content() == "75.00%"
     assert page.locator("#chsh-count").text_content() == "0 rounds"
@@ -173,6 +176,8 @@ with sync_playwright() as pw:
     for _ in range(3):
         phone.locator("#chsh-welcome-next").click()
     assert phone.locator(".chsh-board").is_visible()
+    assert phone.locator("#chsh-setup").bounding_box()["y"] < phone.locator(".chsh-referee").bounding_box()["y"]
+    assert phone.locator(".chsh-match").bounding_box()["y"] < phone.locator(".chsh-players").bounding_box()["y"]
     phone.locator('[data-mode="quantum"]').click()
     phone.locator("#chsh-round").click()
     assert phone.locator("#chsh-count").text_content() == "1 round"
