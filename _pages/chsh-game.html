@@ -100,19 +100,31 @@ author_profile: false
 @keyframes chsh-deal{0%{opacity:.3;transform:translateY(-10px) scale(.82)}70%{transform:translateY(2px) scale(1.09)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:630px){#chsh-classical .chsh-grid{grid-auto-flow:row;grid-template-rows:none}}
 @media(prefers-reduced-motion:reduce){.chsh button.chsh-answer-flip,.chsh-feedback-enter,.chsh-reveal-bit{animation:none!important}}
+.chsh-answer-panel{margin:12px 0;padding:16px;background:#e4eee6;border:2px solid #648b72;border-radius:14px}
+.chsh-answer-panel h3{margin:0 0 6px;color:#294e3b}.chsh-answer-panel p{margin:5px 0 12px}
+.chsh-answer-buttons{display:flex;gap:10px}.chsh-answer-buttons button{flex:1;min-height:54px;background:#365d49;color:white;border:2px solid #254532;border-radius:12px;font-size:1.15rem;font-weight:800}
+.chsh-answer-buttons button:hover{background:#274d37}.chsh-answer-buttons button:focus-visible{outline:3px solid #12487a;outline-offset:3px}
+.chsh-answer-hint{font-size:.86rem;color:#4d6456}#chsh-answer-panel[hidden]{display:none}
+@media(max-width:630px){.chsh-players{grid-template-columns:repeat(2,minmax(0,1fr))}.chsh-player h2{font-size:1rem}.chsh-player p{font-size:.78rem}.chsh-bit{display:block}}
 </style>
 <div class="chsh" id="chsh">
 <p class="qt-kicker">The Quantum Turtle · Quantum Play Lab</p>
 <h1>Alice &amp; Bob's Quantum Challenge</h1>
-<p class="chsh-intro">Can two players beat the best classical strategy without talking? Play the CHSH game with classical answers or measurements on an entangled pair. Discover why entanglement changes the odds.</p>
+<p class="chsh-intro"><strong>You are Alice.</strong> Bob is your computer teammate. Plan together, then answer the referee without seeing Bob’s private question.</p>
 <div class="chsh-board">
-<div class="chsh-board-header"><span>COOPERATE · NO COMMUNICATION</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
+<div class="chsh-board-header"><span>YOU ARE ALICE · BOB IS YOUR TEAMMATE</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
 <div class="chsh-referee" id="chsh-referee" aria-label="Referee">REFEREE <span>Two independent questions, one for each player</span></div>
 <div class="chsh-players">
-<section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice</h2><p>Receives x and responds with a</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
-<section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob</h2><p>Receives y and responds with b</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
+<section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
+<section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob (computer)</h2><p>His question stays hidden until you answer.</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
 </div>
 
+<section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
+<h3>You are Alice. What will you answer?</h3>
+<p>Only your question is visible. Bob also has a private question and cannot tell you what it is.</p>
+<div class="chsh-answer-buttons"><button type="button" data-alice-answer="0">Answer 0</button><button type="button" data-alice-answer="1">Answer 1</button></div>
+<p id="chsh-planned-answer" class="chsh-answer-hint"></p>
+</section>
 <div id="chsh-round-feedback" class="chsh-round-feedback" aria-live="off">Agree on a strategy together, then face the referee.</div>
 <div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
 <p class="chsh-status" role="status" aria-live="polite" id="chsh-status">Choose a strategy, then start a match.</p>
@@ -131,8 +143,8 @@ author_profile: false
 <p class="chsh-instruction" id="chsh-instruction">Alice and Bob agree on their answers before receiving random questions. During a round they cannot communicate.</p>
 <p class="chsh-rule">Your mission: give matching answers, except when both questions are 1.</p>
 <div class="chsh-config" id="chsh-classical">
-<h3>Step 1 · Agree on both players' strategies</h3>
-<p class="chsh-instruction">You control both teammates during setup. Each answer is a fixed rule: when Alice or Bob sees 0 or 1, they return the bit you choose. The rules are locked during a match.</p>
+<h3>Step 1 · Agree on your rules with Bob</h3>
+<p class="chsh-instruction">Before separation, decide what Alice and Bob plan to answer for questions 0 and 1. Bob follows his plan automatically. During a round, you choose Alice’s answer without seeing Bob’s question.</p>
 <div class="chsh-grid">
 <div class="chsh-choice"><label for="chsh-ca0">Alice: x = 0</label><button id="chsh-ca0" type="button" data-classical="a0" aria-label="Alice's answer when x is zero: 0">0</button></div>
 <div class="chsh-choice"><label for="chsh-ca1">Alice: x = 1</label><button id="chsh-ca1" type="button" data-classical="a1" aria-label="Alice's answer when x is one: 0">0</button></div>
@@ -153,8 +165,8 @@ author_profile: false
 </div>
 </div><!-- end setup -->
 <section class="chsh-match" aria-label="Match play">
-<h3>Step 2 · Lock the plan and face the referee</h3>
-<p class="chsh-instruction">Commit to a strategy, then play a fixed match. The referee draws two fresh independent random questions each round. Settings are locked during the match.</p>
+<h3>Step 2 · Separate and play as Alice</h3>
+<p class="chsh-instruction">Agree on the plan first. After separation, you'll see only Alice's question. Choose your answer, then the referee reveals Bob's question and checks your team's result.</p>
 <div class="chsh-match-controls"><label for="chsh-match-length"><strong>Match length</strong></label><select id="chsh-match-length"><option value="10">10 rounds</option><option value="25" selected>25 rounds</option><option value="100">100 rounds</option></select><button type="button" id="chsh-match-start">Lock strategy &amp; start match</button></div>
 <p class="chsh-match-progress" id="chsh-match-progress" role="status" aria-live="polite">Choose a strategy to begin.</p>
 </section>
@@ -201,7 +213,7 @@ const el=id=>document.getElementById(id);
 let mode="classical";
 let classical={a0:0,a1:0,b0:0,b1:0};
 let quantum={a0:0,a1:45,b0:22.5,b1:-22.5};
-let matchLength=0, matchStarted=false, matchFinished=false;
+let matchLength=0, matchStarted=false, matchFinished=false, pendingQuestion=null;
 let wins=0,played=0,pairs=[{wins:0,played:0},{wins:0,played:0},{wins:0,played:0},{wins:0,played:0}];
 const optimum={a0:0,a1:45,b0:22.5,b1:-22.5};
 function correlation(x,y){
@@ -216,31 +228,35 @@ function probability(x,y){
 function predicted(){let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=probability(x,y);return total/4;}
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
- matchStarted=false;matchFinished=false;matchLength=0;el("chsh-reveal").open=false;
+ matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
 function render(){
  root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
  const isClassical=mode==="classical";
- const locked=matchStarted;
+ const locked=matchStarted||pendingQuestion!==null;
  root.querySelectorAll("[data-mode], [data-classical], [data-angle]").forEach(control=>control.disabled=locked);
  el("chsh-optimal").disabled=locked;
  el("chsh-match-length").disabled=locked;
  el("chsh-match-start").disabled=locked;
  el("chsh-batch").disabled=locked;
- el("chsh-round").disabled=matchFinished;
- el("chsh-round").textContent=locked?"Reveal next round":matchFinished?"Match complete":"Try a practice round";
+ el("chsh-round").disabled=matchFinished||pendingQuestion!==null;
+ el("chsh-round").textContent=isClassical?(matchFinished?"Match complete":pendingQuestion?"Choose your answer above":matchStarted?"Deal my question":"Try a practice question"):(matchStarted?"Reveal next round":matchFinished?"Match complete":"Try a practice round");
  el("chsh-match-start").textContent=matchFinished?"Match completed":"Lock strategy & start match";
  el("chsh-match-progress").textContent=locked?"Match: "+played+" / "+matchLength+" rounds · "+wins+" wins":matchFinished?"Match complete: "+wins+" wins out of "+played+". Change your strategy and try again, or clear results.":"Choose a strategy to begin.";
  el("chsh-reveal").hidden=!(isClassical&&matchFinished);
+ el("chsh-answer-panel").hidden=!(isClassical&&pendingQuestion!==null);
+ if(isClassical&&pendingQuestion!==null){
+  el("chsh-planned-answer").textContent="Your pre-agreed plan for x = "+pendingQuestion.x+" was answer "+classical["a"+pendingQuestion.x]+". You can choose either answer, but Bob's question is private.";
+ }
  el("chsh-setup").hidden=locked;
  el("chsh-mode-badge").textContent=isClassical?"Classical challenge":mode==="challenge"?"Quantum discovery":"Quantum challenge";
  el("chsh-score-round").textContent=played+" / "+(matchLength||Number(el("chsh-match-length").value));
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
  root.classList.toggle("chsh-playing",locked);
- el("chsh-referee").querySelector("span").textContent=locked?"Questions are dealt independently; no messages cross between the players.":"Two independent questions, one for each player";
+ el("chsh-referee").querySelector("span").textContent=pendingQuestion?"Bob also has a private question. No messages may cross.":locked?"Questions are dealt independently; no messages cross between the players.":"Two independent questions, one for each player";
  el("chsh-puzzle").hidden=!isClassical;
  if(isClassical){
   const grid=el("chsh-puzzle-grid");grid.replaceChildren();
@@ -279,7 +295,18 @@ function render(){
  }
 }
 function play(n){
- if(matchFinished)return;
+ if(matchFinished||pendingQuestion!==null)return;
+ if(mode==="classical"&&n===1){
+  const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
+  pendingQuestion={x,y};
+  el("chsh-x").textContent=x;
+  ["chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");
+  el("chsh-round-feedback").className="chsh-round-feedback chsh-feedback-enter";
+  el("chsh-round-feedback").textContent="QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
+  el("chsh-status").textContent="Choose Alice's answer. Bob cannot tell you what he received.";
+  render();
+  return;
+ }
  if(matchStarted)n=Math.min(n,matchLength-played);
  if(n<1)return;
  let last;
@@ -310,6 +337,27 @@ function play(n){
  if(matchStarted&&played>=matchLength){matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). Theoretical expectation: "+pct(predicted())+". A short match can exceed a theoretical limit through chance.";}
  render();
 }
+root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventListener("click",()=>{
+ if(mode!=="classical"||pendingQuestion===null)return;
+ const {x,y}=pendingQuestion;
+ const a=Number(button.dataset.aliceAnswer),b=classical["b"+y];
+ const won=(a^b)===(x&y);
+ pendingQuestion=null;
+ wins+=Number(won);played++;
+ const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
+ ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach((id,i)=>{
+  const node=el(id);node.textContent=[x,y,a,b][i];node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");
+ });
+ const feedback=el("chsh-round-feedback");
+ feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
+ feedback.textContent=(won?"WIN":"LOSS")+" · Bob received "+y+" and answered "+b+". You answered "+a+".";
+ el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+", required "+(x&y)+".";
+ if(matchStarted&&played>=matchLength){
+  matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;
+  el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). The classical 75% limit is an average over independent questions, not a cap on any short match.";
+ }
+ render();
+}));
 root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
  mode=b.dataset.mode;
  if(mode==="quantum")quantum={...optimum};
@@ -324,16 +372,16 @@ root.querySelectorAll("[data-angle]").forEach(input=>input.addEventListener("inp
 }));
 el("chsh-optimal").addEventListener("click",()=>{quantum={...optimum};reset("Optimal CHSH angles loaded.");});
 el("chsh-match-start").addEventListener("click",()=>{
- if(matchStarted||matchFinished)return;
+ if(matchStarted||matchFinished||pendingQuestion!==null)return;
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  matchLength=Number(el("chsh-match-length").value);matchStarted=true;el("chsh-lab").open=false;
- el("chsh-round-feedback").textContent="STRATEGIES LOCKED · The referee is ready to deal.";
+ el("chsh-round-feedback").textContent="SEPARATED · You are Alice. Bob follows his pre-agreed rule without communicating.";
  el("chsh-round-feedback").className="chsh-round-feedback chsh-locked chsh-feedback-enter";
- el("chsh-status").textContent="Strategy committed. Play the next round. Settings are locked until the match ends or you clear results.";
+ el("chsh-status").textContent="Your plan is committed. Deal your private question, then choose Alice’s answer.";
  render();
 });
 el("chsh-round").addEventListener("click",()=>play(1));
-el("chsh-batch").addEventListener("click",()=>{if(!matchStarted&&!matchFinished)play(1000);});
+el("chsh-batch").addEventListener("click",()=>{if(!matchStarted&&!matchFinished&&pendingQuestion===null)play(1000);});
 el("chsh-reset").addEventListener("click",()=>reset());
 render();
 })();
