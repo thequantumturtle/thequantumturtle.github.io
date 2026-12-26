@@ -83,6 +83,22 @@ author_profile: false
 .chsh-puzzle{margin-top:12px}.chsh-bottom{font-size:.95rem}.chsh button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
 
+/* Story first, then strategy planning, then the board. The DOM still keeps its stable IDs. */
+.chsh-board{display:flex;flex-direction:column}
+.chsh-board-header{order:0}
+#chsh-setup{order:1;scroll-margin-top:115px;outline-offset:7px}
+.chsh-match{order:2}
+.chsh-referee{order:3}
+.chsh-players{order:4}
+#chsh-answer-panel{order:5}
+#chsh-round-feedback{order:6}
+.chsh-scoreboard{order:7}
+#chsh-status{order:8}
+.chsh-board>.chsh-toolbar{order:9}
+#chsh-reveal{order:10}
+#chsh-lab{order:11}
+.chsh[data-intro-step="3"] #chsh-setup:focus{outline:2px solid #6d9880}
+@media(max-width:630px){.chsh-board{gap:6px}.chsh-match{margin:6px 0 14px}.chsh-board>.chsh-toolbar{margin:8px 0}}
 /* The first visit is a guided story, not a dashboard. */
 .chsh[data-intro-step="0"] .chsh-board,.chsh[data-intro-step="1"] .chsh-board,.chsh[data-intro-step="2"] .chsh-board,
 .chsh[data-intro-step="0"] .chsh-bottom,.chsh[data-intro-step="1"] .chsh-bottom,.chsh[data-intro-step="2"] .chsh-bottom{display:none}
@@ -263,8 +279,9 @@ el("chsh-welcome-next").addEventListener("click",()=>{
  introStep++;
  showIntroduction();
  if(introStep===welcomeScenes.length){
-  el("chsh-classical").scrollIntoView({block:"nearest",behavior:"auto"});
-  el("chsh-ca0").focus({preventScroll:true});
+  el("chsh-setup").scrollIntoView({block:"start",behavior:"auto"});
+  el("chsh-setup").setAttribute("tabindex","-1");
+  el("chsh-setup").focus({preventScroll:true});
  }
 });
 showIntroduction();
