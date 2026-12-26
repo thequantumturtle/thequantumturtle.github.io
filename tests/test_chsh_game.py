@@ -21,6 +21,9 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-setup").evaluate("(el) => el.compareDocumentPosition(document.querySelector('.chsh-match')) & Node.DOCUMENT_POSITION_FOLLOWING") != 0
     assert "Agree on a strategy together" in page.locator("#chsh-round-feedback").inner_text()
     assert page.locator("#chsh-lab").is_visible()
+    if errors:
+        print("PAGE ERROR DETAILS:", repr(errors))
+        print("PAGE SCRIPT INFO:", page.evaluate("() => [...document.scripts].map(s => ({src:s.src, len:s.textContent.length, tail:s.textContent.slice(-140)}))"))
     assert not errors, repr(errors)
 
     # Deterministic classical strategy: zero output loses only on x=y=1.
