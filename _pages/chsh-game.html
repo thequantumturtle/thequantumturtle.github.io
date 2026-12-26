@@ -300,7 +300,7 @@ function play(n){
  el("chsh-a").textContent=last.a;el("chsh-b").textContent=last.b;
  const feedback=el("chsh-round-feedback");
  feedback.className="chsh-round-feedback";
- void feedback.offsetWidth; // restart a brief, accessible feedback animation
+ void feedback.offsetWidth; /* restart feedback motion */
  feedback.textContent=last.won?"WIN · Both answers satisfy the referee's rule.":"LOSS · The answers did not satisfy this question pair.";
  feedback.classList.add(last.won?"chsh-win":"chsh-loss","chsh-feedback-enter");
  ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{
