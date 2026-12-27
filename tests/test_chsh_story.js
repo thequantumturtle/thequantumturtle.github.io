@@ -12,7 +12,7 @@ function show(scene){state.dataset.scene=scene;stage.sync(state);}
 function bit(key){return el('chsh-story-'+key).textContent;}
 function publicly(values){Object.keys(values).forEach(k=>display[k].textContent=String(values[k]));}
 test('privacy filter ignores all supplied private values in any state',()=>{
- const allowed={alone:[],meet:[],referee:[],plan:[],separate:[],dealing:[],answer:['x'],judging:['x','a'],reveal:['x','y','a','b'],result:['x','y','a','b']};
+ const allowed={alone:[],meet:[],referee:[],plan:[],separate:[],"quantum-receive":[],"quantum-separate":[],"quantum-dealing":[],dealing:[],answer:['x'],judging:['x','a'],reveal:['x','y','a','b'],result:['x','y','a','b']};
  for(const [state,keys] of Object.entries(allowed)){
   for(let x=0;x<2;x++)for(let y=0;y<2;y++)for(let a=0;a<2;a++)for(let b=0;b<2;b++){
    const src={x,y,a,b};const out=stage.publicBits(state,src);
@@ -49,8 +49,27 @@ test('persistent stage runs complete private round and only shows displayed bits
  assert.equal(phase(),'hidden');assert.equal(el('chsh-story').hidden,true);
  assert.equal(bit('x'),'?');assert.equal(el('chsh-story-live').textContent,'');
 });
-test('advanced and quantum modes hide the stage, guided replay returns it',()=>{
- state.dataset.matchView='quantum-journey';stage.sync(state);assert.equal(phase(),'hidden');
+test('guided quantum stage prepares a pair, separates, delivers sealed questions and hands off to instruments',()=>{
+ state.dataset.matchView='quantum-journey';
+ publicly({x:1,y:1,a:1,b:0}); // Previous classical round never leaks into the quantum transition.
+ for(const journeyPhase of ['receive','separate','dealing']){
+  state.dataset.journeyPhase=journeyPhase;stage.sync(state);
+  assert.equal(phase(),'quantum-'+journeyPhase);
+  assert.equal(el('chsh-story').hidden,false);
+  for(const key of ['x','y','a','b'])assert.equal(bit(key),'Private');
+ }
+ for(const journeyPhase of ['answer','result','comparison']){
+  state.dataset.journeyPhase=journeyPhase;stage.sync(state);
+  assert.equal(phase(),'hidden');
+  assert.equal(el('chsh-story').hidden,true);
+  assert.equal(bit('x'),'?');
+ }
+ state.dataset.journeyPhase='receive';state.dataset.journeyFast='true';stage.sync(state);
+ assert.equal(phase(),'quantum-receive');
+ assert.equal(el('chsh-story').style['--story-flight-duration'],'.3s');
+ state.dataset.matchView='';delete state.dataset.journeyPhase;delete state.dataset.journeyFast;
+});
+test('advanced mode hides the stage, guided replay returns it',()=>{
  state.dataset.matchView='';state.dataset.planStep='review';stage.sync(state);assert.equal(phase(),'hidden');
  state.dataset.planStep='playing';state.dataset.scene='';stage.sync(state);
  assert.equal(phase(),'separate');assert.equal(el('chsh-story').hidden,false);

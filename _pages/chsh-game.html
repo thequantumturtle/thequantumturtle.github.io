@@ -702,6 +702,19 @@ author_profile: false
  .chsh .chsh-guided-choices{margin:4px 0}
  #chsh-guided-start,#chsh-guided-review{margin:4px 0}
 }
+/* Quantum preparation uses the existing seats: each carries one unmeasured qubit. */
+.chsh-story[data-phase="quantum-receive"]{--story-a-x:30%;--story-b-x:70%}
+.chsh-story[data-phase^="quantum-"][data-fast="true"]{--story-move:.32s}
+.chsh-story-qubit{display:none;width:100%;height:31px;box-sizing:border-box;align-items:center;justify-content:center;gap:2px;flex-direction:column;color:#51466b;background:#f3edf8;border:1px solid #9c8db4;border-radius:6px;font-size:10px;font-weight:800;line-height:1}
+.chsh-story-qubit i{display:block;width:12px;height:12px;border:2px solid #68578c;border-radius:50%;box-shadow:inset 0 0 0 2px #f3edf8;background:#a28bc0}
+.chsh-story[data-phase^="quantum-"] .chsh-story-qubit{display:flex}
+.chsh-story[data-phase^="quantum-"] .chsh-story-question{visibility:hidden}
+.chsh-story[data-phase^="quantum-"] .chsh-story-answer{display:none}
+.chsh-story[data-phase="quantum-separate"] .chsh-story-divider,
+.chsh-story[data-phase="quantum-dealing"] .chsh-story-divider,
+.chsh-story[data-phase="quantum-separate"] .chsh-story-hand{opacity:1}
+.chsh-story[data-phase="quantum-dealing"] .chsh-story-divider span{visibility:hidden}
+.chsh-story[data-phase="quantum-dealing"] .chsh-story-question-flight{display:grid;left:var(--flight-seat);top:63px;animation:chsh-story-deal var(--story-flight-duration,.75s) cubic-bezier(.2,.65,.35,1) both}
 .chsh-story-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);margin:0!important;padding:0!important;border:0!important}
 
 </style>
@@ -722,6 +735,7 @@ author_profile: false
    <div class="chsh-story-character"><span class="chsh-story-person chsh-story-alice"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span><strong>Alice (you)</strong></div>
    <div class="chsh-story-seat-cards">
     <div class="chsh-story-card chsh-story-question"><span>Question</span><b id="chsh-story-x">?</b></div>
+    <div class="chsh-story-qubit"><i></i><span>Qubit</span></div>
     <div class="chsh-story-card chsh-story-answer"><span>Answer</span><b id="chsh-story-a">?</b></div>
    </div>
   </div>
@@ -729,6 +743,7 @@ author_profile: false
    <div class="chsh-story-character"><span class="chsh-story-person chsh-story-bob"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span><strong>Bob</strong></div>
    <div class="chsh-story-seat-cards">
     <div class="chsh-story-card chsh-story-question"><span>Question</span><b id="chsh-story-y">?</b></div>
+    <div class="chsh-story-qubit"><i></i><span>Qubit</span></div>
     <div class="chsh-story-card chsh-story-answer"><span>Answer</span><b id="chsh-story-b">?</b></div>
    </div>
   </div>
@@ -867,14 +882,15 @@ author_profile: false
 </div>
 <section class="chsh-quantum-journey" id="chsh-quantum-journey" hidden aria-labelledby="chsh-quantum-journey-title">
  <h2 id="chsh-quantum-journey-title" tabindex="-1">What if we share entangled qubits?</h2>
- <p class="chsh-journey-intro">In this simulation, you and Bob each take one qubit of a fresh entangled pair. You agree on the best settings, then separate.</p>
- <div class="chsh-qpair" aria-label="Private questions and measurement results">
+ <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each receive one qubit of a fresh entangled pair. You use the best settings, agreed on before separation.</p>
+ <div class="chsh-qpair" id="chsh-journey-pair" aria-label="Private questions and measurement results" hidden>
   <div class="chsh-qcard"><strong>Alice (you)</strong><span>Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
-  <span>No messages</span>
+  <span>No talking</span>
   <div class="chsh-qcard"><strong>Bob</strong><span>Question <b id="chsh-journey-y">?</b></span><div id="chsh-journey-bob-tool"></div><span>Answer</span><output id="chsh-journey-b">?</output></div>
  </div>
  <p id="chsh-journey-prompt" aria-live="polite"></p>
- <button type="button" id="chsh-journey-measure" class="chsh-journey-action">Measure my qubit</button>
+ <button type="button" id="chsh-journey-prepare" class="chsh-journey-action">Separate &amp; receive questions</button>
+ <button type="button" id="chsh-journey-measure" class="chsh-journey-action" hidden>Measure my qubit</button>
  <p id="chsh-quantum-outcome" class="chsh-quantum-outcome" tabindex="-1" hidden role="status"></p>
  <p id="chsh-journey-pair-chance" class="chsh-journey-mini" hidden></p>
  <section id="chsh-quantum-comparison" hidden aria-labelledby="chsh-comparison-title">
@@ -1130,6 +1146,7 @@ function probability(x,y){
 function predicted(){if(mode!=="classical")return QTMeasurement.expectedWinRate(quantum);let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=probability(x,y);return total/4;}
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
+ cancelJourney();
  practiceCounts=null;practiceLast=null;
  deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;cancelVerdict();
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
@@ -1182,7 +1199,26 @@ el("chsh-finale-strategy").addEventListener("click",()=>{
  el("chsh-guided-plan").hidden=true;
  stageFocus("chsh-setup","start");
 });
-let journeyQuestion=null;
+let journeyQuestion=null,journeyTimer=null,journeyToken=0;
+function cancelJourney(){
+ journeyToken++;
+ if(journeyTimer!==null)clearTimeout(journeyTimer);
+ journeyTimer=null;journeyQuestion=null;
+ delete root.dataset.journeyPhase;delete root.dataset.journeyFast;
+ ["chsh-journey-x","chsh-journey-y","chsh-journey-a","chsh-journey-b"].forEach(id=>el(id).textContent="?");
+ ["chsh-journey-alice-tool","chsh-journey-bob-tool"].forEach(id=>el(id).replaceChildren());
+}
+function journeyPhase(phase){
+ root.dataset.journeyPhase=phase;
+ syncStory();
+}
+function journeyAfter(fn,ms){
+ const token=journeyToken;
+ journeyTimer=setTimeout(()=>{
+  journeyTimer=null;
+  if(token===journeyToken&&root.dataset.matchView==="quantum-journey")fn();
+ },reducedMotion()?20:ms);
+}
 function renderJourneyInstruments(x,y,a,b){
  ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",question:x,angle:optimum["a"+x],bit:a,private:false,compact:true});
  if(y===null){
@@ -1191,27 +1227,53 @@ function renderJourneyInstruments(x,y,a,b){
   ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",question:y,angle:optimum["b"+y],bit:b,private:false,compact:true});
  }
 }
-function dealJourneyPair(){
- journeyQuestion=QTMeasurement.randomQuestionPair();
- el("chsh-journey-x").textContent=journeyQuestion.x;
- ["chsh-journey-y","chsh-journey-a","chsh-journey-b"].forEach(id=>el(id).textContent="?");
- renderJourneyInstruments(journeyQuestion.x,null,null,null);
+function prepareJourneyPair(fast=false){
+ cancelJourney();
+ root.dataset.journeyFast=String(fast);
+ el("chsh-journey-pair").hidden=true;el("chsh-journey-intro").hidden=false;
  el("chsh-quantum-outcome").hidden=true;el("chsh-journey-pair-chance").hidden=true;el("chsh-journey-repeat").hidden=true;
- el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=false;
- el("chsh-journey-prompt").textContent="Question "+journeyQuestion.x+" selects "+optimum["a"+journeyQuestion.x]+"°. Measure for a random 0 or 1, equally likely. Bob’s question is private.";
+ el("chsh-quantum-comparison").hidden=true;el("chsh-journey-compare").textContent="Compare 1,000 rounds";
+ el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=true;
+ const prepare=el("chsh-journey-prepare");prepare.hidden=false;prepare.disabled=false;
+ prepare.textContent="Separate & receive questions";
+ el("chsh-journey-prompt").textContent="";
+ journeyPhase("receive");
+ stageFocus("chsh-journey-prepare");
 }
+function revealJourneyQuestion(){
+ const {x}=journeyQuestion;
+ el("chsh-journey-x").textContent=x;
+ renderJourneyInstruments(x,null,null,null);
+ el("chsh-journey-prepare").hidden=true;el("chsh-journey-pair").hidden=false;
+ el("chsh-journey-measure").hidden=false;
+ el("chsh-journey-prompt").textContent="Question "+x+" selects "+optimum["a"+x]+"°. Your result is random: 0 or 1, equally likely. Bob’s question is private. The simulator will sample both local measurements before the referee compares them.";
+ journeyPhase("answer");
+ stageFocus("chsh-journey-measure");
+}
+el("chsh-journey-prepare").addEventListener("click",()=>{
+ if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="receive")return;
+ const fast=root.dataset.journeyFast==="true",prepare=el("chsh-journey-prepare");
+ prepare.disabled=true;prepare.textContent="Moving apart…";
+ el("chsh-journey-intro").hidden=true;
+ el("chsh-journey-prompt").textContent="You each keep your qubit. No messages now.";
+ journeyPhase("separate");
+ journeyAfter(()=>{
+  journeyQuestion=QTMeasurement.randomQuestionPair();
+  prepare.textContent="Receiving questions…";
+  el("chsh-journey-prompt").textContent="The referee sends one independent, sealed question to each player.";
+  journeyPhase("dealing");
+  journeyAfter(revealJourneyQuestion,fast?360:800);
+ },fast?360:800);
+});
 function quantumJourneyStart(){
  root.dataset.matchView="quantum-journey";el("chsh-mode-badge").textContent="Quantum challenge";
- syncStory();
  el("chsh-finale").hidden=true;el("chsh-quantum-journey").hidden=false;
- dealJourneyPair();
- el("chsh-quantum-comparison").hidden=true;el("chsh-journey-compare").textContent="Compare 1,000 rounds";
- stageFocus("chsh-quantum-journey-title","start");
+ prepareJourneyPair();
 }
 function sampleQuantum(x,y,settings){return QTMeasurement.sampleRound(x,y,settings);}
 el("chsh-finale-quantum").addEventListener("click",quantumJourneyStart);
 el("chsh-journey-measure").addEventListener("click",()=>{
- if(!journeyQuestion)return;
+ if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="answer"||!journeyQuestion)return;
  const {x,y}=journeyQuestion,{a,b,won}=sampleQuantum(x,y,optimum);
  journeyQuestion=null;
  el("chsh-journey-y").textContent=y;el("chsh-journey-a").textContent=a;el("chsh-journey-b").textContent=b;
@@ -1223,15 +1285,14 @@ el("chsh-journey-measure").addEventListener("click",()=>{
  result.textContent=(won?"WIN ✓":"LOSS ×")+" · Questions "+x+" and "+y+" need "+(x&&y?"different":"matching")+" answers. Your measured answers "+a+" and "+b+(a===b?" match.":" differ.");
  result.classList.remove("chsh-feedback-enter");void result.offsetWidth;result.classList.add("chsh-feedback-enter");
  el("chsh-journey-prompt").textContent="The referee compares the two measured answers.";
+ journeyPhase("result");
  stageFocus("chsh-quantum-outcome");
 });
 el("chsh-journey-repeat").addEventListener("click",()=>{
- el("chsh-quantum-comparison").hidden=true;
- el("chsh-journey-compare").textContent="Compare 1,000 rounds";
- dealJourneyPair();
- stageFocus("chsh-journey-measure");
+ if(root.dataset.matchView==="quantum-journey"&&["result","comparison"].includes(root.dataset.journeyPhase))prepareJourneyPair(true);
 });
 el("chsh-journey-compare").addEventListener("click",()=>{
+ if(root.dataset.matchView!=="quantum-journey"||!["result","comparison"].includes(root.dataset.journeyPhase))return;
  let classicalWins=0,quantumWins=0;
  for(let i=0;i<1000;i++){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
@@ -1240,6 +1301,7 @@ el("chsh-journey-compare").addEventListener("click",()=>{
  }
  el("chsh-journey-classical").textContent=classicalWins+" / 1,000 won ("+pct(classicalWins/1000)+") in this sample";
  el("chsh-journey-quantum").textContent=quantumWins+" / 1,000 won ("+pct(quantumWins/1000)+") in this sample";
+ journeyPhase("comparison");
  el("chsh-quantum-comparison").hidden=false;el("chsh-journey-compare").textContent="Sample another 1,000 rounds";
  stageFocus("chsh-comparison-title","start");
 });
