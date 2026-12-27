@@ -213,7 +213,8 @@ with sync_playwright() as pw:
     for _ in range(4):
         phone.locator('[data-plan-answer="0"]').click()
     assert phone.locator("#chsh-guided-start").is_visible()
-    phone.locator("#chsh-match-length").select_option("10")
+    # Match controls are deliberately hidden during guided planning.
+    phone.locator("#chsh-match-length").evaluate("(el) => { el.value = '10'; }")
     phone.locator("#chsh-guided-start").click()
     assert phone.locator("#chsh-guided-plan").is_hidden()
     assert phone.locator("#chsh-separation").is_visible()
