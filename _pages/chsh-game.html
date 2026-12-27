@@ -105,8 +105,10 @@ author_profile: false
 .chsh-ref-win{background:#d8ecdb;color:#235338}.chsh-ref-loss{background:#f7e0d4;color:#893c2d}
 .chsh-result-pop{animation:chsh-result-pop .5s ease-out}
 @keyframes chsh-result-pop{from{opacity:.2;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.chsh-bob-reveal{animation:chsh-bob-flip .65s ease-out}
+@keyframes chsh-bob-flip{0%{transform:scaleX(1)}48%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
 .chsh-board #chsh-answer-panel{order:4;scroll-margin-top:115px}.chsh-board .chsh-players{order:5}
-@media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop,.chsh-bob-reveal{animation:none!important}}
 #chsh-face-referee{margin:10px auto 3px;display:block;min-height:53px;border:2px solid #365d49;border-radius:12px;background:#365d49;color:white;font-weight:850;padding:12px 20px;width:min(100%,315px)}
 #chsh-separation[hidden]{display:none}
 /* Visible consequences: the selected answer travels to the shared plan. */
@@ -295,7 +297,7 @@ author_profile: false
  <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
  <button type="button" id="chsh-face-referee">Face the referee</button>
 </div>
-<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-avatar" aria-hidden="true">⚖</div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two private questions.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong>?</strong><small>Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
+<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-avatar" aria-hidden="true">⚖</div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two private questions.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
 <div class="chsh-players">
 <section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
 <section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob (computer)</h2><p>His question stays hidden until you answer.</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
@@ -560,7 +562,7 @@ function predicted(){let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
- el("chsh-referee-result").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";
+ el("chsh-referee-result").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
@@ -641,7 +643,7 @@ function play(n){
  if(mode==="classical"&&n===1){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
   pendingQuestion={x,y};
-  el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=String(x);el("chsh-referee-result").hidden=true;
+  el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=String(x);el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";el("chsh-referee-result").hidden=true;
   const stage=el("chsh-deal-stage");stage.classList.remove("chsh-deal-animate");void stage.offsetWidth;stage.classList.add("chsh-deal-animate");
   el("chsh-x").textContent=x;
   ["chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");
@@ -698,6 +700,8 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
  const feedback=el("chsh-round-feedback");
  feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
  feedback.textContent=(won?"WIN":"LOSS")+" · Bob received "+y+" and answered "+b+". You answered "+a+".";
+ el("chsh-deal-y").textContent=String(y);el("chsh-deal-bob-status").textContent="Revealed";
+ const bobCard=el("chsh-deal-bob");bobCard.classList.remove("chsh-bob-reveal");void bobCard.offsetWidth;bobCard.classList.add("chsh-bob-reveal");
  const refResult=el("chsh-referee-result");refResult.hidden=false;refResult.className=(won?"chsh-ref-win":"chsh-ref-loss")+" chsh-result-pop";
  refResult.textContent=(won?"✓ WIN":"✕ LOSS")+" · Bob's question was "+y+"; he answered "+b+". Alice answered "+a+".";
  el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+", required "+(x&y)+".";
