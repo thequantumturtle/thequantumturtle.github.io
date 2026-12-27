@@ -81,6 +81,11 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-count").text_content() == "0 rounds"
     assert "Only Alice sees" in page.locator("#chsh-round-feedback").inner_text()
     page.locator('[data-alice-answer="0"]').click()
+    assert page.locator("#chsh-verdict-explanation").is_visible()
+    assert page.locator("#chsh-referee-result").is_hidden()
+    page.wait_for_function("() => document.querySelector('#chsh-referee-result').hidden === false", timeout=6000)
+    assert "MUST BE DIFFERENT" in page.locator("#chsh-verdict-rule").inner_text()
+    assert page.locator("#chsh-verdict-symbol").inner_text() == "="
     assert page.locator("#chsh-y").inner_text() == "1"
     assert page.locator("#chsh-a").inner_text() == "0"
     assert page.locator("#chsh-b").inner_text() == "0"
@@ -165,6 +170,7 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-count").text_content() == f"{round_number - 1} round" + ("" if round_number == 2 else "s")
         x = page.locator("#chsh-x").inner_text()
         page.locator('[data-alice-answer="' + page.locator("#chsh-c" + "a" + x).text_content() + '"]').click()
+        page.wait_for_function("(n) => document.querySelector('#chsh-count').textContent === n", arg=f"{round_number} round" + ("" if round_number == 1 else "s"), timeout=6500)
         assert page.locator("#chsh-count").text_content() == f"{round_number} round" + ("" if round_number == 1 else "s")
     assert "MATCH COMPLETE" in page.locator("#chsh-status").inner_text()
     assert page.locator("#chsh-reveal").is_visible()
@@ -234,6 +240,11 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-y").inner_text() == "?"
     assert phone.locator("#chsh-answer-panel").is_visible()
     phone.locator('[data-alice-answer="0"]').click()
+    assert phone.locator("#chsh-verdict-explanation").is_visible()
+    assert phone.locator("#chsh-referee-result").is_hidden()
+    assert phone.locator("#chsh-referee-deal").is_disabled()
+    phone.wait_for_function("() => document.querySelector('#chsh-referee-result').hidden === false", timeout=6500)
+    assert "MUST BE DIFFERENT" in phone.locator("#chsh-verdict-rule").inner_text()
     assert phone.locator("#chsh-referee-result").is_visible()
     assert phone.locator("#chsh-deal-y").inner_text() == "1"
     assert phone.locator("#chsh-deal-bob-status").inner_text() == "Revealed"
