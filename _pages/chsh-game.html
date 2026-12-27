@@ -267,6 +267,28 @@ author_profile: false
 #chsh-lab{order:11}
 .chsh[data-intro-step="3"] #chsh-setup:focus{outline:2px solid #6d9880}
 @media(max-width:630px){.chsh-board{gap:6px}.chsh-match{margin:6px 0 14px}.chsh-board>.chsh-toolbar{margin:8px 0}}
+
+/* Keep the win condition with the player, and make match completion a single focused screen. */
+.chsh-goal-ribbon{order:0;position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:11px;border:2px solid #6c9978;background:#e6f1e5;box-shadow:0 3px 8px #0002;font-size:.86rem;line-height:1.4;color:#294937}
+.chsh-goal-ribbon>strong{white-space:nowrap;color:#2c5940;font-size:.73rem;letter-spacing:.06em}
+.chsh-guided-goal{font-size:.92rem;line-height:1.5;background:#e4eee2;border-radius:10px;padding:10px 12px}
+.chsh-finale{order:1;background:#fff9eb;border:3px solid #b99b71;border-radius:20px;padding:clamp(18px,4vw,32px);text-align:center;scroll-margin-top:80px;max-width:680px;margin:16px auto;width:100%}
+.chsh-finale[hidden]{display:none}
+.chsh-finale-kicker{font-size:.82rem;letter-spacing:.13em;font-weight:900;color:#80613f}
+.chsh-finale h2{font-size:clamp(1.55rem,4vw,2.1rem);color:#30513e;margin:8px 0}
+.chsh-finale-message{line-height:1.6;font-size:.97rem;margin:10px auto;max-width:550px}
+.chsh-finale-track{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:18px auto;max-width:500px}
+.chsh-finale-track span{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;font-size:.88rem;font-weight:900}
+.chsh-finale-win{background:#cce8d4;color:#2c6940}.chsh-finale-loss{background:#f3d8cc;color:#953f31}
+.chsh-finale-lesson{line-height:1.6;font-size:.97rem;text-align:left;background:#e9f0e4;padding:15px;border-radius:12px;margin:18px 0}
+#chsh-finale-again,#chsh-finale-strategy{display:block;width:100%;margin:11px auto;min-height:52px;border-radius:12px;padding:12px 16px;font-weight:850}
+#chsh-finale-again{background:#355e46;border:2px solid #284a36;color:white}
+#chsh-finale-strategy{background:#fff;border:2px solid #8aa092;color:#284b35}
+#chsh-finale-more{text-align:left;margin:18px 0 0;font-size:.9rem;line-height:1.6}
+#chsh-finale-more summary{font-weight:800;cursor:pointer}
+.chsh[data-match-view="complete"] .chsh-board>:not(.chsh-board-header):not(.chsh-goal-ribbon):not(.chsh-finale){display:none!important}
+.chsh[data-match-view="complete"] .chsh-bottom{display:none}
+@media(max-width:470px){.chsh-goal-ribbon{font-size:.79rem;gap:8px;padding:8px 10px}.chsh-goal-ribbon>strong{font-size:.66rem}.chsh-finale-track span{width:20px;height:20px}}
 /* The first visit is a guided story, not a dashboard. */
 .chsh[data-intro-step="0"] .chsh-board,.chsh[data-intro-step="1"] .chsh-board,.chsh[data-intro-step="2"] .chsh-board,
 .chsh[data-intro-step="0"] .chsh-bottom,.chsh[data-intro-step="1"] .chsh-bottom,.chsh[data-intro-step="2"] .chsh-bottom{display:none}
@@ -598,6 +620,7 @@ let matchLength=0, matchStarted=false, matchFinished=false, pendingQuestion=null
 let judging=false,verdictToken=0,verdictTimers=[];
 function cancelVerdict(){verdictToken++;verdictTimers.forEach(clearTimeout);verdictTimers=[];judging=false;}
 function verdictAfter(fn,ms){const token=verdictToken;verdictTimers.push(setTimeout(()=>{if(token===verdictToken)fn();},ms));}
+let roundOutcomes=[];
 let wins=0,played=0,pairs=[{wins:0,played:0},{wins:0,played:0},{wins:0,played:0},{wins:0,played:0}];
 const optimum={a0:0,a1:45,b0:22.5,b1:-22.5};
 function correlation(x,y){
@@ -615,9 +638,40 @@ function reset(message){
  deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;cancelVerdict();
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
  el("chsh-referee-result").hidden=true;el("chsh-verdict-explanation").hidden=true;el("chsh-verdict-bits").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";
+ root.dataset.matchView="";el("chsh-finale").hidden=true;el("chsh-finale-more").open=false;roundOutcomes=[];
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
+function showGuidedFinale(){
+ if(!matchFinished||root.dataset.planStep!=="playing"||mode!=="classical")return;
+ el("chsh-finale-score").textContent="You won "+wins+" of "+played+" rounds";
+ el("chsh-finale-message").textContent="Your team won "+pct(wins/played)+" of this match. You can beat 75% in a short match by chance; 75% is the maximum classical long-run average.";
+ const track=el("chsh-finale-track");track.replaceChildren();
+ roundOutcomes.forEach((won,index)=>{
+  const mark=document.createElement("span");mark.textContent=won?"✓":"×";
+  mark.className=won?"chsh-finale-win":"chsh-finale-loss";
+  mark.title="Round "+(index+1)+": "+(won?"win":"loss");
+  mark.setAttribute("aria-label",mark.title);track.appendChild(mark);
+ });
+ root.dataset.matchView="complete";
+ el("chsh-finale").hidden=false;
+ el("chsh-finale").scrollIntoView({block:"start",behavior:"smooth"});
+}
+el("chsh-finale-again").addEventListener("click",()=>{
+ reset("New match. Your shared plan is unchanged.");
+ root.dataset.planStep="playing";
+ el("chsh-guided-plan").hidden=true;
+ el("chsh-match-start").click();
+ el("chsh-separation").hidden=true;
+ el("chsh-deal-stage").hidden=false;
+ el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+});
+el("chsh-finale-strategy").addEventListener("click",()=>{
+ reset("Change your answers and start a new match.");
+ root.dataset.planStep="review";
+ el("chsh-guided-plan").hidden=true;
+ el("chsh-setup").scrollIntoView({block:"start",behavior:"auto"});
+});
 function render(){
  root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
  const isClassical=mode==="classical";
@@ -783,7 +837,7 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
  },1350);
  verdictAfter(()=>{
   judging=false;verdictTimers=[];
-  wins+=Number(won);played++;const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
+  wins+=Number(won);played++;roundOutcomes.push(won);const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
   el("chsh-verdict-stage").textContent="4 · Referee's verdict";
   ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{const node=el(id);node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");});
   const feedback=el("chsh-round-feedback");feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
@@ -791,7 +845,11 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
   const result=el("chsh-referee-result");result.hidden=false;result.className=(won?"chsh-ref-win":"chsh-ref-loss")+" chsh-result-pop";
   result.textContent=won?"✓ WIN · You followed the rule!":"✕ LOSS · Your answers did not satisfy the rule.";
   el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+", required "+(x&y)+".";
-  if(matchStarted&&played>=matchLength){matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). The classical 75% limit is an average over random questions.";}
+  if(matchStarted&&played>=matchLength){
+   matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;
+   el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). The classical 75% limit is an average over random questions.";
+   verdictAfter(showGuidedFinale,1250);
+  }
   render();
  },2250);
 }));
