@@ -107,6 +107,8 @@ author_profile: false
 @keyframes chsh-result-pop{from{opacity:.2;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .chsh-board #chsh-answer-panel{order:4;scroll-margin-top:115px}.chsh-board .chsh-players{order:5}
 @media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop{animation:none!important}}
+#chsh-face-referee{margin:10px auto 3px;display:block;min-height:53px;border:2px solid #365d49;border-radius:12px;background:#365d49;color:white;font-weight:850;padding:12px 20px;width:min(100%,315px)}
+#chsh-separation[hidden]{display:none}
 /* Visible consequences: the selected answer travels to the shared plan. */
 .chsh-strategy-card{margin:15px 0;padding:12px;border:2px solid #b5a080;border-radius:14px;background:#f2e8d4}
 .chsh-strategy-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;letter-spacing:.05em;font-weight:850;margin-bottom:10px;color:#60472d}
@@ -290,7 +292,8 @@ author_profile: false
 <div class="chsh-board-header"><span>YOU ARE ALICE · BOB IS YOUR TEAMMATE</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
 <div id="chsh-separation" class="chsh-separation" aria-hidden="true">
  <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
- <p>You're now separated. Bob has his own question.</p>
+ <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
+ <button type="button" id="chsh-face-referee">Face the referee</button>
 </div>
 <section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-avatar" aria-hidden="true">⚖</div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two private questions.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong>?</strong><small>Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
 <div class="chsh-players">
@@ -500,7 +503,7 @@ el("chsh-guided-start").addEventListener("click",()=>{
  separation.classList.add("chsh-separation-active");
  el("chsh-match-start").click();
  el("chsh-deal-stage").hidden=false;el("chsh-referee-result").hidden=true;el("chsh-deal-x").textContent="?";
- el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+ separation.scrollIntoView({block:"start",behavior:"auto"});
 });
 el("chsh-guided-review").addEventListener("click",()=>{
  root.dataset.planStep="review";
@@ -628,6 +631,10 @@ function render(){
   tbody.appendChild(tr);
  }
 }
+el("chsh-face-referee").addEventListener("click",()=>{
+ el("chsh-separation").hidden=true;
+ el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+});
 el("chsh-referee-deal").addEventListener("click",()=>{if(matchStarted&&mode==="classical"&&pendingQuestion===null)play(1);});
 function play(n){
  if(matchFinished||pendingQuestion!==null)return;
@@ -642,7 +649,9 @@ function play(n){
   el("chsh-round-feedback").textContent="QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
   el("chsh-status").textContent="Choose Alice's answer. Bob cannot tell you what he received.";
   render();
-  if(root.dataset.planStep==="playing")el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"auto"});
+  if(root.dataset.planStep==="playing"){
+   window.setTimeout(()=>{if(pendingQuestion!==null&&root.dataset.planStep==="playing")el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"smooth"});},1200);
+  }
   return;
  }
  if(matchStarted)n=Math.min(n,matchLength-played);
