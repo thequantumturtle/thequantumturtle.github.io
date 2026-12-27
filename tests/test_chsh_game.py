@@ -14,15 +14,18 @@ with sync_playwright() as pw:
     assert not errors, repr(errors)
     # First-time visitor sees a single guided call to action.
     assert page.locator("#chsh-welcome").is_visible()
+    assert page.locator("#chsh-story").get_attribute("data-phase") == "alone"
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet Bob"
     assert page.locator(".chsh-board").is_hidden()
     assert page.locator("#chsh-lab").is_hidden()
     page.locator("#chsh-welcome-next").click()
     assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text(), repr(errors)
+    assert page.locator("#chsh-story").get_attribute("data-phase") == "meet"
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet the referee"
     assert page.locator(".chsh-board").is_hidden()
     page.locator("#chsh-welcome-next").click()
     assert "referee has two questions" in page.locator("#chsh-welcome-title").inner_text()
+    assert page.locator("#chsh-story").get_attribute("data-phase") == "referee"
     assert page.locator("#chsh-welcome-next").inner_text() == "Plan with Bob"
     assert page.locator(".chsh-board").is_hidden()
     page.locator("#chsh-welcome-next").click()
@@ -32,11 +35,12 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-goal-ribbon").is_visible()
     assert "MATCH" in page.locator("#chsh-goal-ribbon").inner_text()
     assert "DIFFER" in page.locator("#chsh-goal-ribbon").inner_text()
-    assert page.locator(".chsh-guided-goal").is_visible()
+    assert page.locator(".chsh-guided-goal").is_hidden()  # rule shown once in ribbon
+    assert page.locator("#chsh-story").get_attribute("data-phase") == "plan"
     assert page.locator("#chsh-modes").count() == 0  # mode choice is not a first action
     assert page.locator(".chsh-modes").is_hidden()
     assert page.locator("#chsh-classical").is_hidden()
-    assert "Bob receives 0" in page.locator("#chsh-guided-prompt").inner_text()
+    assert "If Bob gets question 0" in page.locator("#chsh-guided-prompt").inner_text()
     for step, answer in enumerate(("1", "0", "1", "0")):
         assert f"{step + 1} OF 4" in page.locator("#chsh-guided-step").inner_text()
         page.locator('[data-plan-answer="' + answer + '"]').click()
@@ -47,7 +51,7 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-plan-progress").inner_text() == f"{step + 1} / 4 agreed"
         if step == 0:
             assert page.locator(".chsh-flying-answer").count() == 1
-            assert page.locator(".chsh-guided-avatar").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-bob-nod"
+            assert page.locator("#chsh-story").get_attribute("data-phase") == "plan"
     assert page.locator("#chsh-guided-summary").is_visible()
     assert "question 0 → 1" in page.locator("#chsh-guided-summary-text").inner_text()
     assert page.locator("#chsh-match-start").is_hidden()
@@ -283,6 +287,8 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-match-start").is_hidden()
     assert phone.locator("#chsh-match-length").input_value() == "10"
     assert phone.locator("#chsh-separation").is_visible()
+    assert phone.locator("#chsh-story").get_attribute("data-phase") == "separate"
+    phone.wait_for_function("Number(getComputedStyle(document.querySelector('.chsh-story-divider')).opacity) >= .99")
     assert "chsh-separation-active" in phone.locator("#chsh-separation").get_attribute("class")
     assert phone.locator(".chsh-referee").is_hidden()  # only the separation action is visible
     assert phone.locator("#chsh-separation").get_attribute("aria-hidden") is None
@@ -295,22 +301,29 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-separation").is_hidden()
     assert phone.locator(".chsh-match").is_hidden()
     assert phone.locator("#chsh-goal-ribbon").is_visible()
-    assert phone.locator(".chsh-ref-person").is_visible()
-    assert phone.locator("#chsh-referee-deal").is_visible()
+    assert phone.locator(".chsh-ref-person").is_hidden()  # replaced by persistent referee
+    assert phone.locator("#chsh-story").get_attribute("data-phase") == "dealing"
+    assert phone.locator("#chsh-story .chsh-story-referee").is_visible()
+    assert phone.locator("#chsh-referee-deal").is_hidden()
     assert phone.locator("#chsh-referee-deal").is_disabled()
-    assert phone.locator("#chsh-deal-stage").is_visible()
+    assert phone.locator("#chsh-deal-stage").is_hidden()
     assert phone.locator("#chsh-deal-x").inner_text() == "?"
     assert phone.locator("#chsh-deal-y").inner_text() == "?"
     assert phone.locator("#chsh-alice-delivery").inner_text() == "Sealed"
     assert phone.locator("#chsh-answer-panel").is_hidden()
     assert "chsh-handout-active" in phone.locator("#chsh-referee").get_attribute("class")
-    assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-hand-card-left"
+    assert phone.locator(".chsh-story-question-flight").first.evaluate("(el) => getComputedStyle(el).animationName") == "chsh-story-deal"
+    assert phone.locator(".chsh-story-question-flight").count() == 2
+    assert phone.locator("#chsh-story-y").inner_text() == "Private"
     phone.wait_for_function("() => document.querySelector('#chsh-deal-x').textContent === '1'", timeout=6000)
     assert phone.locator("#chsh-alice-delivery").inner_text() == "Delivered to Alice"
     assert phone.locator("#chsh-deal-bob strong").inner_text() == "?"
     assert phone.locator("#chsh-deal-bob-status").inner_text() == "Private"
     assert "chsh-handout-finished" in phone.locator("#chsh-deal-stage").get_attribute("class")
-    assert phone.locator("#chsh-ref-person").count() == 0 or phone.locator(".chsh-ref-person").is_visible()
+    assert phone.locator("#chsh-story").get_attribute("data-phase") == "answer"
+    assert phone.locator("#chsh-story-x").inner_text() == "1"
+    assert phone.locator("#chsh-story-y").inner_text() == "Private"
+    assert phone.locator("#chsh-story-b").inner_text() == "Private"
     assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-y").inner_text() == "?"
     assert phone.locator("#chsh-answer-panel").is_visible()
@@ -322,6 +335,9 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-verdict-explanation").is_visible()
     assert phone.locator("#chsh-referee-result").is_hidden()
     assert phone.locator("#chsh-referee-deal").is_disabled()
+    assert phone.locator("#chsh-story").get_attribute("data-phase") == "judging"
+    assert phone.locator("#chsh-story-y").inner_text() == "Private"
+    assert phone.locator(".chsh-story-answer-flight").first.evaluate("(el) => getComputedStyle(el).animationName") == "chsh-story-submit"
     phone.wait_for_function("() => document.querySelector('#chsh-referee-result').hidden === false", timeout=6500)
     assert "MUST BE DIFFERENT" in phone.locator("#chsh-verdict-rule").inner_text()
     assert phone.locator("#chsh-referee-result").is_visible()
@@ -329,7 +345,9 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-deal-bob-status").inner_text() == "Revealed"
     assert "LOSS" in phone.locator("#chsh-referee-result").inner_text()
     assert phone.locator("#chsh-referee-deal").is_enabled()
-    assert phone.locator("#chsh-deal-bob").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-bob-flip"
+    assert phone.locator("#chsh-story").get_attribute("data-phase") == "result"
+    assert phone.locator("#chsh-story-y").inner_text() == "1"
+    assert phone.locator("#chsh-story-b").inner_text() == "0"
     assert phone.locator("#chsh-referee-deal").inner_text() == "Deal the next questions"
     assert phone.locator("#chsh-goal-ribbon").is_visible()
     assert "MATCH" in phone.locator("#chsh-goal-ribbon").inner_text()
@@ -341,6 +359,7 @@ with sync_playwright() as pw:
         phone.wait_for_function("() => !document.querySelector('#chsh-referee-deal').disabled || document.querySelector('#chsh-finale').hidden === false", timeout=6500)
     phone.wait_for_function("() => !document.querySelector('#chsh-finale').hidden", timeout=6500)
     assert phone.locator("#chsh-finale").is_visible()
+    assert phone.locator("#chsh-story").is_hidden()
     assert "10 rounds" in phone.locator("#chsh-finale-score").inner_text()
     assert phone.locator("#chsh-finale-track span").count() == 10
     assert phone.locator(".chsh-referee").is_hidden()
@@ -430,7 +449,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-referee-deal").is_visible()
     assert phone.locator("#chsh-score-round").inner_text() == "0 / 10"
     phone.emulate_media(reduced_motion="reduce")
-    assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "none"
+    assert phone.locator(".chsh-story-question-flight").first.evaluate("(el) => getComputedStyle(el).animationName") == "none"
     phone.locator("#chsh-reset").click()
     assert phone.locator("#chsh-setup").is_visible()
     phone.locator("#chsh-guided-review").click() if phone.locator("#chsh-guided-review").is_visible() else None
