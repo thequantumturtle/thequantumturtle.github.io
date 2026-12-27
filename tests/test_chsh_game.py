@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-modes").count() == 0  # mode choice is not a first action
     assert page.locator(".chsh-modes").is_hidden()
     assert page.locator("#chsh-classical").is_hidden()
-    assert "Bob receives 0" in page.locator("#chsh-guided-prompt").inner_text()
+    assert "If Bob gets question 0" in page.locator("#chsh-guided-prompt").inner_text()
     for step, answer in enumerate(("1", "0", "1", "0")):
         assert f"{step + 1} OF 4" in page.locator("#chsh-guided-step").inner_text()
         page.locator('[data-plan-answer="' + answer + '"]').click()

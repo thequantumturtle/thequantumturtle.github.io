@@ -495,7 +495,7 @@ author_profile: false
 .chsh-goal-ribbon>strong{font-size:.72rem;letter-spacing:0}
 .chsh-guided-plan{padding:0;margin:0;border:0;border-radius:0;background:transparent}
 .chsh-guided-goal,.chsh-guided-speech{display:none}
-.chsh-guided-step{font-size:.8rem;letter-spacing:0;margin:2px 0 5px}
+.chsh .chsh-guided-step{font-size:.8rem;letter-spacing:0;margin:2px 0 5px;line-height:1.25}
 #chsh-guided-prompt{font-size:1.12rem;line-height:1.3;margin:6px 0 8px;color:var(--chsh-ink)}
 .chsh-guided-choices{margin:6px 0 10px;gap:8px}
 .chsh-guided-choices button,#chsh-guided-start{min-height:48px;padding:8px 12px}
@@ -602,10 +602,11 @@ author_profile: false
  .chsh>h1{font-size:1.35rem}
  .chsh-board{padding:8px;gap:4px}
  .chsh-goal-ribbon{font-size:.82rem}
- .chsh-goal-ribbon>strong{white-space:normal;max-width:45px}
+ .chsh-goal-ribbon>strong{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
  .chsh-strategy-slot span{font-size:.77rem}
  .chsh-finale h2{font-size:1.3rem}
  .chsh-finale-track span{width:18px;height:18px}
+ .chsh .chsh-quantum-journey p{margin:5px 0;line-height:1.3}
 }
 
 /* A single illustrated stage stays in place while guided game panels change. */
@@ -689,6 +690,18 @@ author_profile: false
 
 .chsh-story-caption{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;line-height:1.15;text-align:center;font-weight:800;color:#584e40;background:#f5eddf;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .chsh-story-caption:empty{display:none}
+.chsh-story[data-phase="dealing"] .chsh-story-divider span,.chsh-story[data-phase="judging"] .chsh-story-divider span{visibility:hidden}
+@media(max-width:360px) and (max-height:650px){
+ .chsh-story{height:146px;margin:5px auto}
+ .chsh-story-seat{top:52px}
+ .chsh-story-card{height:36px}
+ .chsh-story-divider{top:53px}
+ .chsh .chsh-strategy-card{padding:5px;margin:4px 0}
+ .chsh .chsh-strategy-slot{min-height:32px;padding:2px 5px}
+ .chsh .chsh-strategy-title{margin-bottom:3px}
+ .chsh .chsh-guided-choices{margin:4px 0}
+ #chsh-guided-start,#chsh-guided-review{margin:4px 0}
+}
 .chsh-story-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);margin:0!important;padding:0!important;border:0!important}
 
 </style>
@@ -783,9 +796,8 @@ author_profile: false
  <div id="chsh-guided-summary" hidden>
   <h3>Your agreed strategy</h3>
   <p id="chsh-guided-summary-text"></p>
-  <p>Bob will follow the plan. So will you.</p>
-  <button type="button" id="chsh-guided-start">Separate and start the match</button>
-  <button type="button" id="chsh-guided-review">Review strategy or explore quantum mode</button>
+  <button type="button" id="chsh-guided-start">Separate &amp; play</button>
+  <button type="button" id="chsh-guided-review">Edit plan or explore lab</button>
  </div>
 </section>
 <div class="chsh-modes" role="group" aria-label="Select game mode">
@@ -825,7 +837,7 @@ author_profile: false
 
 <section id="chsh-pair-practice" class="chsh-pair-practice" aria-labelledby="chsh-pair-title">
  <h4 id="chsh-pair-title">One question pair at a time</h4>
- <p>Each pair is equally likely. Select one to explore its two settings.</p>
+ <p>Each pair is equally likely. Percentages show predicted win rates. Select a pair to explore its two settings.</p>
  <div class="chsh-pair-choices" role="group" aria-label="Choose a question pair for practice">
   <button type="button" class="chsh-pair-choice" data-practice-pair="0" aria-pressed="true"><strong>Questions 0, 0</strong><small>Need matching answers</small><span class="chsh-pair-win">—</span><small>Expected wins</small></button>
   <button type="button" class="chsh-pair-choice" data-practice-pair="1" aria-pressed="false"><strong>Questions 0, 1</strong><small>Need matching answers</small><span class="chsh-pair-win">—</span><small>Expected wins</small></button>
@@ -855,7 +867,7 @@ author_profile: false
 </div>
 <section class="chsh-quantum-journey" id="chsh-quantum-journey" hidden aria-labelledby="chsh-quantum-journey-title">
  <h2 id="chsh-quantum-journey-title" tabindex="-1">What if we share entangled qubits?</h2>
- <p class="chsh-journey-intro">In this simulation, you and Bob each take one qubit of a fresh entangled pair before separating. You agree on the best settings. Your question selects your dial; the qubit gives a random answer.</p>
+ <p class="chsh-journey-intro">In this simulation, you and Bob each take one qubit of a fresh entangled pair. You agree on the best settings, then separate.</p>
  <div class="chsh-qpair" aria-label="Private questions and measurement results">
   <div class="chsh-qcard"><strong>Alice (you)</strong><span>Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
   <span>No messages</span>
@@ -877,8 +889,8 @@ author_profile: false
   <button type="button" id="chsh-journey-lab" class="chsh-journey-action secondary">Explore optimal measurement settings</button>
   <button type="button" id="chsh-journey-replay" class="chsh-journey-action secondary">Back to classical strategy</button>
  </section>
- <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
  <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Compare 1,000 rounds</button>
+ <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
 </section>
 <div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
 <section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech" aria-live="polite">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
@@ -1029,7 +1041,7 @@ function renderPlan(){
  }else{
   const item=planSequence[planStep];
   el("chsh-bob-says").textContent=item.speech;
-  el("chsh-guided-prompt").textContent=item.player+" receives "+item.question+". What should "+(item.player==="Bob"?"he":"you")+" answer?";
+  el("chsh-guided-prompt").textContent=item.player==="Bob"?"If Bob gets question "+item.question+", what should he answer?":"If your question is "+item.question+", what will you answer?";
  }
 }
 root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListener("click",()=>{
@@ -1186,7 +1198,7 @@ function dealJourneyPair(){
  renderJourneyInstruments(journeyQuestion.x,null,null,null);
  el("chsh-quantum-outcome").hidden=true;el("chsh-journey-pair-chance").hidden=true;el("chsh-journey-repeat").hidden=true;
  el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=false;
- el("chsh-journey-prompt").textContent="Question "+journeyQuestion.x+" sets your dial to "+optimum["a"+journeyQuestion.x]+"°. Your answer is equally likely to be 0 or 1. Bob’s question stays private.";
+ el("chsh-journey-prompt").textContent="Question "+journeyQuestion.x+" selects "+optimum["a"+journeyQuestion.x]+"°. Measure for a random 0 or 1, equally likely. Bob’s question is private.";
 }
 function quantumJourneyStart(){
  root.dataset.matchView="quantum-journey";el("chsh-mode-badge").textContent="Quantum challenge";

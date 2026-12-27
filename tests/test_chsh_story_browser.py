@@ -33,7 +33,7 @@ def fit(page, action, *, rule=True):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
-    for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
+    for width,height in ((390,844),(430,932),(768,1024),(1280,900),(320,568)):
         page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
@@ -48,6 +48,7 @@ with sync_playwright() as pw:
         snap(page,f"{width}-plan")
         for _ in range(4):
             page.locator('[data-plan-answer="0"]').click()
+        snap(page,f"{width}-plan-complete")
         fit(page,"#chsh-guided-start")
         page.locator("#chsh-guided-start").click()
         assert story.get_attribute("data-phase")=="separate"
@@ -61,11 +62,13 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-story-y").inner_text()=="Private"
         assert page.locator("#chsh-story-b").inner_text()=="Private"
         assert page.locator("#chsh-answer-1").is_hidden()
+        assert page.locator("#chsh-answer-0").evaluate("(el) => document.activeElement === el")
         fit(page,"#chsh-answer-0")
         snap(page,f"{width}-answer")
         assert page.evaluate("window.originalChshStory === document.querySelector('#chsh-story')")
         for i in range(3):
-            page.locator("#chsh-answer-0").click()
+            if width<=430: page.locator("#chsh-answer-0").tap()
+            else: page.locator("#chsh-answer-0").press("Enter")
             page.wait_for_function("document.querySelector('#chsh-story').dataset.phase === 'result'")
             assert page.locator("#chsh-story-y").inner_text()=="1"
             assert page.locator("#chsh-story-b").inner_text()=="0"
@@ -89,6 +92,12 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
         assert page.locator("#chsh-journey-y").inner_text()=="?"
         snap(page,f"{width}-quantum")
+        if width in (390,430):
+            bounds=page.locator("#chsh-journey-measure").bounding_box()
+            header=page.locator(".masthead").bounding_box()
+            print("QUANTUM ACTION", width, bounds, header)
+            assert bounds["height"]>=44 and bounds["y"]+bounds["height"]<=height+1, (width,bounds)
+            assert bounds["y"]>=header["y"]+header["height"]-2, (width,bounds,header)
         page.locator("#chsh-journey-measure").click()
         page.locator("#chsh-journey-compare").click()
         assert page.locator("#chsh-quantum-comparison").is_visible()
@@ -105,6 +114,19 @@ with sync_playwright() as pw:
     page.locator("#chsh-face-referee").click()
     page.locator("#chsh-reset").click()
     page.wait_for_timeout(2100)
+    assert page.locator("#chsh-story").is_hidden()
+    assert page.locator("#chsh-count").text_content()=="0 rounds"
+    assert page.locator("#chsh-y").text_content()=="?"
+    # Cancellation during judging must also clear pending reveal and keep scores at zero.
+    page.reload()
+    for _ in range(3): page.locator("#chsh-welcome-next").click()
+    for _ in range(4): page.locator('[data-plan-answer="0"]').click()
+    page.locator("#chsh-guided-start").click()
+    page.locator("#chsh-face-referee").click()
+    page.locator("#chsh-answer-0").click()
+    assert page.locator("#chsh-story").get_attribute("data-phase")=="judging"
+    page.locator("#chsh-reset").click()
+    page.wait_for_timeout(2400)
     assert page.locator("#chsh-story").is_hidden()
     assert page.locator("#chsh-count").text_content()=="0 rounds"
     assert page.locator("#chsh-y").text_content()=="?"
