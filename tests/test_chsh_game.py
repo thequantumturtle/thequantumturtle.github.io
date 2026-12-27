@@ -113,12 +113,22 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-expected").text_content() == "75.00%"
 
     # Quantum optimal settings: Tsirelson bound; outcomes are sampled.
+    assert page.evaluate("typeof QTMeasurement.sampleRound === 'function'")
+    assert page.evaluate("typeof ChshQvis.renderInstrument === 'function'")
     page.locator('[data-mode="quantum"]').click()
     assert page.locator("#chsh-expected").text_content() == "85.36%"
     assert page.locator("#chsh-bound").text_content() == "85.36%"
     assert page.locator("#chsh-qa1").input_value() == "45"
     assert page.locator("#chsh-angle-expected").inner_text() == "85.36%"
     assert "above the classical ceiling" in page.locator("#chsh-angle-comparison").inner_text()
+    assert page.locator("[data-practice-pair] .chsh-pair-win").all_inner_texts() == ["85.4%"] * 4
+    page.locator('[data-practice-pair="3"]').click()
+    assert "Need different" in page.locator("#chsh-pair-selected").inner_text()
+    assert "Match 14.6%" in page.locator("#chsh-pair-correlation").inner_text()
+    assert "Differ 85.4%" in page.locator("#chsh-pair-correlation").inner_text()
+    assert page.locator("#chsh-pair-alice .chsh-qvis-axis").evaluate("(el) => el.style.getPropertyValue('--qvis-angle')") == "-45deg"
+    assert "0: 50%" in page.locator("#chsh-pair-correlation").inner_text()
+    assert "1: 50%" in page.locator("#chsh-pair-correlation").inner_text()
     page.evaluate("""() => {
         let seed = 123456789;
         Math.random = () => {
@@ -146,10 +156,53 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-angle-hint").is_visible()
     assert page.locator("#chsh-angle-expected").inner_text() == "75.00%"
     assert page.locator("#chsh-expected").text_content() == "75.00%"
+    assert page.locator("[data-practice-pair] .chsh-pair-win").all_inner_texts() == ["100.0%","100.0%","100.0%","0.0%"]
+    page.locator('[data-practice-pair="3"]').click()
+    page.evaluate("Math.random = () => 0.01")
+    page.locator("#chsh-pair-sample").click()
+    assert "100 matched and 0 differed" in page.locator("#chsh-pair-sample-note").inner_text()
+    assert "100 measured pairs" in page.locator("#chsh-pair-correlation").inner_text()
+    assert page.locator("#chsh-pair-alice .chsh-qvis-detector[data-lit='true']").inner_text() == "0"
+    assert page.locator("#chsh-pair-bob .chsh-qvis-detector[data-lit='true']").inner_text() == "0"
+    assert page.locator("#chsh-count").text_content() == "0 rounds"
+    page.locator("#chsh-qb1").fill("90")
+    assert page.locator('[data-practice-pair="3"]').get_attribute("aria-pressed") == "true"
+    assert "100 measured pairs" not in page.locator("#chsh-pair-correlation").inner_text()
+    assert "Differ 100%" in page.locator("#chsh-pair-correlation").inner_text()
+    page.locator("#chsh-pair-sample").click()
+    assert "0 matched and 100 differed" in page.locator("#chsh-pair-sample-note").inner_text()
+    assert page.locator("#chsh-pair-bob .chsh-qvis-detector[data-lit='true']").inner_text() == "1"
+    assert page.locator("#chsh-count").text_content() == "0 rounds"
+    page.locator("#chsh-qb1").fill("0")
+    # Changing a slider selects a pair that actually uses that setting.
+    page.locator('[data-practice-pair="0"]').click()
+    page.locator("#chsh-qa1").fill("45")
+    assert page.locator('[data-practice-pair="2"]').get_attribute("aria-pressed") == "true"
+    assert "Match 50%" in page.locator("#chsh-pair-correlation").inner_text()
+    assert "Differ 50%" in page.locator("#chsh-pair-correlation").inner_text()
+    assert page.locator("#chsh-discovery-next").is_hidden()
     for k, val in [("a1", "45"), ("b0", "22.5"), ("b1", "-22.5")]:
         page.locator("#chsh-q"+k).fill(val)
     assert page.locator("#chsh-expected").text_content() == "85.36%"
     assert page.locator("#chsh-count").text_content() == "0 rounds"
+    assert page.locator("#chsh-discovery-next").is_visible()
+    page.locator("#chsh-match-length").select_option("10")
+    page.locator("#chsh-discovery-next").click()
+    assert page.locator("#chsh-pair-sample").is_disabled()
+    assert page.locator("#chsh-round").is_enabled()
+    for _ in range(10):
+        page.locator("#chsh-round").click()
+    assert "MATCH COMPLETE" in page.locator("#chsh-status").inner_text()
+    assert page.locator("#chsh-quantum-replay-match").is_visible()
+    page.locator("#chsh-quantum-replay-match").click()
+    assert page.locator("#chsh-score-round").inner_text() == "0 / 10"
+    assert page.locator("#chsh-qa1").input_value() == "45"
+    for _ in range(10):
+        page.locator("#chsh-round").click()
+    page.locator("#chsh-quantum-long-sample").click()
+    assert page.locator("#chsh-count").text_content() == "1,000 rounds"
+    assert page.locator("#chsh-score-round").inner_text() == "1,000"
+    assert page.locator("#chsh-expected").text_content() == "85.36%"
     assert not errors, repr(errors)
 
     # Iteration 2: all 16 classical deterministic assignments satisfy exactly 1 or 3 pairs.
@@ -305,12 +358,31 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-journey-y").inner_text() == "?"
     assert phone.locator("#chsh-journey-b").inner_text() == "?"
     assert phone.locator("#chsh-journey-x").inner_text() == "1"
+    assert phone.locator("#chsh-journey-alice-tool .chsh-qvis-axis").evaluate("(el) => el.style.getPropertyValue('--qvis-angle')") == "-45deg"
+    assert phone.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count() == 0
+    phone.set_viewport_size({"width": 320, "height": 720})
+    assert phone.locator(".chsh-qpair > span").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+    assert phone.locator(".chsh-qpair").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+    phone.set_viewport_size({"width": 390, "height": 844})
     assert phone.locator("#chsh-journey-compare").is_hidden()
     assert phone.locator("#chsh-quantum-comparison").is_hidden()
     phone.locator("#chsh-journey-measure").click()
     assert phone.locator("#chsh-journey-y").inner_text() == "1"
     assert phone.locator("#chsh-quantum-outcome").is_visible()
     assert "LOSS" in phone.locator("#chsh-quantum-outcome").inner_text() or "WIN" in phone.locator("#chsh-quantum-outcome").inner_text()
+    assert "85.36%" in phone.locator("#chsh-journey-pair-chance").inner_text()
+    assert phone.locator("#chsh-journey-alice-tool .chsh-qvis-detector[data-lit='true']").inner_text() == phone.locator("#chsh-journey-a").inner_text()
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").inner_text() == phone.locator("#chsh-journey-b").inner_text()
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").is_visible()
+    phone.locator("#chsh-journey-repeat").click()
+    assert phone.locator("#chsh-journey-y").inner_text() == "?"
+    assert phone.locator("#chsh-journey-b").inner_text() == "?"
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count() == 0
+    assert phone.locator("#chsh-journey-pair-chance").is_hidden()
+    phone.locator("#chsh-journey-measure").click()
     phone.evaluate("""() => {
         let seed = 123456789;
         Math.random = () => {
@@ -328,8 +400,16 @@ with sync_playwright() as pw:
     assert 700 < classical_sample < 800 and 800 < quantum_sample < 910
     assert quantum_sample > classical_sample
     assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
-    phone.locator("#chsh-journey-lab").click()
+    phone.locator("#chsh-journey-discover").click()
     assert phone.locator("#chsh-quantum-journey").is_hidden()
+    assert phone.locator("#chsh-angle-expected").inner_text() == "75.00%"
+    assert phone.locator("#chsh-pair-practice").is_visible()
+    assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    phone.locator('[data-practice-pair="3"]').click()
+    phone.locator("#chsh-pair-sample").click()
+    assert phone.locator("#chsh-pair-correlation .chsh-qvis-sample-total").is_visible()
+    assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    phone.locator('[data-mode="quantum"]').click()
     assert phone.locator("#chsh-angle-expected").inner_text() == "85.36%"
     # Replay the guided flow in reduced-motion mode (no multi-second timer dependency).
     phone.reload()
@@ -369,4 +449,5 @@ with sync_playwright() as pw:
     assert not phone_errors, repr(phone_errors)
     browser.close()
     print("PASS CHSH: classical logic, quantum bound and sampling, angle inputs, challenge and mobile")
+
 
