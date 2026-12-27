@@ -219,11 +219,17 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-deal-x").inner_text() == "?"
     phone.evaluate("Math.random = () => 0.99")
     phone.locator("#chsh-referee-deal").click()
-    assert phone.locator("#chsh-deal-x").inner_text() == "1"
+    assert phone.locator("#chsh-deal-x").inner_text() == "?"
+    assert phone.locator("#chsh-alice-delivery").inner_text() == "Sealed"
+    assert phone.locator("#chsh-answer-panel").is_hidden()
+    assert "chsh-handout-active" in phone.locator("#chsh-referee").get_attribute("class")
+    assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-hand-card-left"
+    phone.wait_for_function("() => document.querySelector('#chsh-deal-x').textContent === '1'", timeout=6000)
+    assert phone.locator("#chsh-alice-delivery").inner_text() == "Delivered to Alice"
     assert phone.locator("#chsh-deal-bob strong").inner_text() == "?"
     assert phone.locator("#chsh-deal-bob-status").inner_text() == "Private"
-    assert "chsh-deal-animate" in phone.locator("#chsh-deal-stage").get_attribute("class")
-    assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-card-left"
+    assert "chsh-handout-finished" in phone.locator("#chsh-deal-stage").get_attribute("class")
+    assert phone.locator("#chsh-ref-person").count() == 0 or phone.locator(".chsh-ref-person").is_visible()
     assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-y").inner_text() == "?"
     assert phone.locator("#chsh-answer-panel").is_visible()
