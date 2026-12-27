@@ -772,6 +772,7 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
   judging=false;verdictTimers=[];
   wins+=Number(won);played++;const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
   el("chsh-verdict-stage").textContent="4 · Referee's verdict";
+  ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{const node=el(id);node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");});
   const feedback=el("chsh-round-feedback");feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
   feedback.textContent=(won?"WIN":"LOSS")+" · "+(requiredDiffer?"Answers needed to differ":"Answers needed to match")+", and they "+(actuallyDiffer?"differed.":"matched.");
   const result=el("chsh-referee-result");result.hidden=false;result.className=(won?"chsh-ref-win":"chsh-ref-loss")+" chsh-result-pop";
