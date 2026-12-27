@@ -6,20 +6,26 @@ on:
       - '_pages/chsh-game.html'
       - '_pages/learn.md'
       - 'tests/test_chsh_game.py'
+      - 'tests/test_chsh_story_browser.py'
+      - 'tests/test_chsh_story.js'
       - 'tests/test_qt_measurement.js'
       - 'tests/test_chsh_measurement_view.js'
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
+      - 'assets/js/chsh-story.js'
       - '.github/workflows/chsh-browser-tests.yml'
   pull_request:
     paths:
       - '_pages/chsh-game.html'
       - '_pages/learn.md'
       - 'tests/test_chsh_game.py'
+      - 'tests/test_chsh_story_browser.py'
+      - 'tests/test_chsh_story.js'
       - 'tests/test_qt_measurement.js'
       - 'tests/test_chsh_measurement_view.js'
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
+      - 'assets/js/chsh-story.js'
       - '.github/workflows/chsh-browser-tests.yml'
   workflow_dispatch:
 jobs:
@@ -34,6 +40,7 @@ jobs:
         run: |
           node --test tests/test_qt_measurement.js
           node tests/test_chsh_measurement_view.js
+          node --test tests/test_chsh_story.js
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
@@ -42,4 +49,12 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install chromium --with-deps
       - run: python tests/test_chsh_game.py
+      - run: python tests/test_chsh_story_browser.py
+      - name: Save story viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chsh-story-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore
 

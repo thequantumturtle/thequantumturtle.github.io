@@ -1,0 +1,112 @@
+"""Rendered story, viewport fit, privacy and optional simulation regression."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+url = Path("_site/learn/chsh-game/index.html").resolve().as_uri()
+out = Path("test-artifacts")
+out.mkdir(exist_ok=True)
+
+def snap(page, name):
+    page.screenshot(path=str(out / f"{name}.png"))
+
+def fit(page, action, *, rule=True):
+    # Measure hitbox and story (not just visibility); account for the fixed masthead.
+    details = page.evaluate("""({action,rule}) => {
+      const bounds = sel => {
+        const e=document.querySelector(sel),r=e.getBoundingClientRect();
+        return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height,width:r.width};
+      };
+      const masthead=document.querySelector('.masthead');
+      const header=masthead?Math.max(0,masthead.getBoundingClientRect().bottom):0;
+      return {viewport:innerHeight,width:innerWidth,header,action:bounds(action),
+        scene:bounds('#chsh-story'),rule:rule?bounds('#chsh-goal-ribbon'):null};
+    }""", {"action": action, "rule": rule})
+    print("VIEWPORT FIT", details)
+    for label in ("action", "scene", "rule"):
+        box=details[label]
+        if box is None: continue
+        assert box["top"] >= details["header"]-2, (label, details)
+        assert box["bottom"] <= details["viewport"]+2, (label, details)
+        assert box["left"] >= -1 and box["right"] <= details["width"]+1, (label, details)
+    assert details["action"]["height"] >= 44, details
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True)
+    for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
+        page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(url)
+        story=page.locator("#chsh-story")
+        page.evaluate("window.originalChshStory = document.querySelector('#chsh-story')")
+        assert story.get_attribute("data-phase") == "alone"
+        for phase in ("meet","referee","plan"):
+            page.locator("#chsh-welcome-next").click()
+            assert story.get_attribute("data-phase")==phase
+        fit(page,'[data-plan-answer="0"]')
+        snap(page,f"{width}-plan")
+        for _ in range(4):
+            page.locator('[data-plan-answer="0"]').click()
+        fit(page,"#chsh-guided-start")
+        page.locator("#chsh-guided-start").click()
+        assert story.get_attribute("data-phase")=="separate"
+        fit(page,"#chsh-face-referee")
+        snap(page,f"{width}-separate")
+        page.evaluate("Math.random = () => 0.99")
+        page.locator("#chsh-face-referee").click()
+        page.locator("#chsh-answer-0").wait_for(state="visible")
+        page.wait_for_function("document.querySelector('#chsh-story').dataset.phase === 'answer'")
+        assert page.locator("#chsh-story-x").inner_text()=="1"
+        assert page.locator("#chsh-story-y").inner_text()=="Private"
+        assert page.locator("#chsh-story-b").inner_text()=="Private"
+        assert page.locator("#chsh-answer-1").is_hidden()
+        fit(page,"#chsh-answer-0")
+        snap(page,f"{width}-answer")
+        assert page.evaluate("window.originalChshStory === document.querySelector('#chsh-story')")
+        for i in range(3):
+            page.locator("#chsh-answer-0").click()
+            page.wait_for_function("document.querySelector('#chsh-story').dataset.phase === 'result'")
+            assert page.locator("#chsh-story-y").inner_text()=="1"
+            assert page.locator("#chsh-story-b").inner_text()=="0"
+            assert "LOSS" in page.locator("#chsh-referee-result").inner_text()
+            fit(page,"#chsh-referee-deal")
+            if i==0: snap(page,f"{width}-verdict")
+            if i<2:
+                assert page.locator("#chsh-finish-rounds").is_hidden()
+                page.locator("#chsh-referee-deal").click()
+                page.locator("#chsh-answer-0").wait_for(state="visible")
+        assert page.locator("#chsh-finish-rounds").inner_text()=="Simulate remaining 7 rounds"
+        page.locator("#chsh-finish-rounds").click()
+        assert page.locator("#chsh-finale").is_visible()
+        assert page.locator("#chsh-finale-score").inner_text()=="You won 0 of 10 rounds"
+        assert page.locator("#chsh-finale-track span").count()==10
+        assert "7 rounds simulated" in page.locator("#chsh-finale-message").inner_text()
+        assert "75% expected" in page.locator("#chsh-guided-proof-summary").inner_text()
+        assert story.is_hidden()
+        snap(page,f"{width}-finale")
+        page.locator("#chsh-finale-quantum").click()
+        assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
+        assert page.locator("#chsh-journey-y").inner_text()=="?"
+        snap(page,f"{width}-quantum")
+        page.locator("#chsh-journey-measure").click()
+        page.locator("#chsh-journey-compare").click()
+        assert page.locator("#chsh-quantum-comparison").is_visible()
+        assert page.locator(".chsh-qpair").is_hidden()
+        snap(page,f"{width}-comparison")
+        assert not errors, errors
+        page.close()
+    # Reset during delivery. Old timers must not reveal a private bit or change score.
+    page=browser.new_page(viewport={"width":390,"height":844})
+    page.goto(url)
+    for _ in range(3): page.locator("#chsh-welcome-next").click()
+    for _ in range(4): page.locator('[data-plan-answer="0"]').click()
+    page.locator("#chsh-guided-start").click()
+    page.locator("#chsh-face-referee").click()
+    page.locator("#chsh-reset").click()
+    page.wait_for_timeout(2100)
+    assert page.locator("#chsh-story").is_hidden()
+    assert page.locator("#chsh-count").text_content()=="0 rounds"
+    assert page.locator("#chsh-y").text_content()=="?"
+    browser.close()
+    print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
