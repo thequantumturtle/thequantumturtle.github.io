@@ -367,7 +367,7 @@ author_profile: false
 <div id="chsh-separation" class="chsh-separation" aria-hidden="true">
  <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
  <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
- <button type="button" id="chsh-face-referee">Face the referee</button>
+ <button type="button" id="chsh-face-referee">Receive my first question</button>
 </div>
 <section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><section id="chsh-verdict-explanation" hidden aria-label="Referee explains the winning rule"><h3 id="chsh-verdict-stage">The referee is checking the answers</h3><p id="chsh-verdict-rule"></p><div id="chsh-verdict-bits" hidden><strong id="chsh-verdict-a">?</strong><span id="chsh-verdict-symbol">=</span><strong id="chsh-verdict-b">?</strong></div><p id="chsh-verdict-reason"></p></section><p id="chsh-referee-result" role="status" hidden></p></section>
 <div class="chsh-players">
@@ -746,6 +746,7 @@ function render(){
 el("chsh-face-referee").addEventListener("click",()=>{
  el("chsh-separation").hidden=true;
  el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+ el("chsh-referee-deal").click();
 });
 el("chsh-referee-deal").addEventListener("click",()=>{if(matchStarted&&mode==="classical"&&pendingQuestion===null)play(1);});
 function play(n){
