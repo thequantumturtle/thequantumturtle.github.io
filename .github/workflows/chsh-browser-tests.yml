@@ -6,12 +6,20 @@ on:
       - '_pages/chsh-game.html'
       - '_pages/learn.md'
       - 'tests/test_chsh_game.py'
+      - 'tests/test_qt_measurement.js'
+      - 'tests/test_chsh_measurement_view.js'
+      - 'assets/js/qt-measurement.js'
+      - 'assets/js/chsh-measurement-view.js'
       - '.github/workflows/chsh-browser-tests.yml'
   pull_request:
     paths:
       - '_pages/chsh-game.html'
       - '_pages/learn.md'
       - 'tests/test_chsh_game.py'
+      - 'tests/test_qt_measurement.js'
+      - 'tests/test_chsh_measurement_view.js'
+      - 'assets/js/qt-measurement.js'
+      - 'assets/js/chsh-measurement-view.js'
       - '.github/workflows/chsh-browser-tests.yml'
   workflow_dispatch:
 jobs:
@@ -22,6 +30,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Test measurement model and views
+        run: |
+          node --test tests/test_qt_measurement.js
+          node tests/test_chsh_measurement_view.js
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
@@ -30,3 +42,4 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install chromium --with-deps
       - run: python tests/test_chsh_game.py
+
