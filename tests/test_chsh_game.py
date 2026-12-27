@@ -291,7 +291,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-setup").is_visible()
     phone.locator("#chsh-guided-review").click() if phone.locator("#chsh-guided-review").is_visible() else None
     assert phone.locator("#chsh-setup").bounding_box()["y"] < phone.locator(".chsh-referee").bounding_box()["y"]
-    assert phone.locator(".chsh-match").bounding_box()["y"] < phone.locator(".chsh-players").bounding_box()["y"]
+    assert phone.locator(".chsh-match").is_hidden()  # guided path deliberately omits legacy setup
     phone.locator('[data-mode="quantum"]').click()
     phone.locator("#chsh-round").click()
     assert phone.locator("#chsh-count").text_content() == "1 round"
