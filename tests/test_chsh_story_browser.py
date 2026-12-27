@@ -88,7 +88,19 @@ with sync_playwright() as pw:
         assert "75% expected" in page.locator("#chsh-guided-proof-summary").inner_text()
         assert story.is_hidden()
         snap(page,f"{width}-finale")
+        page.evaluate("window.journeyRandomCalls=0; Math.random=()=>{window.journeyRandomCalls++;return 0.99;}")
         page.locator("#chsh-finale-quantum").click()
+        assert story.get_attribute("data-phase") == "quantum-receive"
+        assert page.locator(".chsh-story-qubit:visible").count() == 2
+        assert page.evaluate("window.originalChshStory === document.querySelector('#chsh-story')")
+        assert page.evaluate("window.journeyRandomCalls") == 0
+        assert page.locator("#chsh-journey-pair").is_hidden()
+        fit(page,"#chsh-journey-prepare")
+        snap(page,f"{width}-quantum-receive")
+        page.locator("#chsh-journey-prepare").click()
+        page.locator("#chsh-journey-measure").wait_for(state="visible")
+        assert story.is_hidden()
+        assert page.evaluate("window.journeyRandomCalls") == 2
         assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
         assert page.locator("#chsh-journey-y").inner_text()=="?"
         snap(page,f"{width}-quantum")
@@ -99,10 +111,30 @@ with sync_playwright() as pw:
             assert bounds["height"]>=44 and bounds["y"]+bounds["height"]<=height+1, (width,bounds)
             assert bounds["y"]>=header["y"]+header["height"]-2, (width,bounds,header)
         page.locator("#chsh-journey-measure").click()
+        assert page.evaluate("window.journeyRandomCalls") == 4
+        page.locator("#chsh-journey-repeat").click()
+        assert story.get_attribute("data-phase") == "quantum-receive"
+        assert page.evaluate("window.journeyRandomCalls") == 4
+        assert page.locator("#chsh-journey-y").text_content() == "?"
+        assert page.locator("#chsh-journey-b").text_content() == "?"
+        page.locator("#chsh-journey-prepare").click()
+        page.locator("#chsh-journey-measure").click()
         page.locator("#chsh-journey-compare").click()
         assert page.locator("#chsh-quantum-comparison").is_visible()
         assert page.locator(".chsh-qpair").is_hidden()
         snap(page,f"{width}-comparison")
+        if width==390:
+            # Reset synchronously during preparation: even a pending timer cannot deal or sample.
+            page.locator("#chsh-journey-repeat").click()
+            page.evaluate("""() => {
+                document.querySelector('#chsh-journey-prepare').click();
+                document.querySelector('#chsh-reset').click();
+            }""")
+            page.wait_for_timeout(120)
+            assert story.is_hidden()
+            assert page.locator("#chsh-quantum-journey").is_hidden()
+            assert page.locator("#chsh-journey-x").text_content()=="?"
+            assert page.locator("#chsh-journey-y").text_content()=="?"
         assert not errors, errors
         page.close()
     # Reset during delivery. Old timers must not reveal a private bit or change score.

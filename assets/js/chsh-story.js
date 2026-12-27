@@ -7,6 +7,9 @@
     referee:"The referee has one sealed question for each player.",
     plan:"Alice and Bob sit together to agree on a shared plan.",
     separate:"Alice and Bob move apart. They cannot talk.",
+    "quantum-receive":"Together, Alice and Bob each receive one qubit from a fresh entangled pair.",
+    "quantum-separate":"Alice and Bob separate, taking one unmeasured qubit each. They cannot talk.",
+    "quantum-dealing":"The referee delivers independent sealed questions to Alice and Bob. They each still have their unmeasured qubit.",
     dealing:"The referee delivers one sealed question to Alice and a separate sealed question to Bob.",
     answer:"Alice and Bob have received private questions.",
     judging:"Both players submit their answers to the referee.",
@@ -58,8 +61,11 @@
     const spoken=summary(phase,bits);
     stage.setAttribute("aria-label",spoken);
     if(live.textContent!==spoken)live.textContent=spoken;
-    caption.textContent=phase==="dealing"?"Delivering questions":phase==="judging"?"Answers sent":"";
-    if(values.fast)stage.style.setProperty("--story-flight-duration",phase==="dealing"?".3s":".17s");
+    const quantum=phase.startsWith("quantum-");
+    caption.textContent=phase==="quantum-receive"?"Entangled pair · one qubit each":phase==="quantum-dealing"?"Delivering questions":phase==="dealing"?"Delivering questions":phase==="judging"?"Answers sent":"";
+    stage.dataset.fast=String(Boolean(values.fast));
+    if(quantum)stage.style.setProperty("--story-flight-duration",values.fast?".3s":".75s");
+    else if(values.fast)stage.style.setProperty("--story-flight-duration",phase==="dealing"?".3s":".17s");
     else stage.style.setProperty("--story-flight-duration",phase==="dealing"?"1.25s":".52s");
     stage.dataset.phase=phase;
   }
@@ -71,7 +77,12 @@
       render(["alone","meet","referee"][Number(introStep)]||"alone");
       return;
     }
-    if(matchView==="complete"||matchView==="quantum-journey"||planStep==="review"){
+    if(matchView==="quantum-journey"){
+      const phase=root.dataset.journeyPhase;
+      render(["receive","separate","dealing"].includes(phase)?"quantum-"+phase:"hidden",{fast:root.dataset.journeyFast==="true"});
+      return;
+    }
+    if(matchView==="complete"||planStep==="review"){
       render("hidden");
       return;
     }
