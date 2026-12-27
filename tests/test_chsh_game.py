@@ -36,6 +36,13 @@ with sync_playwright() as pw:
         assert f"{step + 1} OF 4" in page.locator("#chsh-guided-step").inner_text()
         page.locator('[data-plan-answer="' + answer + '"]').click()
         assert "answer " + answer in page.locator("#chsh-guided-confirmation").inner_text()
+        slot = ("b0", "b1", "a0", "a1")[step]
+        assert page.locator('[data-plan-slot="' + slot + '"] strong').inner_text() == answer
+        assert "chsh-slot-filled" in page.locator('[data-plan-slot="' + slot + '"]').get_attribute("class")
+        assert page.locator("#chsh-plan-progress").inner_text() == f"{step + 1} / 4 agreed"
+        if step == 0:
+            assert page.locator(".chsh-flying-answer").count() == 1
+            assert page.locator(".chsh-guided-avatar").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-bob-nod"
     assert page.locator("#chsh-guided-summary").is_visible()
     assert "question 0 → 1" in page.locator("#chsh-guided-summary-text").inner_text()
     assert page.locator("#chsh-match-start").is_hidden()
@@ -198,6 +205,8 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-guided-start").is_visible()
     phone.locator("#chsh-guided-start").click()
     assert phone.locator("#chsh-guided-plan").is_hidden()
+    assert phone.locator("#chsh-separation").is_visible()
+    assert "chsh-separation-active" in phone.locator("#chsh-separation").get_attribute("class")
     assert phone.locator(".chsh-referee").is_visible()
     assert phone.locator("#chsh-match-start").is_disabled()
     assert phone.locator("#chsh-setup").is_hidden()
@@ -214,6 +223,7 @@ with sync_playwright() as pw:
     assert phone.locator(".chsh-players").is_visible()
     assert phone.locator("#chsh-round-feedback").is_visible()
     phone.emulate_media(reduced_motion="reduce")
+    assert phone.locator("#chsh-separation").evaluate("(el) => getComputedStyle(el).animationName") == "none"
     assert phone.locator("#chsh-round-feedback").evaluate("(el) => getComputedStyle(el).animationName") == "none"
     assert not phone_errors, repr(phone_errors)
     browser.close()
