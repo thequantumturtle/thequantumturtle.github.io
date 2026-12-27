@@ -33,6 +33,17 @@ author_profile: false
 .chsh-angle{display:flex;flex-direction:column;padding:8px;background:#f1e5d0;border-radius:10px}
 .chsh-angle input{width:100%;accent-color:#416b57}
 .chsh-angle output{font-variant-numeric:tabular-nums}
+.chsh-angle-preview{margin-top:12px;padding:13px;border:1px solid #abc0b1;background:#edf5ed;border-radius:11px}
+.chsh-angle-preview-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:800}
+.chsh-angle-preview-heading output{font-size:1.6rem;color:#214d3b;font-variant-numeric:tabular-nums}
+.chsh-angle-preview .chsh-track{position:relative;height:15px;margin:12px 0 8px;overflow:visible}
+.chsh-angle-preview .chsh-track::after{content:"";position:absolute;left:75%;top:-4px;height:23px;border-left:3px solid #60472d}
+.chsh-angle-preview .chsh-fill{background:#4a8568}
+.chsh-angle-preview p,.chsh-stat-note{font-size:.84rem;line-height:1.5;margin:8px 0;color:#514637}
+.chsh-angle-preview [data-beats-limit="true"]{color:#235b38;font-weight:800}
+.chsh-pairs-scroll{max-width:100%;overflow-x:auto}
+.chsh-pairs-scroll .chsh-table{min-width:320px}
+@media(max-width:450px){.chsh-table td,.chsh-table th{padding:6px 4px;font-size:.76rem}.chsh-angle-preview-heading output{font-size:1.35rem}}
 .chsh-toolbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 5px}
 .chsh-toolbar button{border:2px solid #786346;background:#fffaf0;border-radius:12px;padding:12px 17px;font-weight:850}
 .chsh-toolbar #chsh-round,.chsh-toolbar #chsh-batch{background:#3d7958;color:white;border-color:#3d7958}
@@ -333,11 +344,70 @@ author_profile: false
 .chsh-answer-buttons button:hover{background:#274d37}.chsh-answer-buttons button:focus-visible{outline:3px solid #12487a;outline-offset:3px}
 .chsh-answer-hint{font-size:.86rem;color:#4d6456}#chsh-answer-panel[hidden]{display:none}
 @media(max-width:630px){.chsh-players{grid-template-columns:repeat(2,minmax(0,1fr))}.chsh-player h2{font-size:1rem}.chsh-player p{font-size:.78rem}.chsh-bit{display:block}}
+/* Guided play: a compact, single stage with the next action beside the result. */
+.chsh[data-plan-step="playing"] .chsh-board-header{margin-bottom:0}
+.chsh[data-plan-step="playing"] #chsh-setup,
+.chsh[data-plan-step="playing"] .chsh-modes,
+.chsh[data-plan-step="playing"] #chsh-instruction,
+.chsh[data-plan-step="playing"] .chsh-board>.chsh-rule,
+.chsh[data-plan-step="playing"] .chsh-players,
+.chsh[data-plan-step="playing"] #chsh-round-feedback,
+.chsh[data-plan-step="playing"] #chsh-lab,
+.chsh[data-plan-step="playing"] #chsh-reveal,
+.chsh[data-plan-step="playing"] #chsh-status,
+.chsh[data-plan-step="playing"] .chsh-bottom{display:none}
+.chsh[data-plan-step="playing"] .chsh-scoreboard{order:2;margin:7px 0;gap:6px}
+.chsh[data-plan-step="playing"] .chsh-scoreboard>div{padding:5px}
+.chsh[data-plan-step="playing"] .chsh-referee{position:relative;margin:4px 0;padding:12px}
+.chsh[data-plan-step="playing"] .chsh-plain-win-rule{display:none}
+.chsh[data-plan-step="playing"] .chsh-ref-person{height:105px;width:130px;margin:0 auto;transform:scale(.62);transform-origin:top center}
+.chsh[data-plan-step="playing"] .chsh-deal-stage{min-height:0;margin:3px 0}
+.chsh[data-plan-step="playing"] .chsh-deal-card{min-height:84px}
+.chsh[data-plan-step="playing"] #chsh-ref-speech{padding:7px}
+.chsh[data-plan-step="playing"] #chsh-answer-panel{width:100%;padding:10px;margin:4px 0;text-align:left}
+.chsh[data-plan-step="playing"] #chsh-answer-panel h3{font-size:1rem}
+.chsh[data-plan-step="playing"] #chsh-answer-panel p{margin:4px 0 8px}
+.chsh[data-plan-step="playing"] #chsh-verdict-explanation{padding:9px}
+.chsh[data-plan-step="playing"] #chsh-verdict-rule{padding:7px;margin:7px 0}
+.chsh[data-plan-step="playing"] #chsh-verdict-reason{margin:6px 0;font-size:.86rem}
+.chsh[data-plan-step="playing"] #chsh-referee-result{margin:0}
+.chsh[data-plan-step="playing"][data-scene="separation"] .chsh-referee,
+.chsh[data-plan-step="playing"][data-scene="separation"] .chsh-scoreboard{display:none}
+.chsh[data-plan-step="playing"] #chsh-reset{min-height:44px}
+.chsh[data-plan-step="playing"] .chsh-board>.chsh-toolbar{margin:4px 0}
+.chsh[data-plan-step="playing"][data-fast-round="true"] .chsh-ref-person{display:none}
+.chsh[data-plan-step="playing"][data-fast-round="true"] .chsh-handout-active .chsh-deal-animate #chsh-deal-alice,
+.chsh[data-plan-step="playing"][data-fast-round="true"] .chsh-handout-active .chsh-deal-animate #chsh-deal-bob{animation-duration:.36s}
+.chsh[data-plan-step="playing"] #chsh-referee-deal{scroll-margin-top:90px}
+.chsh-guided-proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin:12px 0}
+.chsh-guided-proof>div{background:#fff;border:2px solid #a4b4a3;border-radius:10px;padding:10px;line-height:1.4;font-size:.87rem}
+.chsh-guided-proof>div[data-win="false"]{border-color:#b56a56;background:#f9e9df}
+.chsh-guided-proof strong,.chsh-guided-proof span{display:block}
+.chsh-journey-action{background:#365d49;border:2px solid #294a38;border-radius:12px;color:white;font-weight:800;padding:12px 18px;min-height:48px;width:100%;margin:10px 0}
+.chsh-journey-action.secondary{background:#fffaf0;color:#365d49;border-color:#789684}
+.chsh-quantum-journey{order:1;width:100%;max-width:680px;margin:12px auto;padding:clamp(12px,3vw,24px);background:#fff9eb;border:2px solid #b99b71;border-radius:16px;scroll-margin-top:90px}
+.chsh-quantum-journey h2{margin:6px 0;color:#30493d}
+.chsh-quantum-journey p{line-height:1.5;margin:8px 0}
+.chsh-quantum-journey[hidden],.chsh-journey-action[hidden],#chsh-quantum-comparison[hidden],#chsh-quantum-outcome[hidden]{display:none}
+.chsh[data-match-view="quantum-journey"] .chsh-board>:not(.chsh-board-header):not(.chsh-goal-ribbon):not(.chsh-quantum-journey){display:none!important}
+.chsh-qpair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:14px 0;text-align:center}
+.chsh-qcard{background:#e0f1e6;border:2px solid #77a087;border-radius:12px;padding:10px;min-width:0}
+.chsh-qcard:last-child{background:#e3ebf2;border-color:#8c9eae}
+.chsh-qcard strong,.chsh-qcard span{display:block}
+.chsh-qcard output{display:block;font-size:2rem;font-weight:850}
+.chsh-qpair>span{font-size:.72rem;font-weight:800;text-align:center;max-width:60px}
+.chsh-quantum-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.chsh-quantum-compare-grid>div{padding:10px;border:1px solid #c9b48e;border-radius:12px;background:#fff}
+.chsh-quantum-compare-grid strong{display:block;font-size:clamp(1.3rem,4vw,2rem);color:#305e49}
+.chsh-quantum-compare-grid small{display:block}
+.chsh-quantum-outcome{background:#e9f0e4;border-radius:10px;padding:10px;font-weight:750}
+.chsh :is(button,summary,select){scroll-margin-top:100px}
+@media(max-width:470px){.chsh-goal-ribbon{position:static}.chsh[data-plan-step="playing"] .chsh-board-header{font-size:.65rem}.chsh[data-plan-step="playing"] .chsh-referee{gap:5px}.chsh-guided-proof>div{padding:7px}.chsh[data-plan-step="playing"] .chsh-ref-person{height:90px;transform:scale(.53)}}
 </style>
 <div class="chsh" id="chsh" data-intro-step="0">
 <p class="qt-kicker">The Quantum Turtle · Quantum Play Lab</p>
 <h1>Alice &amp; Bob's Quantum Challenge</h1>
-<p class="chsh-intro">A cooperative game about winning together when you cannot communicate.</p>
+<p class="chsh-intro">You are Alice. Can you and Bob win together without talking?</p>
 <section id="chsh-welcome" class="chsh-welcome" aria-label="Game introduction">
  <p id="chsh-welcome-step" class="chsh-welcome-step">01 · YOUR ROLE</p>
  <div class="chsh-welcome-scene" aria-hidden="true">
@@ -345,8 +415,8 @@ author_profile: false
   <span class="chsh-welcome-connector" id="chsh-intro-connector">?</span>
   <div class="chsh-welcome-person" id="chsh-intro-bob"><span class="chsh-welcome-avatar">B</span><strong>Bob, your teammate</strong></div>
  </div>
- <h2 id="chsh-welcome-title">You are Alice.</h2>
- <p id="chsh-welcome-description">Bob will be your teammate. Together, you will try to beat a referee, but once the questions arrive, you cannot talk to each other.</p>
+ <h2 id="chsh-welcome-title" tabindex="-1">You are Alice.</h2>
+ <p id="chsh-welcome-description">You and Bob work as a team. A referee gives each of you a private question, then checks your answers. Once the questions arrive, you cannot talk.</p>
  <button type="button" id="chsh-welcome-next">Meet Bob</button>
 </section>
 <div class="chsh-board">
@@ -354,42 +424,24 @@ author_profile: false
 <div class="chsh-goal-ribbon" id="chsh-goal-ribbon" role="note"><strong>HOW TO WIN</strong><span>Answers must <b>MATCH</b> — except when both questions are <b>1</b>. Then they must <b>DIFFER</b>.</span></div>
 <section id="chsh-finale" class="chsh-finale" hidden aria-label="Match results">
  <p class="chsh-finale-kicker">MATCH COMPLETE</p>
- <h2 id="chsh-finale-score">You won 0 of 10 rounds</h2>
+ <h2 id="chsh-finale-score" tabindex="-1">You won 0 of 10 rounds</h2>
  <p id="chsh-finale-message">Alice and Bob have finished their match.</p>
  <div class="chsh-finale-track" id="chsh-finale-track" aria-label="Match outcomes"></div>
- <p class="chsh-finale-lesson"><strong>What did we learn?</strong> Even with the best classical plan, Alice and Bob can win at most 3 of the 4 possible question pairs. That's a <strong>75% average maximum</strong>, not a limit on one short match.</p>
+ <div class="chsh-finale-lesson">
+  <strong>Why does your plan sometimes lose?</strong>
+  <p>The referee chooses one of four equally likely question pairs. Here is how your agreed plan handles every pair.</p>
+  <div id="chsh-guided-proof" class="chsh-guided-proof"></div>
+  <p id="chsh-guided-proof-summary"></p>
+  <p>To win the three matching cases, all four planned answers must be the same. But when both questions are 1, the answers must differ. One plan cannot do both.</p>
+  <p><strong>75% is the best classical expected win rate</strong> (even if you randomly choose a shared plan). A short match may score higher or lower.</p>
+ </div>
+ <button type="button" id="chsh-finale-quantum" class="chsh-journey-action">Try the quantum strategy</button>
  <button type="button" id="chsh-finale-again">Play another match</button>
  <button type="button" id="chsh-finale-strategy">Change our strategy</button>
  <details id="chsh-finale-more"><summary>Why can't we win every time?</summary>
  <p>Three question pairs require matching answers: (0,0), (0,1), and (1,0). Together they force the answers for (1,1) to match too. But (1,1) requires different answers. No fixed classical strategy satisfies all four pairs.</p>
  </details>
 </section>
-<div id="chsh-separation" class="chsh-separation" aria-hidden="true">
- <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
- <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
- <button type="button" id="chsh-face-referee">Receive my first question</button>
-</div>
-<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><section id="chsh-verdict-explanation" hidden aria-label="Referee explains the winning rule"><h3 id="chsh-verdict-stage">The referee is checking the answers</h3><p id="chsh-verdict-rule"></p><div id="chsh-verdict-bits" hidden><strong id="chsh-verdict-a">?</strong><span id="chsh-verdict-symbol">=</span><strong id="chsh-verdict-b">?</strong></div><p id="chsh-verdict-reason"></p></section><p id="chsh-referee-result" role="status" hidden></p></section>
-<div class="chsh-players">
-<section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
-<section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob (computer)</h2><p>His question stays hidden until you answer.</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
-</div>
-
-<section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
-<h3>You are Alice. What will you answer?</h3>
-<p>Only your question is visible. Bob also has a private question and cannot tell you what it is.</p>
-<div class="chsh-answer-buttons"><button type="button" data-alice-answer="0">Answer 0</button><button type="button" data-alice-answer="1">Answer 1</button></div>
-<p id="chsh-planned-answer" class="chsh-answer-hint"></p>
-</section>
-<div id="chsh-round-feedback" class="chsh-round-feedback" aria-live="off">Agree on a strategy together, then face the referee.</div>
-<div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
-<p class="chsh-status" role="status" aria-live="polite" id="chsh-status">Choose a strategy, then start a match.</p>
-<div class="chsh-toolbar">
-<button type="button" id="chsh-round">Try a practice round</button>
-
-<button type="button" id="chsh-reset">Clear results</button>
-</div>
-
 <div id="chsh-setup">
 <section id="chsh-guided-plan" class="chsh-guided-plan" aria-label="Plan with Bob"><p class="chsh-guided-goal"><strong>Our goal:</strong> Give the same answer, unless both questions are 1. Then give different answers.</p>
  <p class="chsh-guided-step" id="chsh-guided-step">04 · PLAN WITH BOB · 1 OF 4</p>
@@ -426,7 +478,7 @@ author_profile: false
 <p class="chsh-rule">Your mission: give matching answers, except when both questions are 1.</p>
 <div class="chsh-config" id="chsh-classical">
 <h3>Step 1 · Agree on your rules with Bob</h3>
-<p class="chsh-instruction">Before separation, decide what Alice and Bob plan to answer for questions 0 and 1. Bob follows his plan automatically. During a round, you choose Alice’s answer without seeing Bob’s question.</p>
+<p class="chsh-instruction">Before separation, decide what Alice and Bob plan to answer for questions 0 and 1. Bob follows his plan automatically. You can choose Alice’s answer without seeing Bob’s question. Predicted rates describe the shared plan; your actual results may differ if you change your answer.</p>
 <div class="chsh-grid">
 <div class="chsh-choice"><label for="chsh-ca0">Alice: x = 0</label><button id="chsh-ca0" type="button" data-classical="a0" aria-label="Alice's answer when x is zero: 0">0</button></div>
 <div class="chsh-choice"><label for="chsh-ca1">Alice: x = 1</label><button id="chsh-ca1" type="button" data-classical="a1" aria-label="Alice's answer when x is one: 0">0</button></div>
@@ -436,22 +488,82 @@ author_profile: false
 </div>
 <div class="chsh-config" id="chsh-quantum" hidden>
 <h3 id="chsh-angle-title">Choose the local measurement settings</h3>
-<p class="chsh-instruction">Alice and Bob share |Φ⁺⟩ = (|00⟩ + |11⟩)/√2. Each uses only their own question to choose a measurement angle. Different questions are sampled uniformly.</p>
+<p class="chsh-instruction">Alice and Bob share the entangled state |Φ⁺⟩ = (|00⟩ + |11⟩)/√2. Each question selects a local measurement angle. This simulator samples both measurement outcomes together from their joint quantum probabilities; each individual answer is an unbiased 0 or 1.</p>
 <div class="chsh-grid">
 <div class="chsh-angle"><label for="chsh-qa0">Alice: x = 0 · <output id="chsh-va0">0°</output></label><input id="chsh-qa0" data-angle="a0" type="range" min="-90" max="90" step="2.5" value="0"></div>
 <div class="chsh-angle"><label for="chsh-qa1">Alice: x = 1 · <output id="chsh-va1">45°</output></label><input id="chsh-qa1" data-angle="a1" type="range" min="-90" max="90" step="2.5" value="45"></div>
 <div class="chsh-angle"><label for="chsh-qb0">Bob: y = 0 · <output id="chsh-vb0">22.5°</output></label><input id="chsh-qb0" data-angle="b0" type="range" min="-90" max="90" step="2.5" value="22.5"></div>
 <div class="chsh-angle"><label for="chsh-qb1">Bob: y = 1 · <output id="chsh-vb1">-22.5°</output></label><input id="chsh-qb1" data-angle="b1" type="range" min="-90" max="90" step="2.5" value="-22.5"></div>
 </div>
+<section class="chsh-angle-preview" aria-label="Predicted quantum success">
+<div class="chsh-angle-preview-heading"><span>Predicted win rate</span><output id="chsh-angle-expected">85.36%</output></div>
+<div class="chsh-track" aria-hidden="true"><div class="chsh-fill" id="chsh-angle-fill" style="width:85.36%"></div></div>
+<p><strong>75%</strong> classical ceiling (marker) · <strong>85.36%</strong> quantum maximum</p>
+<p id="chsh-angle-comparison" role="status">10.36 percentage points above the classical ceiling.</p>
+<p id="chsh-angle-hint" hidden>Try changing Alice’s question-1 angle in the positive direction and Bob’s question-1 angle in the negative direction together. The aim is to keep answers correlated for the three pairs that need matching answers, but anticorrelated for the pair (1, 1). Use the live prediction to test your choices.</p>
+</section>
 <div class="chsh-toolbar"><button type="button" id="chsh-optimal">Load optimal CHSH angles</button></div>
 </div>
 </div><!-- end setup -->
 <section class="chsh-match" aria-label="Match play">
-<h3>Step 2 · Separate and play as Alice</h3>
-<p class="chsh-instruction">Agree on the plan first. After separation, you'll see only Alice's question. Choose your answer, then the referee reveals Bob's question and checks your team's result.</p>
+<h3 id="chsh-match-title">Step 2 · Separate and play as Alice</h3>
+<p class="chsh-instruction" id="chsh-match-description">Agree on the plan first. After separation, you'll see only Alice's question. Choose your answer, then the referee reveals Bob's question and checks your team's result.</p>
 <div class="chsh-match-controls"><label for="chsh-match-length"><strong>Match length</strong></label><select id="chsh-match-length"><option value="10">10 rounds</option><option value="25" selected>25 rounds</option><option value="100">100 rounds</option></select><button type="button" id="chsh-match-start">Lock strategy &amp; start match</button></div>
 <p class="chsh-match-progress" id="chsh-match-progress" role="status" aria-live="polite">Choose a strategy to begin.</p>
 </section>
+<div id="chsh-separation" class="chsh-separation" hidden>
+ <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
+ <p>You and Bob are separated. The referee will give each of you a private, random question. If you could share them, you could always win; this challenge tests what you can do without messages.</p>
+ <button type="button" id="chsh-face-referee">Receive my first question</button>
+</div>
+<section class="chsh-quantum-journey" id="chsh-quantum-journey" hidden aria-labelledby="chsh-quantum-journey-title">
+ <h2 id="chsh-quantum-journey-title" tabindex="-1">What if we share entangled qubits?</h2>
+ <p>Before separating, you and Bob each receive one qubit of an entangled pair. Now your private question (0 or 1) tells you which of two ways to measure your qubit.</p>
+ <p>For this first quantum round, you and Bob use the best measurement settings, chosen in advance. Each measurement returns a random 0 or 1; you cannot choose the result or send a message to Bob. But the two results can be correlated.</p>
+ <div class="chsh-qpair" aria-label="Private questions and measurement results">
+  <div class="chsh-qcard"><strong>Alice (you)</strong><span>Question <b id="chsh-journey-x">?</b></span><span>Answer</span><output id="chsh-journey-a">?</output></div>
+  <span>No messages</span>
+  <div class="chsh-qcard"><strong>Bob</strong><span>Question <b id="chsh-journey-y">?</b></span><span>Answer</span><output id="chsh-journey-b">?</output></div>
+ </div>
+ <p id="chsh-journey-prompt" aria-live="polite"></p>
+ <button type="button" id="chsh-journey-measure" class="chsh-journey-action">Measure my qubit</button>
+ <p id="chsh-quantum-outcome" class="chsh-quantum-outcome" hidden role="status"></p>
+ <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Compare 1,000 rounds</button>
+ <section id="chsh-quantum-comparison" hidden aria-labelledby="chsh-comparison-title">
+  <h3 id="chsh-comparison-title" tabindex="-1">Same rules, different chances</h3>
+  <div class="chsh-quantum-compare-grid">
+   <div><b>Best classical plan</b><small>Both always answer 0</small><strong>75%</strong><small>Expected wins</small><p id="chsh-journey-classical"></p></div>
+   <div><b>Entangled pair</b><strong>85.36%</strong><small>Expected wins</small><p id="chsh-journey-quantum"></p></div>
+  </div>
+  <p>These are probabilities, not guaranteed match scores. With the best settings, quantum mechanics allows more wins on average, even though neither player can know the other question or control the measurement result.</p>
+  <p>This browser samples the predicted joint quantum outcomes; it is not measuring real quantum hardware.</p>
+  <button type="button" id="chsh-journey-lab" class="chsh-journey-action">Explore measurement settings</button>
+  <button type="button" id="chsh-journey-replay" class="chsh-journey-action secondary">Back to classical strategy</button>
+ </section>
+</section>
+<div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
+<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech" aria-live="polite">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
+<h3 id="chsh-answer-title">You are Alice. What will you answer?</h3>
+<p id="chsh-answer-description">Match answers unless both questions are 1. Bob’s question stays private until you submit.</p>
+<div class="chsh-answer-buttons"><button type="button" id="chsh-answer-0" aria-describedby="chsh-answer-title chsh-planned-answer" data-alice-answer="0">Answer 0</button><button type="button" id="chsh-answer-1" aria-describedby="chsh-answer-title chsh-planned-answer" data-alice-answer="1">Answer 1</button></div>
+<p id="chsh-planned-answer" class="chsh-answer-hint"></p>
+</section><section id="chsh-verdict-explanation" hidden aria-label="Referee explains the winning rule"><h3 id="chsh-verdict-stage">The referee is checking the answers</h3><p id="chsh-verdict-rule"></p><div id="chsh-verdict-bits" hidden><strong id="chsh-verdict-a">?</strong><span id="chsh-verdict-symbol">=</span><strong id="chsh-verdict-b">?</strong></div><p id="chsh-verdict-reason"></p></section><p id="chsh-referee-result" role="status" hidden></p><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button></section>
+<div class="chsh-players">
+<section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p><span id="chsh-alice-player-description">You see question x and choose answer a.</span></p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
+<section class="chsh-player" aria-label="Bob's question and answer"><h2><span id="chsh-bob-player-name">Bob (computer)</span></h2><p><span id="chsh-bob-player-description">His question stays hidden until you answer.</span></p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
+</div>
+
+
+<div id="chsh-round-feedback" class="chsh-round-feedback" aria-live="off">Agree on a strategy together, then face the referee.</div>
+
+<p class="chsh-status" role="status" aria-live="polite" id="chsh-status">Choose a strategy, then start a match.</p>
+<div class="chsh-toolbar">
+<button type="button" id="chsh-round">Try a practice round</button>
+
+<button type="button" id="chsh-reset">Clear results</button>
+</div>
+
+
 
 
 <details class="chsh-after-match" id="chsh-reveal" hidden><summary>Discover why the classical strategy has a limit</summary>
@@ -467,31 +579,39 @@ author_profile: false
 <div class="chsh-rule"><strong>a ⊕ b = x ∧ y</strong></div>
 <div class="chsh-toolbar"><button type="button" id="chsh-batch">Play 1,000 rounds</button></div>
 <div class="chsh-results" aria-label="Winning statistics">
-<div class="chsh-result"><span>Actual wins</span><strong id="chsh-actual">—</strong><span id="chsh-count">0 rounds</span></div>
-<div class="chsh-result"><span>Predicted win rate</span><strong id="chsh-expected">75.00%</strong><span>Current strategy</span></div>
+<div class="chsh-result"><span>Observed win rate</span><strong id="chsh-actual">—</strong><span id="chsh-count">0 rounds</span></div>
+<div class="chsh-result"><span>Predicted win rate</span><strong id="chsh-expected">75.00%</strong><span id="chsh-prediction-caption">Agreed plan (if followed)</span></div>
 <div class="chsh-result"><span>Best possible</span><strong id="chsh-bound">75.00%</strong><span id="chsh-bound-label">Classical limit</span></div>
 </div>
+<p class="chsh-stat-note" id="chsh-sample-note">Predictions assume both players follow their agreed plan. No rounds have been played.</p>
 <div class="chsh-chart">
 <div class="chsh-chart-row"><span>Observed</span><div class="chsh-track"><div id="chsh-observed-bar" class="chsh-fill"></div></div><output id="chsh-observed-value">—</output></div>
 <div class="chsh-chart-row"><span>Predicted</span><div class="chsh-track"><div id="chsh-predicted-bar" class="chsh-fill quantum"></div></div><output id="chsh-predicted-value">75.0%</output></div>
 <div class="chsh-chart-row"><span>Classical ceiling</span><div class="chsh-track"><div class="chsh-fill classical" style="width:75%"></div></div><span>75.0%</span></div>
 </div>
 
-<details><summary>See the four question pairs</summary><table class="chsh-table"><thead><tr><th>x</th><th>y</th><th>Win rate for this pair</th><th>Rounds played</th></tr></thead><tbody id="chsh-pairs"></tbody></table></details>
+<details><summary>See the four question pairs</summary><div class="chsh-pairs-scroll" tabindex="0" aria-label="Detailed success rates"><table class="chsh-table"><thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Rounds</th></tr></thead><tbody id="chsh-pairs"></tbody></table></div></details>
 
 </details>
 </div>
 <div class="chsh-bottom"><details><summary>Learn the physics behind the CHSH game</summary>
 <h2>What makes the quantum game different?</h2>
 <p>The referee chooses independent, uniformly random bits x and y. Alice and Bob cannot communicate after receiving them. A classical strategy can win at most <strong>75%</strong> of rounds on average. With shared entanglement and the right measurement settings, the maximum rises to <strong>cos²(π/8) ≈ 85.36%</strong> (Tsirelson's bound).</p>
-<p>For the entangled |Φ⁺⟩ state and real measurement angles α and β, the correlation is E = cos(2(α−β)). The game samples individual outcomes from those quantum probabilities. It does not predetermine a win, and finite samples can be above or below the theoretical limits. Changing settings clears prior results so the observed rate always refers to one strategy.</p>
-<p>This is a local browser simulation, not an experiment on quantum hardware. No account or physical separation is required: the game enforces the no-communication rule by generating each answer from only its local question and preselected strategy. <a href="/learn/">Explore more Quantum Play Lab activities</a>.</p>
+<p>For the entangled |Φ⁺⟩ state, angle α specifies the real measurement basis with vectors cos(α)|0⟩ + sin(α)|1⟩ and its orthogonal partner. Bob uses angle β in the same way. Their correlation is E = cos(2(α−β)). The browser centrally samples the joint distribution of the two measurement outcomes. Each individual answer is uniformly random, independent of the other player's question; the measurement settings affect how the two outcomes are correlated, not either individual distribution. Thus entanglement cannot send a message. The favorable correlation raises the team's expected win rate without predetermining a win, and finite samples can be above or below the theoretical limits. Changing settings clears prior results. Classical practice can deviate from the selected plan; the statistics show how often this happens.</p>
+<p>This is a local browser simulation, not an experiment on quantum hardware. In classical play, Alice sees only her local question and Bob follows his committed rule. In quantum play, the computer performs both simulated measurements and displays their results; the central joint sampling reproduces the no-signaling quantum statistics, rather than simulating two physically separated devices. <a href="/learn/">Explore more Quantum Play Lab activities</a>.</p>
 </details></div></div>
 <script>
 (function(){
 "use strict";
 const root=document.getElementById("chsh");if(!root)return;
 const el=id=>document.getElementById(id);
+const reducedMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function stageFocus(id,block="nearest"){
+ const node=el(id);
+ node.focus({preventScroll:true});
+ node.scrollIntoView({block,behavior:"auto"});
+}
+function delay(first,later){return reducedMotion()?20:played===0?first:later;}
 let planStep=0;
 const planSequence=[
  {key:"b0",player:"Bob",question:0,speech:"Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?"},
@@ -567,30 +687,31 @@ root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListe
  void el("chsh-guided-confirmation").offsetWidth;
  el("chsh-guided-confirmation").classList.add("chsh-feedback-enter");
  renderPlan();
+ if(planStep===planSequence.length)stageFocus("chsh-guided-start");
 }));
 el("chsh-guided-start").addEventListener("click",()=>{
  if(planStep!==planSequence.length)return;
- root.dataset.planStep="playing";
+ root.dataset.planStep="playing";root.dataset.scene="separation";
  el("chsh-guided-plan").hidden=true;
  const separation=el("chsh-separation");
- separation.classList.remove("chsh-separation-active");void separation.offsetWidth;
+ separation.hidden=false;separation.classList.remove("chsh-separation-active");void separation.offsetWidth;
  separation.classList.add("chsh-separation-active");
  /* A short guided match makes the first encounter approachable; advanced mode retains its selector. */
  el("chsh-match-length").value="10";
  el("chsh-match-start").click();
  el("chsh-deal-stage").hidden=false;el("chsh-referee-result").hidden=true;el("chsh-deal-x").textContent="?";
- separation.scrollIntoView({block:"start",behavior:"auto"});
+ stageFocus("chsh-face-referee");
 });
 el("chsh-guided-review").addEventListener("click",()=>{
  root.dataset.planStep="review";
  el("chsh-guided-plan").hidden=true;
- root.querySelector(".chsh-match").scrollIntoView({block:"nearest",behavior:"auto"});
+ stageFocus("chsh-setup","start");
 });
 let introStep=0;
 const welcomeScenes=[
- {step:"01 · YOUR ROLE",title:"You are Alice.",description:"Bob will be your teammate. Together, you will try to beat a referee, but once the questions arrive, you cannot talk to each other.",button:"Meet Bob",connector:"?"},
+ {step:"01 · YOUR ROLE",title:"You are Alice.",description:"You and Bob work as a team. A referee gives each of you a private question, then checks your answers. Once the questions arrive, you cannot talk.",button:"Meet Bob",connector:"?"},
  {step:"02 · YOUR TEAMMATE",title:"Meet Bob.",description:"Bob is your computer teammate. Before the game, you and Bob can agree on a plan for either possible question. After you separate, Bob follows that plan on his own.",button:"Meet the referee",connector:"Together"},
- {step:"03 · THE CHALLENGE",title:"The referee has two questions.",description:"You and Bob each receive a private question: 0 or 1. Give the same answer unless both questions are 1, when your answers must differ. You won't know Bob's question when you answer.",button:"Plan with Bob",connector:"No talking"}
+ {step:"03 · THE CHALLENGE",title:"The referee has two questions.",description:"The referee randomly picks a question card (0 or 1) for each of you. Your answers are also 0 or 1. Match answers unless both question cards show 1. Then answer differently. You cannot see Bob’s card until both answers are in.",button:"Plan with Bob",connector:"No talking"}
 ];
 function showIntroduction(){
  const scene=welcomeScenes[introStep];
@@ -614,7 +735,7 @@ el("chsh-welcome-next").addEventListener("click",()=>{
   el("chsh-setup").setAttribute("tabindex","-1");
   el("chsh-guided-plan").setAttribute("tabindex","-1");
   el("chsh-guided-plan").focus({preventScroll:true});
- }
+ }else{stageFocus("chsh-welcome-title");}
 });
 showIntroduction();
 let mode="classical";
@@ -625,6 +746,7 @@ let judging=false,verdictToken=0,verdictTimers=[];
 function cancelVerdict(){verdictToken++;verdictTimers.forEach(clearTimeout);verdictTimers=[];judging=false;}
 function verdictAfter(fn,ms){const token=verdictToken;verdictTimers.push(setTimeout(()=>{if(token===verdictToken)fn();},ms));}
 let roundOutcomes=[];
+let planDeviations=0,manualClassicalRounds=0,autoClassicalRounds=0;
 let wins=0,played=0,pairs=[{wins:0,played:0},{wins:0,played:0},{wins:0,played:0},{wins:0,played:0}];
 const optimum={a0:0,a1:45,b0:22.5,b1:-22.5};
 function correlation(x,y){
@@ -642,8 +764,8 @@ function reset(message){
  deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;cancelVerdict();
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
  el("chsh-referee-result").hidden=true;el("chsh-verdict-explanation").hidden=true;el("chsh-verdict-bits").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";
- root.dataset.matchView="";el("chsh-finale").hidden=true;el("chsh-finale-more").open=false;roundOutcomes=[];
- wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
+ root.dataset.matchView="";root.dataset.scene="";root.dataset.fastRound="false";el("chsh-separation").hidden=true;el("chsh-quantum-journey").hidden=true;el("chsh-finale").hidden=true;el("chsh-finale-more").open=false;roundOutcomes=[];
+ wins=0;played=0;planDeviations=0;manualClassicalRounds=0;autoClassicalRounds=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
 function showGuidedFinale(){
@@ -657,9 +779,21 @@ function showGuidedFinale(){
   mark.title="Round "+(index+1)+": "+(won?"win":"loss");
   mark.setAttribute("aria-label",mark.title);track.appendChild(mark);
  });
+ const proof=el("chsh-guided-proof");proof.replaceChildren();
+ let good=0;
+ for(let x=0;x<2;x++)for(let y=0;y<2;y++){
+  const a=classical["a"+x],b=classical["b"+y],win=(a^b)===(x&y);
+  good+=Number(win);
+  const cell=document.createElement("div");cell.dataset.win=String(win);
+  const heading=document.createElement("strong");heading.textContent="Questions "+x+" & "+y;
+  const rule=document.createElement("span");rule.textContent=x&&y?"Need different":"Need matching";
+  const answers=document.createElement("span");answers.textContent="Answers "+a+" & "+b+" · "+(win?"WIN ✓":"LOSS ×");
+  cell.append(heading,rule,answers);proof.append(cell);
+ }
+ el("chsh-guided-proof-summary").textContent="Your plan wins "+good+" out of 4 equally likely pairs: "+(good*25)+"% expected.";
  root.dataset.matchView="complete";
  el("chsh-finale").hidden=false;
- el("chsh-finale").scrollIntoView({block:"start",behavior:"smooth"});
+ stageFocus("chsh-finale-score","start");
 }
 el("chsh-finale-again").addEventListener("click",()=>{
  reset("New match. Your shared plan is unchanged.");
@@ -668,31 +802,91 @@ el("chsh-finale-again").addEventListener("click",()=>{
  el("chsh-match-start").click();
  el("chsh-separation").hidden=true;
  el("chsh-deal-stage").hidden=false;
- el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
+ stageFocus("chsh-referee-deal");
 });
 el("chsh-finale-strategy").addEventListener("click",()=>{
  reset("Change your answers and start a new match.");
  root.dataset.planStep="review";
  el("chsh-guided-plan").hidden=true;
- el("chsh-setup").scrollIntoView({block:"start",behavior:"auto"});
+ stageFocus("chsh-setup","start");
 });
+let journeyQuestion=null;
+function quantumJourneyStart(){
+ root.dataset.matchView="quantum-journey";el("chsh-mode-badge").textContent="Quantum challenge";
+ el("chsh-finale").hidden=true;el("chsh-quantum-journey").hidden=false;
+ journeyQuestion={x:Math.random()<.5?0:1,y:Math.random()<.5?0:1};
+ el("chsh-journey-x").textContent=journeyQuestion.x;
+ ["chsh-journey-y","chsh-journey-a","chsh-journey-b"].forEach(id=>el(id).textContent="?");
+ el("chsh-quantum-outcome").hidden=true;el("chsh-journey-compare").hidden=true;
+ el("chsh-quantum-comparison").hidden=true;el("chsh-journey-measure").hidden=false;el("chsh-journey-compare").textContent="Compare 1,000 rounds";
+ el("chsh-journey-prompt").textContent="Your question is "+journeyQuestion.x+". Measure using your preselected setting. Bob uses his own private question.";
+ stageFocus("chsh-quantum-journey-title","start");
+}
+function sampleQuantum(x,y,settings){
+ const a=Math.random()<.5?0:1;
+ const e=Math.cos(2*(settings["a"+x]-settings["b"+y])*Math.PI/180);
+ const b=Math.random()<(1+e)/2?a:1-a;
+ return {a,b,won:(a^b)===(x&y)};
+}
+el("chsh-finale-quantum").addEventListener("click",quantumJourneyStart);
+el("chsh-journey-measure").addEventListener("click",()=>{
+ if(!journeyQuestion)return;
+ const {x,y}=journeyQuestion,{a,b,won}=sampleQuantum(x,y,optimum);
+ journeyQuestion=null;
+ el("chsh-journey-y").textContent=y;el("chsh-journey-a").textContent=a;el("chsh-journey-b").textContent=b;
+ el("chsh-journey-measure").hidden=true;el("chsh-journey-compare").hidden=false;
+ const result=el("chsh-quantum-outcome");result.hidden=false;
+ result.textContent=(won?"WIN ✓":"LOSS ×")+" · Questions "+x+" and "+y+" need "+(x&&y?"different":"matching")+" answers. Your measured answers "+a+" and "+b+(a===b?" match.":" differ.");
+ result.classList.remove("chsh-feedback-enter");void result.offsetWidth;result.classList.add("chsh-feedback-enter");
+ el("chsh-journey-prompt").textContent="Both measurements are complete. Only now does the referee reveal Bob’s question and compare your answers.";
+ stageFocus("chsh-journey-compare");
+});
+el("chsh-journey-compare").addEventListener("click",()=>{
+ let classicalWins=0,quantumWins=0;
+ for(let i=0;i<1000;i++){
+  const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
+  classicalWins+=Number(!(x&&y)); // Best classical plan: both always answer 0.
+  quantumWins+=Number(sampleQuantum(x,y,optimum).won);
+ }
+ el("chsh-journey-classical").textContent=classicalWins+" / 1,000 won ("+pct(classicalWins/1000)+") in this sample";
+ el("chsh-journey-quantum").textContent=quantumWins+" / 1,000 won ("+pct(quantumWins/1000)+") in this sample";
+ el("chsh-quantum-comparison").hidden=false;el("chsh-journey-compare").textContent="Sample another 1,000 rounds";
+ stageFocus("chsh-comparison-title");
+});
+function journeyToLab(nextMode){
+ root.dataset.planStep="review";
+ el("chsh-guided-plan").hidden=true;
+ root.querySelector('[data-mode="'+nextMode+'"]').click();
+ stageFocus("chsh-setup","start");
+}
+el("chsh-journey-lab").addEventListener("click",()=>journeyToLab("quantum"));
+el("chsh-journey-replay").addEventListener("click",()=>journeyToLab("classical"));
 function render(){
  root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
  const isClassical=mode==="classical";
- const locked=matchStarted||pendingQuestion!==null;
+ const locked=matchStarted||judging||pendingQuestion!==null;
  root.querySelectorAll("[data-mode], [data-classical], [data-angle]").forEach(control=>control.disabled=locked);
  el("chsh-optimal").disabled=locked;
  el("chsh-match-length").disabled=locked;
- el("chsh-match-start").disabled=locked;
- el("chsh-batch").disabled=locked;
+ el("chsh-match-start").disabled=locked||matchFinished;
+ el("chsh-batch").disabled=locked||matchFinished;
  el("chsh-round").disabled=matchFinished||judging||pendingQuestion!==null;
  el("chsh-round").textContent=isClassical?(matchFinished?"Match complete":pendingQuestion?"Choose your answer above":matchStarted?"Deal my question":"Try a practice question"):(matchStarted?"Reveal next round":matchFinished?"Match complete":"Try a practice round");
- el("chsh-match-start").textContent=matchFinished?"Match completed":"Lock strategy & start match";
- el("chsh-match-progress").textContent=locked?"Match: "+played+" / "+matchLength+" rounds · "+wins+" wins":matchFinished?"Match complete: "+wins+" wins out of "+played+". Change your strategy and try again, or clear results.":"Choose a strategy to begin.";
+ el("chsh-match-title").textContent=isClassical?"Step 2 · Separate and play as Alice":"Step 2 · Run simulated measurements";
+ el("chsh-match-description").textContent=isClassical?"Agree on the plan first. After separation, you'll see only Alice's question. Choose your answer, then the referee reveals Bob's question and checks your team's result.":"Commit the measurement settings. Each round uses two independently drawn questions and samples both quantum measurement results. No one chooses the outcome of a measurement.";
+ el("chsh-match-start").textContent=matchFinished?"Match completed":isClassical?"Lock strategy & start match":"Lock settings & start match";
+ el("chsh-match-progress").textContent=matchStarted?"Match: "+played+" / "+matchLength+" rounds · "+wins+" wins":matchFinished?"Match complete: "+wins+" wins out of "+played+". Change your strategy and try again, or clear results.":pendingQuestion!==null?"Practice question in progress.":"Choose a strategy to begin.";
  el("chsh-reveal").hidden=!(isClassical&&matchFinished);
  el("chsh-answer-panel").hidden=!(isClassical&&pendingQuestion!==null&&!delivering);
  if(isClassical&&pendingQuestion!==null){
-  el("chsh-planned-answer").textContent="Your pre-agreed plan for x = "+pendingQuestion.x+" was answer "+classical["a"+pendingQuestion.x]+". You can choose either answer, but Bob's question is private.";
+   const planned=classical["a"+pendingQuestion.x],guided=root.dataset.planStep==="playing";
+  el("chsh-answer-title").textContent="Your question is "+pendingQuestion.x+".";
+  el("chsh-planned-answer").textContent=guided?"You agreed to answer "+planned+" for this question.":"Your agreed plan says answer "+planned+". You may try a different answer.";
+  root.querySelectorAll("[data-alice-answer]").forEach(button=>{
+   const answer=Number(button.dataset.aliceAnswer);
+   button.disabled=guided&&answer!==planned;
+   button.textContent=guided&&answer===planned?"Send answer "+answer:"Answer "+answer;
+  });
  }
  el("chsh-setup").hidden=locked;
  el("chsh-mode-badge").textContent=isClassical?"Classical challenge":mode==="challenge"?"Quantum discovery":"Quantum challenge";
@@ -700,12 +894,15 @@ function render(){
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
  root.classList.toggle("chsh-playing",locked);
- el("chsh-ref-speech").textContent=delivering?"I am handing you and Bob one sealed question each...":pendingQuestion?"Alice has received her question. Bob's is still private. Answer below.":locked?"Your strategy is locked. I will deal independent questions to Alice and Bob.":"I have two private questions.";
+ el("chsh-alice-player-description").textContent=isClassical?"You see question x and choose answer a.":"The simulator measures at Alice's selected angle; the result a is random.";
+ el("chsh-bob-player-name").textContent=isClassical?"Bob (computer)":"Bob";
+ el("chsh-bob-player-description").textContent=isClassical?"His question stays hidden until you answer.":"The simulator measures at Bob's selected angle; the result b is random.";
+ el("chsh-ref-speech").textContent=!isClassical?"I draw two independent questions. The simulator samples both measurement results, then I compare them.":delivering?"I am handing you and Bob one sealed question each...":pendingQuestion?"Alice has received her question. Bob's is still private. Answer below.":judging?"I am checking the questions and comparing your answers.":locked?"Your strategy is locked. I will deal independent questions to Alice and Bob.":"I have two private questions.";
  const guidedPlaying=root.dataset.planStep==="playing"&&isClassical;
- el("chsh-referee-deal").hidden=!guidedPlaying||matchFinished;
+ el("chsh-referee-deal").hidden=!guidedPlaying||matchFinished||root.dataset.scene==="separation";
  el("chsh-referee-deal").disabled=delivering||judging||pendingQuestion!==null||matchFinished;
  el("chsh-referee-deal").textContent=played?"Deal the next questions":"Deal the questions";
- el("chsh-round").hidden=guidedPlaying;
+ el("chsh-round").hidden=guidedPlaying;el("chsh-reset").textContent=guidedPlaying?"Leave match":"Clear results";
  el("chsh-puzzle").hidden=!isClassical;
  if(isClassical){
   const grid=el("chsh-puzzle-grid");grid.replaceChildren();
@@ -723,10 +920,22 @@ function render(){
  el("chsh-quantum").hidden=isClassical;
  el("chsh-optimal").hidden=mode==="challenge";
  el("chsh-angle-title").textContent=mode==="challenge"?"Find angles that beat 75%":"Choose the local measurement settings";
- el("chsh-instruction").textContent=isClassical?"Agree on Alice and Bob's answers before the random questions arrive. No messages during rounds.":mode==="challenge"?"Adjust the four local measurement angles until the predicted winning rate exceeds 75%. The optimal settings are hidden.":"The pair is entangled. Each player selects a measurement using only their own question, then returns one bit.";
+ el("chsh-instruction").textContent=isClassical?"Agree on Alice and Bob's answers before the random questions arrive. No messages during rounds.":mode==="challenge"?"Adjust the four local measurement angles until the predicted winning rate exceeds 75%. The optimal settings are hidden.":"The pair is entangled. Each question selects the local measurement; the simulator samples an answer for each player from the joint probabilities.";
  Object.keys(classical).forEach(k=>{const btn=el("chsh-c"+k);btn.textContent=classical[k];btn.setAttribute("aria-label",(k[0]==="a"?"Alice":"Bob")+"'s answer for question "+k[1]+": "+classical[k]);});
  Object.keys(quantum).forEach(k=>{el("chsh-q"+k).value=quantum[k];el("chsh-v"+k).textContent=quantum[k]+"°";});
  const expectation=predicted();
+ const advantage=(expectation-.75)*100;
+ const beats=advantage>1e-8;
+ const comparison=el("chsh-angle-comparison");
+ el("chsh-angle-expected").textContent=pct(expectation,2);
+ el("chsh-angle-fill").style.width=(expectation*100)+"%";
+ el("chsh-angle-hint").hidden=mode!=="challenge";
+ comparison.dataset.beatsLimit=String(beats);
+ comparison.textContent=Math.abs(advantage)<1e-8?"At the classical ceiling.":beats?(mode==="challenge"?"Success! ":"")+advantage.toFixed(2)+" percentage points above the classical ceiling.":Math.abs(advantage).toFixed(2)+" percentage points below the classical ceiling.";
+ el("chsh-prediction-caption").textContent=isClassical?"Agreed plan (if followed)":"Current measurement settings";
+ el("chsh-sample-note").textContent=isClassical?
+  "Prediction assumes Alice and Bob follow their agreed plan. "+(played?manualClassicalRounds.toLocaleString()+" manually answered round"+(manualClassicalRounds===1?"":"s")+" ("+planDeviations.toLocaleString()+" changed from the plan) and "+autoClassicalRounds.toLocaleString()+" automatically sampled plan round"+(autoClassicalRounds===1?"":"s")+". "+(planDeviations?"Observed results include choices that deviated from the plan.":"Both sources follow the agreed plan."):"No rounds have been played."):
+  "Observed rates are random measurement samples; predicted rates are calculated from the current angles.";
  el("chsh-expected").textContent=pct(expectation,2);
  el("chsh-bound").textContent=isClassical?"75.00%":"85.36%";
  el("chsh-bound-label").textContent=isClassical?"Classical limit":"Quantum limit";
@@ -739,12 +948,12 @@ function render(){
  const tbody=el("chsh-pairs");tbody.replaceChildren();
  for(let x=0;x<2;x++)for(let y=0;y<2;y++){
   const p=pairs[x*2+y],tr=document.createElement("tr");
-  [x,y,pct(probability(x,y)),p.played.toLocaleString()].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+  [x,y,pct(probability(x,y)),p.played?pct(p.wins/p.played):"—",p.played.toLocaleString()].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
   tbody.appendChild(tr);
  }
 }
 el("chsh-face-referee").addEventListener("click",()=>{
- el("chsh-separation").hidden=true;
+ el("chsh-separation").hidden=true;root.dataset.scene="ready";render();
  el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
  el("chsh-referee-deal").click();
 });
@@ -755,6 +964,7 @@ function play(n){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
   pendingQuestion={x,y};
   delivering=root.dataset.planStep==="playing";
+  root.dataset.fastRound=String(played>0);root.dataset.scene="dealing";
   el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=delivering?"?":String(x);el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";el("chsh-alice-delivery").textContent=delivering?"Sealed":"Delivered";el("chsh-referee-result").hidden=true;el("chsh-verdict-explanation").hidden=true;
   const stage=el("chsh-deal-stage");stage.classList.remove("chsh-deal-animate");void stage.offsetWidth;stage.classList.add("chsh-deal-animate");
   el("chsh-x").textContent=delivering?"?":x;
@@ -762,7 +972,7 @@ function play(n){
   el("chsh-round-feedback").className="chsh-round-feedback chsh-feedback-enter";
   el("chsh-round-feedback").textContent=delivering?"THE REFEREE IS DEALING · Two sealed questions.":"QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
   el("chsh-status").textContent=delivering?"Your question is on its way.":"Choose Alice's answer. Bob cannot tell you what he received.";
-  const referee=el("chsh-referee");referee.classList.remove("chsh-handout-active");void referee.offsetWidth;
+  const referee=el("chsh-referee");el("chsh-deal-bob").classList.remove("chsh-bob-reveal");stage.classList.remove("chsh-handout-finished");referee.classList.remove("chsh-handout-active");void referee.offsetWidth;
   if(delivering)referee.classList.add("chsh-handout-active");
   render();
   if(delivering){
@@ -776,8 +986,9 @@ function play(n){
     el("chsh-status").textContent="You have question "+x+". Choose your answer.";
     stage.classList.remove("chsh-deal-animate");stage.classList.add("chsh-handout-finished");
     render();
-    el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"smooth"});
-   },1950);
+    root.dataset.scene="answer";
+    stageFocus(root.querySelector("[data-alice-answer]:not(:disabled)").id||"chsh-answer-title");
+   },delay(1950,390));
   }
   return;
  }
@@ -787,11 +998,9 @@ function play(n){
  for(let i=0;i<n;i++){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
   let a,b;
-  if(mode==="classical"){a=classical["a"+x];b=classical["b"+y];}
+  if(mode==="classical"){a=classical["a"+x];b=classical["b"+y];autoClassicalRounds++;}
   else {
-   a=Math.random()<.5?0:1;
-   const sameChance=(1+correlation(x,y))/2;
-   b=Math.random()<sameChance?a:1-a;
+   ({a,b}=sampleQuantum(x,y,quantum));
   }
   const won=(a^b)===(x&y);
   wins+=Number(won);played++;const p=pairs[x*2+y];p.played++;p.wins+=Number(won);
@@ -807,13 +1016,15 @@ function play(n){
  ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{
   const node=el(id);node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");
  });
- el("chsh-status").textContent=(n===1?"Last round: ":"Last of "+n.toLocaleString()+" rounds: ")+(last.won?"WIN":"LOSS")+" · "+(last.a^last.b)+" = "+(last.x&last.y)+". "+wins.toLocaleString()+" wins out of "+played.toLocaleString()+".";
- if(matchStarted&&played>=matchLength){matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). Theoretical expectation: "+pct(predicted())+". A short match can exceed a theoretical limit through chance.";}
+ el("chsh-status").textContent=(n===1?"Last round: ":"Last of "+n.toLocaleString()+" rounds: ")+(last.won?"WIN":"LOSS")+" · "+(last.a^last.b)+(last.won?" = ":" ≠ ")+(last.x&last.y)+". "+wins.toLocaleString()+" wins out of "+played.toLocaleString()+".";
+ if(matchStarted&&played>=matchLength){matchStarted=false;matchFinished=true;el("chsh-reveal").open=mode==="classical";el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). "+(mode==="classical"?"Agreed plan (if followed): ":"Prediction from settings: ")+pct(predicted())+". A short match can exceed a theoretical limit through chance.";}
  render();
 }
 root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventListener("click",()=>{
  if(mode!=="classical"||pendingQuestion===null||delivering||judging)return;
  const {x,y}=pendingQuestion,a=Number(button.dataset.aliceAnswer),b=classical["b"+y];
+ if(root.dataset.planStep==="playing"&&a!==classical["a"+x])return;
+ root.dataset.scene="judging";
  const requiredDiffer=x===1&&y===1,actuallyDiffer=a!==b,won=requiredDiffer===actuallyDiffer;
  pendingQuestion=null;judging=true;verdictToken++;
  el("chsh-verdict-explanation").hidden=false;el("chsh-verdict-bits").hidden=true;
@@ -831,32 +1042,34 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
   const card=el("chsh-deal-bob");card.classList.remove("chsh-bob-reveal");void card.offsetWidth;card.classList.add("chsh-bob-reveal");
   el("chsh-verdict-stage").textContent="2 · Bob's question is "+y;
   el("chsh-verdict-rule").textContent=requiredDiffer?"Both questions are 1: your answers MUST BE DIFFERENT.":"At least one question is 0: your answers MUST MATCH.";
- },650);
+ },delay(650,200));
  verdictAfter(()=>{
   el("chsh-b").textContent=b;
-  el("chsh-verdict-a").textContent=a;el("chsh-verdict-b").textContent=b;
+  el("chsh-verdict-a").setAttribute("aria-label","Alice answered "+a);el("chsh-verdict-a").textContent=a;el("chsh-verdict-b").setAttribute("aria-label","Bob answered "+b);el("chsh-verdict-b").textContent=b;
   el("chsh-verdict-symbol").textContent=actuallyDiffer?"≠":"=";
   el("chsh-verdict-bits").hidden=false;
   el("chsh-verdict-stage").textContent="3 · Compare Alice and Bob";
-  el("chsh-verdict-reason").textContent="Alice answered "+a+". Bob answered "+b+". Your answers "+(actuallyDiffer?"DIFFER.":"MATCH.")+" The referee needed them to "+(requiredDiffer?"DIFFER.":"MATCH.");
- },1350);
+  el("chsh-verdict-reason").textContent="Alice answered "+a+". Bob answered "+b+". Your answers "+(actuallyDiffer?"differ.":"match.");
+ },delay(1350,400));
  verdictAfter(()=>{
   judging=false;verdictTimers=[];
-  wins+=Number(won);played++;roundOutcomes.push(won);const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
+  wins+=Number(won);played++;manualClassicalRounds++;if(a!==classical["a"+x])planDeviations++;
+  roundOutcomes.push(won);const pair=pairs[x*2+y];pair.played++;pair.wins+=Number(won);
   el("chsh-verdict-stage").textContent="4 · Referee's verdict";
   ["chsh-x","chsh-y","chsh-a","chsh-b","chsh-score-wins"].forEach(id=>{const node=el(id);node.classList.remove("chsh-reveal-bit");void node.offsetWidth;node.classList.add("chsh-reveal-bit");});
   const feedback=el("chsh-round-feedback");feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
   feedback.textContent=(won?"WIN":"LOSS")+" · "+(requiredDiffer?"Answers needed to differ":"Answers needed to match")+", and they "+(actuallyDiffer?"differed.":"matched.");
   const result=el("chsh-referee-result");result.hidden=false;result.className=(won?"chsh-ref-win":"chsh-ref-loss")+" chsh-result-pop";
   result.textContent=won?"✓ WIN · You followed the rule!":"✕ LOSS · Your answers did not satisfy the rule.";
-  el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+", required "+(x&y)+".";
+  el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+(won?", as required.":", but the required bit was "+(x&y)+".");
   if(matchStarted&&played>=matchLength){
    matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;
    el("chsh-status").textContent="MATCH COMPLETE · "+wins+" / "+played+" wins ("+pct(wins/played)+"). The classical 75% limit is an average over random questions.";
-   verdictAfter(showGuidedFinale,1250);
+   verdictAfter(showGuidedFinale,reducedMotion()?20:850);
   }
-  render();
- },2250);
+  root.dataset.scene="result";render();
+  if(root.dataset.planStep==="playing"&&!matchFinished)stageFocus("chsh-referee-deal");
+ },delay(2250,650));
 }));
 root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
  mode=b.dataset.mode;
@@ -872,17 +1085,17 @@ root.querySelectorAll("[data-angle]").forEach(input=>input.addEventListener("inp
 }));
 el("chsh-optimal").addEventListener("click",()=>{quantum={...optimum};reset("Optimal CHSH angles loaded.");});
 el("chsh-match-start").addEventListener("click",()=>{
- if(matchStarted||matchFinished||pendingQuestion!==null)return;
- wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
+ if(matchStarted||matchFinished||judging||pendingQuestion!==null)return;
+ wins=0;played=0;planDeviations=0;manualClassicalRounds=0;autoClassicalRounds=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  matchLength=Number(el("chsh-match-length").value);matchStarted=true;el("chsh-lab").open=false;
- el("chsh-round-feedback").textContent="SEPARATED · You are Alice. Bob follows his pre-agreed rule without communicating.";
+ el("chsh-round-feedback").textContent=mode==="classical"?"SEPARATED · You are Alice. Bob follows his pre-agreed rule without communicating.":"SETTINGS LOCKED · Alice's and Bob's measurements will produce simulated random bits.";
  el("chsh-round-feedback").className="chsh-round-feedback chsh-locked chsh-feedback-enter";
- el("chsh-status").textContent="Your plan is committed. Deal your private question, then choose Alice’s answer.";
+ el("chsh-status").textContent=mode==="classical"?"Your plan is committed. Deal your private question, then choose Alice’s answer.":"Your measurement settings are committed. Reveal the next simulated round.";
  render();
 });
 el("chsh-round").addEventListener("click",()=>play(1));
-el("chsh-batch").addEventListener("click",()=>{if(!matchStarted&&!matchFinished&&pendingQuestion===null)play(1000);});
-el("chsh-reset").addEventListener("click",()=>reset());
+el("chsh-batch").addEventListener("click",()=>{if(!matchStarted&&!matchFinished&&!judging&&pendingQuestion===null)play(1000);});
+el("chsh-reset").addEventListener("click",()=>{const wasGuided=root.dataset.planStep==="playing";if(wasGuided){root.dataset.planStep="review";el("chsh-guided-plan").hidden=true;}reset();if(wasGuided)stageFocus("chsh-setup","start");});
 render();
 })();
 </script>
