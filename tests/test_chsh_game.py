@@ -228,7 +228,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-alice-delivery").inner_text() == "Delivered to Alice"
     assert phone.locator("#chsh-deal-bob strong").inner_text() == "?"
     assert phone.locator("#chsh-deal-bob-status").inner_text() == "Private"
-    assert "chsh-deal-animate" in phone.locator("#chsh-deal-stage").get_attribute("class")
+    assert "chsh-handout-finished" in phone.locator("#chsh-deal-stage").get_attribute("class")
     assert phone.locator("#chsh-ref-person").count() == 0 or phone.locator(".chsh-ref-person").is_visible()
     assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-y").inner_text() == "?"
