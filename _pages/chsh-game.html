@@ -251,6 +251,8 @@ author_profile: false
 .chsh[data-intro-step="3"][data-plan-step="complete"] #chsh-lab{display:none}
 .chsh[data-plan-step="complete"] #chsh-guided-start{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.chsh-guided-confirmation{animation:none!important}}
+/* The guided match has already been started in the story. Never show its disabled setup controls. */
+.chsh[data-plan-step="playing"] .chsh-match{display:none!important}
 /* Story first, then strategy planning, then the board. The DOM still keeps its stable IDs. */
 .chsh-board{display:flex;flex-direction:column}
 .chsh-board-header{order:0}
@@ -573,6 +575,8 @@ el("chsh-guided-start").addEventListener("click",()=>{
  const separation=el("chsh-separation");
  separation.classList.remove("chsh-separation-active");void separation.offsetWidth;
  separation.classList.add("chsh-separation-active");
+ /* A short guided match makes the first encounter approachable; advanced mode retains its selector. */
+ el("chsh-match-length").value="10";
  el("chsh-match-start").click();
  el("chsh-deal-stage").hidden=false;el("chsh-referee-result").hidden=true;el("chsh-deal-x").textContent="?";
  separation.scrollIntoView({block:"start",behavior:"auto"});
