@@ -362,6 +362,10 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
     assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count() == 0
     assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count() == 0
+    phone.set_viewport_size({"width": 320, "height": 720})
+    assert phone.locator(".chsh-qpair > span").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+    assert phone.locator(".chsh-qpair").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+    phone.set_viewport_size({"width": 390, "height": 844})
     assert phone.locator("#chsh-journey-compare").is_hidden()
     assert phone.locator("#chsh-quantum-comparison").is_hidden()
     phone.locator("#chsh-journey-measure").click()

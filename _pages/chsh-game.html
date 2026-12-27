@@ -420,10 +420,10 @@ author_profile: false
 .chsh-journey-mini{background:#e7eee3;border-radius:10px;padding:10px;font-size:.87rem}
 .chsh-journey-mini[hidden],#chsh-pair-practice[hidden]{display:none}
 .chsh-qpair{align-items:stretch}
-.chsh-qpair>span{align-self:center}
+.chsh-qpair>span{align-self:center;min-width:0;overflow-wrap:anywhere;text-align:center}
 .chsh-qcard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .chsh-qcard>.chsh-qvis-station{width:100%}
-@media(max-width:470px){.chsh-qpair{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:4px}.chsh-qcard{padding:7px 4px}.chsh-pair-choice{padding:8px;min-height:74px}.chsh-pair-tools{gap:4px}.chsh-pair-tools>div{padding:5px}.chsh-pair-practice{padding:9px}}
+@media(max-width:470px){.chsh-qpair{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:4px}.chsh-qcard{padding:7px 4px}.chsh-pair-choice{padding:8px;min-height:74px}.chsh-pair-tools{gap:4px}.chsh-pair-tools>div{padding:5px}.chsh-pair-practice{padding:9px}}
 /* CHSH measurement/correlation displays. These are read-only views of the game model. */
 .chsh-qvis-station{--qvis-line:#9ab2a5;--qvis-ink:#294b3b;--qvis-tint:#e9f2e9;min-width:0;border:1.5px solid var(--qvis-line);border-radius:13px;background:var(--qvis-tint);padding:10px;color:var(--qvis-ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
 .chsh-qvis-station[data-party="Bob"]{--qvis-line:#9aafc1;--qvis-ink:#284761;--qvis-tint:#e8eef5}
