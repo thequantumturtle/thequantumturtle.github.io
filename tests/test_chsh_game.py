@@ -221,6 +221,7 @@ with sync_playwright() as pw:
     phone.locator("#chsh-referee-deal").click()
     assert phone.locator("#chsh-deal-x").inner_text() == "1"
     assert phone.locator("#chsh-deal-bob strong").inner_text() == "?"
+    assert phone.locator("#chsh-deal-bob-status").inner_text() == "Private"
     assert "chsh-deal-animate" in phone.locator("#chsh-deal-stage").get_attribute("class")
     assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-card-left"
     assert phone.locator("#chsh-referee-deal").is_disabled()
@@ -228,8 +229,11 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-answer-panel").is_visible()
     phone.locator('[data-alice-answer="0"]').click()
     assert phone.locator("#chsh-referee-result").is_visible()
+    assert phone.locator("#chsh-deal-y").inner_text() == "1"
+    assert phone.locator("#chsh-deal-bob-status").inner_text() == "Revealed"
     assert "LOSS" in phone.locator("#chsh-referee-result").inner_text()
     assert phone.locator("#chsh-referee-deal").is_enabled()
+    assert phone.locator("#chsh-deal-bob").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-bob-flip"
     assert phone.locator("#chsh-referee-deal").inner_text() == "Deal the next questions"
     phone.emulate_media(reduced_motion="reduce")
     assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "none"
