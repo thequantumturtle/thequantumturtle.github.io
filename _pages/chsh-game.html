@@ -561,6 +561,7 @@ function probability(x,y){
 function predicted(){let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=probability(x,y);return total/4;}
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
+ deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
  el("chsh-referee-result").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
@@ -580,7 +581,7 @@ function render(){
  el("chsh-match-start").textContent=matchFinished?"Match completed":"Lock strategy & start match";
  el("chsh-match-progress").textContent=locked?"Match: "+played+" / "+matchLength+" rounds · "+wins+" wins":matchFinished?"Match complete: "+wins+" wins out of "+played+". Change your strategy and try again, or clear results.":"Choose a strategy to begin.";
  el("chsh-reveal").hidden=!(isClassical&&matchFinished);
- el("chsh-answer-panel").hidden=!(isClassical&&pendingQuestion!==null);
+ el("chsh-answer-panel").hidden=!(isClassical&&pendingQuestion!==null&&!delivering);
  if(isClassical&&pendingQuestion!==null){
   el("chsh-planned-answer").textContent="Your pre-agreed plan for x = "+pendingQuestion.x+" was answer "+classical["a"+pendingQuestion.x]+". You can choose either answer, but Bob's question is private.";
  }
@@ -590,10 +591,10 @@ function render(){
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
  root.classList.toggle("chsh-playing",locked);
- el("chsh-ref-speech").textContent=pendingQuestion?"Alice has received her question. Bob's is still private. Answer below.":locked?"Your strategy is locked. I will deal independent questions to Alice and Bob.":"I have two private questions.";
+ el("chsh-ref-speech").textContent=delivering?"I am handing you and Bob one sealed question each...":pendingQuestion?"Alice has received her question. Bob's is still private. Answer below.":locked?"Your strategy is locked. I will deal independent questions to Alice and Bob.":"I have two private questions.";
  const guidedPlaying=root.dataset.planStep==="playing"&&isClassical;
  el("chsh-referee-deal").hidden=!guidedPlaying||matchFinished;
- el("chsh-referee-deal").disabled=pendingQuestion!==null||matchFinished;
+ el("chsh-referee-deal").disabled=delivering||pendingQuestion!==null||matchFinished;
  el("chsh-referee-deal").textContent=played?"Deal the next questions":"Deal the questions";
  el("chsh-round").hidden=guidedPlaying;
  el("chsh-puzzle").hidden=!isClassical;
@@ -643,9 +644,10 @@ function play(n){
  if(mode==="classical"&&n===1){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
   pendingQuestion={x,y};
-  el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=String(x);el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";el("chsh-referee-result").hidden=true;
+  delivering=root.dataset.planStep==="playing";
+  el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=delivering?"?":String(x);el("chsh-deal-y").textContent="?";el("chsh-deal-bob-status").textContent="Private";el("chsh-alice-delivery").textContent=delivering?"Sealed":"Delivered";el("chsh-referee-result").hidden=true;
   const stage=el("chsh-deal-stage");stage.classList.remove("chsh-deal-animate");void stage.offsetWidth;stage.classList.add("chsh-deal-animate");
-  el("chsh-x").textContent=x;
+  el("chsh-x").textContent=delivering?"?":x;
   ["chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");
   el("chsh-round-feedback").className="chsh-round-feedback chsh-feedback-enter";
   el("chsh-round-feedback").textContent="QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
@@ -687,7 +689,7 @@ function play(n){
  render();
 }
 root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventListener("click",()=>{
- if(mode!=="classical"||pendingQuestion===null)return;
+ if(mode!=="classical"||pendingQuestion===null||delivering)return;
  const {x,y}=pendingQuestion;
  const a=Number(button.dataset.aliceAnswer),b=classical["b"+y];
  const won=(a^b)===(x&y);
