@@ -11,13 +11,14 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(page_path.resolve().as_uri())
+    assert not errors, repr(errors)
     # First-time visitor sees a single guided call to action.
     assert page.locator("#chsh-welcome").is_visible()
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet Bob"
     assert page.locator(".chsh-board").is_hidden()
     assert page.locator("#chsh-lab").is_hidden()
     page.locator("#chsh-welcome-next").click()
-    assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text()
+    assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text(), repr(errors)
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet the referee"
     assert page.locator(".chsh-board").is_hidden()
     page.locator("#chsh-welcome-next").click()

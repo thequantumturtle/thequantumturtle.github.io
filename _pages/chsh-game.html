@@ -845,7 +845,7 @@ el("chsh-journey-compare").addEventListener("click",()=>{
  let classicalWins=0,quantumWins=0;
  for(let i=0;i<1000;i++){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
-  classicalWins+=Number(!(x&&y)); // Best classical plan: both always answer 0.
+  classicalWins+=Number(!(x&&y)); /* Best classical plan: both always answer 0. */
   quantumWins+=Number(sampleQuantum(x,y,optimum).won);
  }
  el("chsh-journey-classical").textContent=classicalWins+" / 1,000 won ("+pct(classicalWins/1000)+") in this sample";
