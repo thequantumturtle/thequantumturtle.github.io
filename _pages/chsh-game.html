@@ -510,7 +510,7 @@ author_profile: false
 #chsh-guided-summary>p:not(#chsh-guided-summary-text){margin:7px 0;line-height:1.35}
 #chsh-guided-start,#chsh-guided-review{width:100%;margin:6px 0;min-height:44px}
 #chsh-guided-review{background:transparent;border:0;text-decoration:underline;padding:6px}
-.chsh[data-plan-step="playing"] .chsh-board-header{display:none}
+.chsh[data-plan-step]:not([data-plan-step="review"]) .chsh-board-header{display:none}
 .chsh[data-plan-step="playing"] .chsh-scoreboard{display:flex;justify-content:center;align-items:center;gap:16px;margin:0;padding:2px 0}
 .chsh[data-plan-step="playing"] .chsh-scoreboard>div{display:flex;align-items:baseline;gap:5px;background:transparent;border:0;padding:0}
 .chsh[data-plan-step="playing"] .chsh-scoreboard>div:last-child{display:none}
@@ -597,11 +597,12 @@ author_profile: false
 .chsh[data-plan-step="review"] .chsh-rule{display:none}
 .chsh[data-plan-step="review"]:has(#chsh-quantum:not([hidden])) #chsh-instruction{display:none}
 .chsh-qvis-correlation{padding:8px;margin:7px 0}
-.chsh[data-intro-step="3"] #chsh-setup:focus{outline:0}
+.chsh[data-intro-step="3"] #chsh-setup:focus-visible{outline:2px solid #6d9880}
 @media(max-width:430px){
  .chsh>h1{font-size:1.35rem}
  .chsh-board{padding:8px;gap:4px}
  .chsh-goal-ribbon{font-size:.82rem}
+ .chsh-goal-ribbon>strong{white-space:normal;max-width:45px}
  .chsh-strategy-slot span{font-size:.77rem}
  .chsh-finale h2{font-size:1.3rem}
  .chsh-finale-track span{width:18px;height:18px}
@@ -644,9 +645,9 @@ author_profile: false
 .chsh-story-hand-a{left:calc(50% - 30px)}.chsh-story-hand-b{left:calc(50% + 30px);transform:translateX(-50%) rotate(11deg)}
 .chsh-story[data-phase="referee"] .chsh-story-hand,.chsh-story[data-phase="separate"] .chsh-story-hand{opacity:1}
 .chsh-story-divider{position:absolute;left:50%;top:59px;bottom:5px;width:1px;transform:translateX(-50%);border-left:2px dashed #958c7c;opacity:0;transition:opacity .45s ease;z-index:0}
-.chsh-story-divider span{position:absolute;top:31px;left:0;transform:translateX(-50%);font-size:.63rem;line-height:1.05;text-align:center;color:#584e40;font-weight:800;background:#f3ead9;padding:5px 4px;border-radius:4px}
+.chsh-story-divider span{position:absolute;top:auto;bottom:0;left:0;transform:translateX(-50%);font-size:.63rem;line-height:1.05;text-align:center;color:#584e40;font-weight:800;background:#f3ead9;padding:5px 4px;border-radius:4px}
 .chsh-story[data-phase="separate"] .chsh-story-divider,.chsh-story[data-phase="dealing"] .chsh-story-divider,.chsh-story[data-phase="answer"] .chsh-story-divider,.chsh-story[data-phase="judging"] .chsh-story-divider,.chsh-story[data-phase="reveal"] .chsh-story-divider,.chsh-story[data-phase="result"] .chsh-story-divider{opacity:1}
-.chsh-story-plan{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:42px;height:44px;background:#fffdf5;border:1px solid #ae9a75;border-radius:5px;display:grid;place-items:center;text-align:center;font-size:.67rem;line-height:1.15;font-weight:800;opacity:0;box-shadow:0 2px #ddcaad;transition:opacity .35s ease}
+.chsh-story-plan{position:absolute;left:50%;top:59px;transform:translateX(-50%);width:40px;height:34px;background:#fffdf5;border:1px solid #ae9a75;border-radius:5px;display:grid;place-items:center;text-align:center;font-size:.67rem;line-height:1.15;font-weight:800;opacity:0;box-shadow:0 2px #ddcaad;transition:opacity .35s ease}
 .chsh-story[data-phase="plan"] .chsh-story-plan{opacity:1}
 .chsh-story-seat-cards{display:flex;flex-direction:column;gap:3px;flex:none;min-width:50px}
 .chsh-story-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:43px;border:1px solid #a8997c;border-radius:6px;background:var(--story-card-a);color:#264b37;opacity:0}
@@ -680,7 +681,7 @@ author_profile: false
   .chsh-story-card{width:48px;height:38px}
   .chsh-story-card span{font-size:11px}
   .chsh-story-card b{font-size:1.08rem}
-  .chsh-story-divider{top:56px}.chsh-story-divider span{font-size:10.5px;top:26px}
+  .chsh-story-divider{top:56px}.chsh-story-divider span{font-size:10.5px;top:auto;bottom:0;white-space:nowrap;padding:2px 4px}
 }
 @media(prefers-reduced-motion:reduce){
   .chsh-story *{animation:none!important;transition:none!important}
@@ -697,7 +698,7 @@ author_profile: false
 <p class="chsh-intro">You are Alice. Can you and Bob win together without talking?</p>
 <div class="chsh-story" id="chsh-story" data-phase="alone" role="img" aria-label="You are Alice.">
  <div class="chsh-story-room" aria-hidden="true">
-  <div class="chsh-story-divider"><span>No<br>talking</span></div>
+  <div class="chsh-story-divider"><span>No talking</span></div>
   <div class="chsh-story-plan"><span>Shared<br>plan</span></div>
   <div class="chsh-story-referee chsh-story-character">
    <span class="chsh-story-person chsh-story-ref"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span>
@@ -764,7 +765,7 @@ author_profile: false
 <section id="chsh-guided-plan" class="chsh-guided-plan" aria-label="Plan with Bob"><p class="chsh-guided-goal"><strong>Our goal:</strong> Match answers unless both questions are 1. Then differ.</p>
  <p class="chsh-guided-step" id="chsh-guided-step">04 · PLAN WITH BOB · 1 OF 4</p>
  <div class="chsh-guided-speech"><span class="chsh-guided-avatar" aria-hidden="true">B</span><p id="chsh-bob-says" aria-live="polite">Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?</p></div>
- <h3 id="chsh-guided-prompt">Bob receives 0. What should he answer?</h3>
+ <h3 id="chsh-guided-prompt" tabindex="-1">Bob receives 0. What should he answer?</h3>
  <div class="chsh-guided-choices" id="chsh-guided-choices">
   <button type="button" data-plan-answer="0">Answer 0</button>
   <button type="button" data-plan-answer="1">Answer 1</button>
@@ -864,8 +865,6 @@ author_profile: false
  <button type="button" id="chsh-journey-measure" class="chsh-journey-action">Measure my qubit</button>
  <p id="chsh-quantum-outcome" class="chsh-quantum-outcome" tabindex="-1" hidden role="status"></p>
  <p id="chsh-journey-pair-chance" class="chsh-journey-mini" hidden></p>
- <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
- <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Compare 1,000 rounds</button>
  <section id="chsh-quantum-comparison" hidden aria-labelledby="chsh-comparison-title">
   <h3 id="chsh-comparison-title" tabindex="-1">Same rules, different chances</h3>
   <div class="chsh-quantum-compare-grid">
@@ -878,6 +877,8 @@ author_profile: false
   <button type="button" id="chsh-journey-lab" class="chsh-journey-action secondary">Explore optimal measurement settings</button>
   <button type="button" id="chsh-journey-replay" class="chsh-journey-action secondary">Back to classical strategy</button>
  </section>
+ <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
+ <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Compare 1,000 rounds</button>
 </section>
 <div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
 <section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech" aria-live="polite">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
@@ -958,12 +959,16 @@ function stageFocus(id,block="nearest"){
  if(stage&&!stage.hidden){
   const rect=stage.getBoundingClientRect(),target=node.getBoundingClientRect();
   if(rect.top<safeTop||target.bottom>window.innerHeight-8){
-   window.scrollBy({top:rect.top-safeTop,behavior:"auto"});
+   window.scrollBy({top:rect.top-safeTop,behavior:"instant"});
   }
   const next=node.getBoundingClientRect();
   if(next.top>=safeTop&&next.bottom<=window.innerHeight-4)return;
  }
- node.scrollIntoView({block,behavior:"auto"});
+ const target=node.getBoundingClientRect();
+ if(target.top<safeTop||target.bottom>window.innerHeight-4){
+  const anchor=block==="center"?Math.max(safeTop,(window.innerHeight-target.height)/2):safeTop;
+  window.scrollBy({top:target.top-anchor,behavior:"instant"});
+ }
 }
 function delay(first,later){return reducedMotion()?20:played===0?first:later;}
 let planStep=0;
@@ -1090,7 +1095,7 @@ el("chsh-welcome-next").addEventListener("click",()=>{
   renderPlan();
   el("chsh-setup").setAttribute("tabindex","-1");
   el("chsh-guided-plan").setAttribute("tabindex","-1");
-  stageFocus("chsh-guided-plan","start");
+  stageFocus("chsh-guided-prompt","start");
  }else{stageFocus("chsh-welcome-title");}
 });
 showIntroduction();

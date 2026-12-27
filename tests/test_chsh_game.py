@@ -288,7 +288,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-match-length").input_value() == "10"
     assert phone.locator("#chsh-separation").is_visible()
     assert phone.locator("#chsh-story").get_attribute("data-phase") == "separate"
-    assert phone.locator(".chsh-story-divider").evaluate("(el) => getComputedStyle(el).opacity") != "0" or phone.locator("#chsh-story").is_visible()
+    phone.wait_for_function("Number(getComputedStyle(document.querySelector('.chsh-story-divider')).opacity) >= .99")
     assert "chsh-separation-active" in phone.locator("#chsh-separation").get_attribute("class")
     assert phone.locator(".chsh-referee").is_hidden()  # only the separation action is visible
     assert phone.locator("#chsh-separation").get_attribute("aria-hidden") is None
