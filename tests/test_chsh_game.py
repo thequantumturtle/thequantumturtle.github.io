@@ -28,6 +28,10 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-welcome").is_hidden()
     assert page.locator(".chsh-board").is_visible()
     assert page.locator("#chsh-guided-plan").is_visible()
+    assert page.locator("#chsh-goal-ribbon").is_visible()
+    assert "MATCH" in page.locator("#chsh-goal-ribbon").inner_text()
+    assert "DIFFER" in page.locator("#chsh-goal-ribbon").inner_text()
+    assert page.locator(".chsh-guided-goal").is_visible()
     assert page.locator("#chsh-modes").count() == 0  # mode choice is not a first action
     assert page.locator(".chsh-modes").is_hidden()
     assert page.locator("#chsh-classical").is_hidden()
@@ -209,6 +213,8 @@ with sync_playwright() as pw:
     for _ in range(4):
         phone.locator('[data-plan-answer="0"]').click()
     assert phone.locator("#chsh-guided-start").is_visible()
+    # Match controls are deliberately hidden during guided planning.
+    phone.locator("#chsh-match-length").evaluate("(el) => { el.value = '10'; }")
     phone.locator("#chsh-guided-start").click()
     assert phone.locator("#chsh-guided-plan").is_hidden()
     assert phone.locator("#chsh-separation").is_visible()
@@ -252,6 +258,27 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-referee-deal").is_enabled()
     assert phone.locator("#chsh-deal-bob").evaluate("(el) => getComputedStyle(el).animationName") == "chsh-bob-flip"
     assert phone.locator("#chsh-referee-deal").inner_text() == "Deal the next questions"
+    assert phone.locator("#chsh-goal-ribbon").is_visible()
+    assert "MATCH" in phone.locator("#chsh-goal-ribbon").inner_text()
+    # Complete the guided 10-round match and verify the ending is a single screen.
+    for _ in range(9):
+        phone.locator("#chsh-referee-deal").click()
+        phone.wait_for_function("() => !document.querySelector('#chsh-answer-panel').hidden", timeout=6500)
+        phone.locator('[data-alice-answer="0"]').click()
+        phone.wait_for_function("() => !document.querySelector('#chsh-referee-deal').disabled || document.querySelector('#chsh-finale').hidden === false", timeout=6500)
+    phone.wait_for_function("() => !document.querySelector('#chsh-finale').hidden", timeout=6500)
+    assert phone.locator("#chsh-finale").is_visible()
+    assert "10 rounds" in phone.locator("#chsh-finale-score").inner_text()
+    assert phone.locator("#chsh-finale-track span").count() == 10
+    assert phone.locator(".chsh-referee").is_hidden()
+    assert phone.locator("#chsh-lab").is_hidden()
+    assert phone.locator("#chsh-goal-ribbon").is_visible()
+    assert phone.locator("#chsh-finale-more").is_visible()
+    assert phone.locator("#chsh-finale-more").get_attribute("open") is None
+    phone.locator("#chsh-finale-again").click()
+    assert phone.locator("#chsh-finale").is_hidden()
+    assert phone.locator("#chsh-referee-deal").is_visible()
+    assert phone.locator("#chsh-score-round").inner_text() == "0 / 10"
     phone.emulate_media(reduced_motion="reduce")
     assert phone.locator("#chsh-deal-alice").evaluate("(el) => getComputedStyle(el).animationName") == "none"
     phone.locator("#chsh-reset").click()
