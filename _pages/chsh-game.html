@@ -105,10 +105,10 @@ author_profile: false
 .chsh-ref-win{background:#d8ecdb;color:#235338}.chsh-ref-loss{background:#f7e0d4;color:#893c2d}
 .chsh-result-pop{animation:chsh-result-pop .5s ease-out}
 @keyframes chsh-result-pop{from{opacity:.2;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.chsh-bob-reveal{animation:chsh-bob-flip .65s ease-out}
+.chsh-deal-stage #chsh-deal-bob.chsh-bob-reveal{animation:chsh-bob-flip .65s ease-out}
 @keyframes chsh-bob-flip{0%{transform:scaleX(1)}48%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
 .chsh-board #chsh-answer-panel{order:4;scroll-margin-top:115px}.chsh-board .chsh-players{order:5}
-@media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop,.chsh-bob-reveal{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop,.chsh-deal-stage #chsh-deal-bob.chsh-bob-reveal{animation:none!important}}
 #chsh-face-referee{margin:10px auto 3px;display:block;min-height:53px;border:2px solid #365d49;border-radius:12px;background:#365d49;color:white;font-weight:850;padding:12px 20px;width:min(100%,315px)}
 #chsh-separation[hidden]{display:none}
 /* Visible consequences: the selected answer travels to the shared plan. */
