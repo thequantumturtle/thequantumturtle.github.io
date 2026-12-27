@@ -88,7 +88,15 @@ with sync_playwright() as pw:
         assert "75% expected" in page.locator("#chsh-guided-proof-summary").inner_text()
         assert story.is_hidden()
         snap(page,f"{width}-finale")
-        page.evaluate("window.journeyRandomCalls=0; Math.random=()=>{window.journeyRandomCalls++;return 0.99;}")
+        # Count draws from the simulator, not unrelated scripts on the built site.
+        page.evaluate("""() => {
+            window.journeyRandomCalls=0;
+            const model=window.QTMeasurement;
+            const rng=()=>{window.journeyRandomCalls++;return 0.99;};
+            window.QTMeasurement={...model,
+                randomQuestionPair:()=>model.randomQuestionPair(rng),
+                sampleRound:(x,y,settings)=>model.sampleRound(x,y,settings,rng)};
+        }""")
         page.locator("#chsh-finale-quantum").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
         assert page.locator(".chsh-story-qubit:visible").count() == 2
