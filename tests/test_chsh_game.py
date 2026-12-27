@@ -226,17 +226,17 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-match-start").is_disabled()
     assert phone.locator("#chsh-setup").is_hidden()
     assert phone.locator("#chsh-face-referee").is_visible()
+    assert phone.locator("#chsh-face-referee").inner_text() == "Receive my first question"
+    phone.evaluate("Math.random = () => 0.99")
     phone.locator("#chsh-face-referee").click()
     assert phone.locator("#chsh-separation").is_hidden()
     assert phone.locator(".chsh-match").is_hidden()
     assert phone.locator("#chsh-goal-ribbon").is_visible()
     assert phone.locator(".chsh-ref-person").is_visible()
     assert phone.locator("#chsh-referee-deal").is_visible()
-    assert phone.locator("#chsh-referee-deal").inner_text() == "Deal the questions"
+    assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-deal-stage").is_visible()
     assert phone.locator("#chsh-deal-x").inner_text() == "?"
-    phone.evaluate("Math.random = () => 0.99")
-    phone.locator("#chsh-referee-deal").click()
     assert phone.locator("#chsh-deal-x").inner_text() == "?"
     assert phone.locator("#chsh-alice-delivery").inner_text() == "Sealed"
     assert phone.locator("#chsh-answer-panel").is_hidden()
