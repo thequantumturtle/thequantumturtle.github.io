@@ -297,7 +297,7 @@ author_profile: false
  <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
  <button type="button" id="chsh-face-referee">Face the referee</button>
 </div>
-<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-avatar" aria-hidden="true">⚖</div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two private questions.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
+<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two sealed questions for you and Bob.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
 <div class="chsh-players">
 <section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
 <section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob (computer)</h2><p>His question stays hidden until you answer.</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
@@ -546,7 +546,7 @@ showIntroduction();
 let mode="classical";
 let classical={a0:0,a1:0,b0:0,b1:0};
 let quantum={a0:0,a1:45,b0:22.5,b1:-22.5};
-let matchLength=0, matchStarted=false, matchFinished=false, pendingQuestion=null;
+let matchLength=0, matchStarted=false, matchFinished=false, pendingQuestion=null, delivering=false, deliveryTimer=null, deliveryToken=0;
 let wins=0,played=0,pairs=[{wins:0,played:0},{wins:0,played:0},{wins:0,played:0},{wins:0,played:0}];
 const optimum={a0:0,a1:45,b0:22.5,b1:-22.5};
 function correlation(x,y){
