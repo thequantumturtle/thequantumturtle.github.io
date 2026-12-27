@@ -11,13 +11,14 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(page_path.resolve().as_uri())
+    assert not errors, repr(errors)
     # First-time visitor sees a single guided call to action.
     assert page.locator("#chsh-welcome").is_visible()
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet Bob"
     assert page.locator(".chsh-board").is_hidden()
     assert page.locator("#chsh-lab").is_hidden()
     page.locator("#chsh-welcome-next").click()
-    assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text()
+    assert "Meet Bob." in page.locator("#chsh-welcome-title").inner_text(), repr(errors)
     assert page.locator("#chsh-welcome-next").inner_text() == "Meet the referee"
     assert page.locator(".chsh-board").is_hidden()
     page.locator("#chsh-welcome-next").click()
@@ -87,6 +88,8 @@ with sync_playwright() as pw:
     page.locator('[data-alice-answer="0"]').click()
     assert page.locator("#chsh-verdict-explanation").is_visible()
     assert page.locator("#chsh-referee-result").is_hidden()
+    assert page.locator("#chsh-match-start").is_disabled()
+    assert page.locator("#chsh-batch").is_disabled()
     page.wait_for_function("() => document.querySelector('#chsh-referee-result').hidden === false", timeout=6000)
     assert "MUST BE DIFFERENT" in page.locator("#chsh-verdict-rule").inner_text()
     assert page.locator("#chsh-verdict-symbol").inner_text() == "="
@@ -99,6 +102,8 @@ with sync_playwright() as pw:
     assert "chsh-loss" in page.locator("#chsh-round-feedback").get_attribute("class")
     assert "chsh-reveal-bit" in page.locator("#chsh-x").get_attribute("class")
     assert page.locator("#chsh-actual").text_content() == "0.00%"
+    assert "changed from the plan" in page.locator("#chsh-sample-note").text_content()
+    assert page.locator("#chsh-pairs tr").nth(3).locator("td").nth(3).text_content() == "0.0%"
 
     page.locator("#chsh-ca0").click()
     assert "chsh-answer-flip" in page.locator("#chsh-ca0").get_attribute("class")
@@ -112,6 +117,8 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-expected").text_content() == "85.36%"
     assert page.locator("#chsh-bound").text_content() == "85.36%"
     assert page.locator("#chsh-qa1").input_value() == "45"
+    assert page.locator("#chsh-angle-expected").inner_text() == "85.36%"
+    assert "above the classical ceiling" in page.locator("#chsh-angle-comparison").inner_text()
     page.evaluate("""() => {
         let seed = 123456789;
         Math.random = () => {
@@ -136,6 +143,8 @@ with sync_playwright() as pw:
     # Challenge mode hides optimal button, starts with no quantum advantage.
     page.locator('[data-mode="challenge"]').click()
     assert page.locator("#chsh-optimal").is_hidden()
+    assert page.locator("#chsh-angle-hint").is_visible()
+    assert page.locator("#chsh-angle-expected").inner_text() == "75.00%"
     assert page.locator("#chsh-expected").text_content() == "75.00%"
     for k, val in [("a1", "45"), ("b0", "22.5"), ("b1", "-22.5")]:
         page.locator("#chsh-q"+k).fill(val)
@@ -222,7 +231,8 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-match-length").input_value() == "10"
     assert phone.locator("#chsh-separation").is_visible()
     assert "chsh-separation-active" in phone.locator("#chsh-separation").get_attribute("class")
-    assert phone.locator(".chsh-referee").is_visible()
+    assert phone.locator(".chsh-referee").is_hidden()  # only the separation action is visible
+    assert phone.locator("#chsh-separation").get_attribute("aria-hidden") is None
     assert phone.locator("#chsh-match-start").is_disabled()
     assert phone.locator("#chsh-setup").is_hidden()
     assert phone.locator("#chsh-face-referee").is_visible()
@@ -237,7 +247,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-deal-stage").is_visible()
     assert phone.locator("#chsh-deal-x").inner_text() == "?"
-    assert phone.locator("#chsh-deal-x").inner_text() == "?"
+    assert phone.locator("#chsh-deal-y").inner_text() == "?"
     assert phone.locator("#chsh-alice-delivery").inner_text() == "Sealed"
     assert phone.locator("#chsh-answer-panel").is_hidden()
     assert "chsh-handout-active" in phone.locator("#chsh-referee").get_attribute("class")
@@ -251,6 +261,10 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-referee-deal").is_disabled()
     assert phone.locator("#chsh-y").inner_text() == "?"
     assert phone.locator("#chsh-answer-panel").is_visible()
+    assert phone.locator("#chsh-answer-title").inner_text() == "Your question is 1."
+    assert phone.locator("#chsh-answer-1").is_disabled()
+    assert phone.locator("#chsh-answer-0").inner_text() == "Send answer 0"
+    assert phone.locator("#chsh-answer-0").evaluate("(el) => document.activeElement === el")
     phone.locator('[data-alice-answer="0"]').click()
     assert phone.locator("#chsh-verdict-explanation").is_visible()
     assert phone.locator("#chsh-referee-result").is_hidden()
@@ -281,7 +295,57 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-goal-ribbon").is_visible()
     assert phone.locator("#chsh-finale-more").is_visible()
     assert phone.locator("#chsh-finale-more").get_attribute("open") is None
-    phone.locator("#chsh-finale-again").click()
+    assert phone.locator("#chsh-guided-proof > div").count() == 4
+    assert phone.locator("#chsh-guided-proof > div[data-win='false']").count() == 1
+    assert "75% expected" in phone.locator("#chsh-guided-proof-summary").inner_text()
+    # The primary next step teaches quantum measurement before exposing advanced settings.
+    phone.locator("#chsh-finale-quantum").click()
+    assert phone.locator("#chsh-quantum-journey").is_visible()
+    assert phone.locator("#chsh-finale").is_hidden()
+    assert phone.locator("#chsh-journey-y").inner_text() == "?"
+    assert phone.locator("#chsh-journey-b").inner_text() == "?"
+    assert phone.locator("#chsh-journey-x").inner_text() == "1"
+    assert phone.locator("#chsh-journey-compare").is_hidden()
+    assert phone.locator("#chsh-quantum-comparison").is_hidden()
+    phone.locator("#chsh-journey-measure").click()
+    assert phone.locator("#chsh-journey-y").inner_text() == "1"
+    assert phone.locator("#chsh-quantum-outcome").is_visible()
+    assert "LOSS" in phone.locator("#chsh-quantum-outcome").inner_text() or "WIN" in phone.locator("#chsh-quantum-outcome").inner_text()
+    phone.evaluate("""() => {
+        let seed = 123456789;
+        Math.random = () => {
+            seed = (1664525 * seed + 1013904223) >>> 0;
+            return seed / 4294967296;
+        };
+    }""")
+    phone.locator("#chsh-journey-compare").click()
+    assert phone.locator("#chsh-quantum-comparison").is_visible()
+    assert "1,000 won" in phone.locator("#chsh-journey-classical").inner_text()
+    assert "85.36%" in phone.locator("#chsh-quantum-comparison").inner_text()
+    assert "1,000 won" in phone.locator("#chsh-journey-quantum").inner_text()
+    classical_sample = int(phone.locator("#chsh-journey-classical").inner_text().split(" / ")[0])
+    quantum_sample = int(phone.locator("#chsh-journey-quantum").inner_text().split(" / ")[0])
+    assert 700 < classical_sample < 800 and 800 < quantum_sample < 910
+    assert quantum_sample > classical_sample
+    assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    phone.locator("#chsh-journey-lab").click()
+    assert phone.locator("#chsh-quantum-journey").is_hidden()
+    assert phone.locator("#chsh-angle-expected").inner_text() == "85.36%"
+    # Replay the guided flow in reduced-motion mode (no multi-second timer dependency).
+    phone.reload()
+    phone.emulate_media(reduced_motion="reduce")
+    for _ in range(3):
+        phone.locator("#chsh-welcome-next").click()
+    for _ in range(4):
+        phone.locator('[data-plan-answer="0"]').click()
+    phone.locator("#chsh-guided-start").click()
+    phone.evaluate("Math.random = () => 0.01")
+    phone.locator("#chsh-face-referee").click()
+    for index in range(10):
+        phone.locator("#chsh-answer-0").click(timeout=3000)
+        if index < 9:
+            phone.locator("#chsh-referee-deal").click(timeout=3000)
+    phone.locator("#chsh-finale-again").click(timeout=3000)
     assert phone.locator("#chsh-finale").is_hidden()
     assert phone.locator("#chsh-referee-deal").is_visible()
     assert phone.locator("#chsh-score-round").inner_text() == "0 / 10"
@@ -291,7 +355,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-setup").is_visible()
     phone.locator("#chsh-guided-review").click() if phone.locator("#chsh-guided-review").is_visible() else None
     assert phone.locator("#chsh-setup").bounding_box()["y"] < phone.locator(".chsh-referee").bounding_box()["y"]
-    assert phone.locator(".chsh-match").is_hidden()  # guided path deliberately omits legacy setup
+    assert phone.locator(".chsh-match").is_visible()  # leaving guided play restores advanced setup
     phone.locator('[data-mode="quantum"]').click()
     phone.locator("#chsh-round").click()
     assert phone.locator("#chsh-count").text_content() == "1 round"
@@ -305,3 +369,4 @@ with sync_playwright() as pw:
     assert not phone_errors, repr(phone_errors)
     browser.close()
     print("PASS CHSH: classical logic, quantum bound and sampling, angle inputs, challenge and mobile")
+
