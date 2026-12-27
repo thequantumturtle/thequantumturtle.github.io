@@ -327,6 +327,19 @@ author_profile: false
 </section>
 <div class="chsh-board">
 <div class="chsh-board-header"><span>YOU ARE ALICE · BOB IS YOUR TEAMMATE</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
+<div class="chsh-goal-ribbon" id="chsh-goal-ribbon" role="note"><strong>HOW TO WIN</strong><span>Answers must <b>MATCH</b> — except when both questions are <b>1</b>. Then they must <b>DIFFER</b>.</span></div>
+<section id="chsh-finale" class="chsh-finale" hidden aria-label="Match results">
+ <p class="chsh-finale-kicker">MATCH COMPLETE</p>
+ <h2 id="chsh-finale-score">You won 0 of 10 rounds</h2>
+ <p id="chsh-finale-message">Alice and Bob have finished their match.</p>
+ <div class="chsh-finale-track" id="chsh-finale-track" aria-label="Match outcomes"></div>
+ <p class="chsh-finale-lesson"><strong>What did we learn?</strong> Even with the best classical plan, Alice and Bob can win at most 3 of the 4 possible question pairs. That's a <strong>75% average maximum</strong>, not a limit on one short match.</p>
+ <button type="button" id="chsh-finale-again">Play another match</button>
+ <button type="button" id="chsh-finale-strategy">Change our strategy</button>
+ <details id="chsh-finale-more"><summary>Why can't we win every time?</summary>
+ <p>Three question pairs require matching answers: (0,0), (0,1), and (1,0). Together they force the answers for (1,1) to match too. But (1,1) requires different answers. No fixed classical strategy satisfies all four pairs.</p>
+ </details>
+</section>
 <div id="chsh-separation" class="chsh-separation" aria-hidden="true">
  <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
  <p>You're now separated. Bob has his own private question. You cannot ask what it is.</p>
@@ -354,7 +367,7 @@ author_profile: false
 </div>
 
 <div id="chsh-setup">
-<section id="chsh-guided-plan" class="chsh-guided-plan" aria-label="Plan with Bob">
+<section id="chsh-guided-plan" class="chsh-guided-plan" aria-label="Plan with Bob"><p class="chsh-guided-goal"><strong>Our goal:</strong> Give the same answer, unless both questions are 1. Then give different answers.</p>
  <p class="chsh-guided-step" id="chsh-guided-step">04 · PLAN WITH BOB · 1 OF 4</p>
  <div class="chsh-guided-speech"><span class="chsh-guided-avatar" aria-hidden="true">B</span><p id="chsh-bob-says" aria-live="polite">Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?</p></div>
  <h3 id="chsh-guided-prompt">Bob receives 0. What should he answer?</h3>
