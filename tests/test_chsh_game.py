@@ -217,6 +217,9 @@ with sync_playwright() as pw:
     phone.locator("#chsh-match-length").evaluate("(el) => { el.value = '10'; }")
     phone.locator("#chsh-guided-start").click()
     assert phone.locator("#chsh-guided-plan").is_hidden()
+    assert phone.locator(".chsh-match").is_hidden()
+    assert phone.locator("#chsh-match-start").is_hidden()
+    assert phone.locator("#chsh-match-length").input_value() == "10"
     assert phone.locator("#chsh-separation").is_visible()
     assert "chsh-separation-active" in phone.locator("#chsh-separation").get_attribute("class")
     assert phone.locator(".chsh-referee").is_visible()
@@ -225,6 +228,9 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-face-referee").is_visible()
     phone.locator("#chsh-face-referee").click()
     assert phone.locator("#chsh-separation").is_hidden()
+    assert phone.locator(".chsh-match").is_hidden()
+    assert phone.locator("#chsh-goal-ribbon").is_visible()
+    assert phone.locator(".chsh-ref-person").is_visible()
     assert phone.locator("#chsh-referee-deal").is_visible()
     assert phone.locator("#chsh-referee-deal").inner_text() == "Deal the questions"
     assert phone.locator("#chsh-deal-stage").is_visible()
