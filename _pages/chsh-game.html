@@ -650,11 +650,24 @@ function play(n){
   el("chsh-x").textContent=delivering?"?":x;
   ["chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");
   el("chsh-round-feedback").className="chsh-round-feedback chsh-feedback-enter";
-  el("chsh-round-feedback").textContent="QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
-  el("chsh-status").textContent="Choose Alice's answer. Bob cannot tell you what he received.";
+  el("chsh-round-feedback").textContent=delivering?"THE REFEREE IS DEALING · Two sealed questions.":"QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
+  el("chsh-status").textContent=delivering?"Your question is on its way.":"Choose Alice's answer. Bob cannot tell you what he received.";
+  const referee=el("chsh-referee");referee.classList.remove("chsh-handout-active");void referee.offsetWidth;
+  if(delivering)referee.classList.add("chsh-handout-active");
   render();
-  if(root.dataset.planStep==="playing"){
-   window.setTimeout(()=>{if(pendingQuestion!==null&&root.dataset.planStep==="playing")el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"smooth"});},1200);
+  if(delivering){
+   const token=++deliveryToken;
+   deliveryTimer=setTimeout(()=>{
+    if(token!==deliveryToken||pendingQuestion===null)return;
+    delivering=false;deliveryTimer=null;
+    el("chsh-deal-x").textContent=String(x);el("chsh-x").textContent=x;
+    el("chsh-alice-delivery").textContent="Delivered to Alice";
+    el("chsh-round-feedback").textContent="YOU RECEIVED QUESTION "+x+" · Bob's is still private.";
+    el("chsh-status").textContent="You have question "+x+". Choose your answer.";
+    stage.classList.remove("chsh-deal-animate");stage.classList.add("chsh-handout-finished");
+    render();
+    el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"smooth"});
+   },1950);
   }
   return;
  }
