@@ -83,6 +83,37 @@ author_profile: false
 .chsh-puzzle{margin-top:12px}.chsh-bottom{font-size:.95rem}.chsh button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
 
+
+/* Visible consequences: the selected answer travels to the shared plan. */
+.chsh-strategy-card{margin:15px 0;padding:12px;border:2px solid #b5a080;border-radius:14px;background:#f2e8d4}
+.chsh-strategy-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;letter-spacing:.05em;font-weight:850;margin-bottom:10px;color:#60472d}
+.chsh-strategy-title strong{white-space:nowrap;font-size:.79rem;color:#305b46}
+.chsh-strategy-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.chsh-strategy-slot{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:54px;border:1px dashed #baa581;border-radius:10px;background:#fff9ec;padding:8px 10px}
+.chsh-strategy-slot span{font-size:.79rem;font-weight:750;line-height:1.3}
+.chsh-strategy-slot strong{flex:none;display:grid;place-items:center;width:33px;height:35px;border-radius:8px;border:1px solid #bcaa8b;color:#8d816d;background:white;font-size:1.22rem}
+.chsh-strategy-slot.chsh-slot-filled{border:2px solid #7fa58c;background:#e3efe4}
+.chsh-strategy-slot.chsh-slot-filled strong{border-color:#477a59;background:#365d49;color:white}
+.chsh-flying-answer{position:fixed;width:42px;height:42px;display:grid;place-items:center;background:#365d49;color:white;border:3px solid white;box-shadow:0 3px 12px #0005;border-radius:12px;font-size:1.4rem;font-weight:900;pointer-events:none;z-index:9999}
+.chsh-slot-impact{animation:chsh-slot-land .7s cubic-bezier(.18,.72,.2,1)}
+.chsh-bob-reacts{animation:chsh-bob-nod .65s ease}
+.chsh-guided-confirmation{background:#e1eedf;border-radius:10px;padding:10px 12px}
+.chsh-guided-confirmation:empty{display:none}
+@keyframes chsh-slot-land{0%,44%{transform:scale(.92);filter:brightness(1.04)}65%{transform:scale(1.09);filter:brightness(1.13)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes chsh-bob-nod{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.13)}55%{transform:rotate(8deg) scale(1.08)}}
+.chsh-separation{order:3;display:none;text-align:center;border-radius:14px;background:#e5edf0;border:2px dashed #8b9ea6;padding:13px;margin:12px 0}
+.chsh-separation-characters{display:flex;align-items:center;justify-content:space-around;gap:5px}
+.chsh-separation-characters span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#39725a;color:white;font-size:1.5rem;font-weight:900}
+.chsh-separation-bob{background:#477e9c!important}
+.chsh-separation-characters strong{color:#8a4b38;font-size:.87rem;letter-spacing:.12em}
+.chsh-separation p{margin:7px 0 0;font-size:.85rem}
+.chsh-separation-active{display:block;animation:chsh-separation-scene 1.6s ease-out both}
+.chsh-separation-active .chsh-separation-alice{animation:chsh-alice-away 1.2s ease-out both}
+.chsh-separation-active .chsh-separation-bob{animation:chsh-bob-away 1.2s ease-out both}
+@keyframes chsh-alice-away{from{transform:translateX(32px)}to{transform:translateX(-8px)}}
+@keyframes chsh-bob-away{from{transform:translateX(-32px)}to{transform:translateX(8px)}}
+@keyframes chsh-separation-scene{0%{opacity:0;transform:scale(.92)}20%,85%{opacity:1;transform:scale(1)}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.chsh-slot-impact,.chsh-bob-reacts,.chsh-separation-active,.chsh-separation-active .chsh-separation-alice,.chsh-separation-active .chsh-separation-bob{animation:none!important}}
 /* A focused conversation precedes strategy editor and the referee board. */
 .chsh-guided-plan{background:#fff8ea;border:2px solid #cbb491;border-radius:17px;padding:clamp(14px,3vw,24px);margin:8px 0 16px;scroll-margin-top:115px}
 .chsh-guided-step{font-size:.8rem;letter-spacing:.08em;font-weight:850;color:#816041}
@@ -234,6 +265,10 @@ author_profile: false
 </section>
 <div class="chsh-board">
 <div class="chsh-board-header"><span>YOU ARE ALICE · BOB IS YOUR TEAMMATE</span><strong id="chsh-mode-badge">Classical challenge</strong></div>
+<div id="chsh-separation" class="chsh-separation" aria-hidden="true">
+ <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
+ <p>You're now separated. Bob has his own question.</p>
+</div>
 <div class="chsh-referee" id="chsh-referee" aria-label="Referee">REFEREE <span>Two independent questions, one for each player</span></div>
 <div class="chsh-players">
 <section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
@@ -263,6 +298,15 @@ author_profile: false
  <div class="chsh-guided-choices" id="chsh-guided-choices">
   <button type="button" data-plan-answer="0">Answer 0</button>
   <button type="button" data-plan-answer="1">Answer 1</button>
+ </div>
+ <div class="chsh-strategy-card" aria-label="Your agreed answers so far">
+  <div class="chsh-strategy-title"><span>YOUR SHARED PLAN</span><strong id="chsh-plan-progress">0 / 4 agreed</strong></div>
+  <div class="chsh-strategy-slots">
+   <div class="chsh-strategy-slot" data-plan-slot="b0"><span>Bob · question 0</span><strong>?</strong></div>
+   <div class="chsh-strategy-slot" data-plan-slot="b1"><span>Bob · question 1</span><strong>?</strong></div>
+   <div class="chsh-strategy-slot" data-plan-slot="a0"><span>Alice · question 0</span><strong>?</strong></div>
+   <div class="chsh-strategy-slot" data-plan-slot="a1"><span>Alice · question 1</span><strong>?</strong></div>
+  </div>
  </div>
  <p id="chsh-guided-confirmation" class="chsh-guided-confirmation" aria-live="polite"></p>
  <div id="chsh-guided-summary" hidden>
@@ -355,8 +399,45 @@ const planSequence=[
  {key:"a0",player:"Alice",question:0,speech:"Bob: Now let's plan your answers, Alice. What will you say if your question is 0?"},
  {key:"a1",player:"Alice",question:1,speech:"Bob: One last choice. What will you answer if your question is 1?"}
 ];
+function updatePlanSlots(chosenKey){
+ const slots=root.querySelectorAll("[data-plan-slot]");
+ slots.forEach(slot=>{
+  const key=slot.dataset.planSlot;
+  const idx=planSequence.findIndex(item=>item.key===key);
+  const filled=idx<planStep;
+  slot.classList.toggle("chsh-slot-filled",filled);
+  slot.querySelector("strong").textContent=filled?String(classical[key]):"?";
+  slot.setAttribute("aria-label",slot.querySelector("span").textContent+": "+(filled?classical[key]:"not chosen"));
+ });
+ el("chsh-plan-progress").textContent=planStep+" / 4 agreed";
+ if(chosenKey){
+  const slot=root.querySelector('[data-plan-slot="'+chosenKey+'"]');
+  slot.classList.remove("chsh-slot-impact");void slot.offsetWidth;
+  slot.classList.add("chsh-slot-impact");
+ }
+}
+function animateChosenAnswer(button,key,value){
+ const target=root.querySelector('[data-plan-slot="'+key+'"] strong');
+ if(!target||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const from=button.getBoundingClientRect(),to=target.getBoundingClientRect();
+ const flying=document.createElement("div");
+ flying.className="chsh-flying-answer";flying.textContent=value;flying.setAttribute("aria-hidden","true");
+ flying.style.left=(from.left+from.width/2-21)+"px";
+ flying.style.top=(from.top+from.height/2-21)+"px";
+ document.body.appendChild(flying);
+ const dx=to.left+to.width/2-(from.left+from.width/2);
+ const dy=to.top+to.height/2-(from.top+from.height/2);
+ const animation=flying.animate([
+  {transform:"translate(0,0) scale(1)",opacity:1},
+  {transform:"translate("+dx+"px,"+dy+"px) scale(.85)",opacity:.95,offset:.8},
+  {transform:"translate("+dx+"px,"+dy+"px) scale(.48)",opacity:0}
+ ],{duration:700,easing:"cubic-bezier(.18,.72,.2,1)"});
+ animation.onfinish=()=>flying.remove();
+ animation.oncancel=()=>flying.remove();
+}
 function renderPlan(){
  const complete=planStep>=planSequence.length;
+ updatePlanSlots();
  root.dataset.planStep=complete?"complete":String(planStep);
  el("chsh-guided-summary").hidden=!complete;
  el("chsh-guided-choices").hidden=complete;
@@ -377,6 +458,10 @@ root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListe
  classical[item.key]=answer;
  reset("Strategy updated. No rounds have been played.");
  planStep++;
+ updatePlanSlots(item.key);
+ animateChosenAnswer(button,item.key,answer);
+ const avatar=root.querySelector(".chsh-guided-avatar");
+ avatar.classList.remove("chsh-bob-reacts");void avatar.offsetWidth;avatar.classList.add("chsh-bob-reacts");
  el("chsh-guided-confirmation").textContent=(item.player==="Bob"?"Bob: Got it! ":"Agreed! ")+(item.player==="Bob"?"I'll":"You'll")+" answer "+answer+" when "+(item.player==="Bob"?"my":"your")+" question is "+item.question+".";
  el("chsh-guided-confirmation").classList.remove("chsh-feedback-enter");
  void el("chsh-guided-confirmation").offsetWidth;
@@ -387,6 +472,9 @@ el("chsh-guided-start").addEventListener("click",()=>{
  if(planStep!==planSequence.length)return;
  root.dataset.planStep="playing";
  el("chsh-guided-plan").hidden=true;
+ const separation=el("chsh-separation");
+ separation.classList.remove("chsh-separation-active");void separation.offsetWidth;
+ separation.classList.add("chsh-separation-active");
  el("chsh-match-start").click();
  el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
 });
