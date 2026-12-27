@@ -170,7 +170,7 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-count").text_content() == f"{round_number - 1} round" + ("" if round_number == 2 else "s")
         x = page.locator("#chsh-x").inner_text()
         page.locator('[data-alice-answer="' + page.locator("#chsh-c" + "a" + x).text_content() + '"]').click()
-        page.wait_for_function("(n) => document.querySelector('#chsh-count').textContent === n", f"{round_number} round" + ("" if round_number == 1 else "s"), timeout=6500)
+        page.wait_for_function("(n) => document.querySelector('#chsh-count').textContent === n", arg=f"{round_number} round" + ("" if round_number == 1 else "s"), timeout=6500)
         assert page.locator("#chsh-count").text_content() == f"{round_number} round" + ("" if round_number == 1 else "s")
     assert "MATCH COMPLETE" in page.locator("#chsh-status").inner_text()
     assert page.locator("#chsh-reveal").is_visible()
