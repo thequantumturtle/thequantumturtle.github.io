@@ -84,6 +84,29 @@ author_profile: false
 @media(max-width:500px){.chsh-scoreboard strong{font-size:1.1rem}.chsh-board{border-width:4px}.chsh-player{padding:9px}.chsh-bit{font-size:.85rem}}
 
 
+/* Referee delivery: independent questions, Bob's remains face down until Alice answers. */
+.chsh-referee{order:3;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff8ec;border:2px solid #b69a75;border-radius:16px;padding:14px;margin:10px 0;text-align:center;letter-spacing:normal}
+.chsh-ref-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#a47749;color:white;font-size:2rem;box-shadow:0 4px #7a5334}
+.chsh-referee>strong{font-size:1rem;letter-spacing:.08em}
+#chsh-ref-speech{margin:0;font-size:.9rem;line-height:1.45;font-weight:500}
+#chsh-referee-deal{background:#365d49;color:white;border:2px solid #294a38;border-radius:12px;padding:13px 20px;min-height:54px;width:min(100%,330px);font-weight:850;font-size:1.03rem}
+#chsh-referee-deal:disabled{opacity:.5}
+#chsh-referee-deal[hidden],#chsh-deal-stage[hidden],#chsh-referee-result[hidden],#chsh-round[hidden]{display:none}
+.chsh-deal-stage{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;gap:5px;width:100%;overflow:hidden;margin:8px 0}
+.chsh-deal-card{border:2px solid #77a087;border-radius:12px;background:#e0f1e6;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px}
+.chsh-deal-card strong{font-size:2.4rem;line-height:1}.chsh-deal-card small{font-size:.79rem;font-weight:750}
+.chsh-private-card{background:#e3ebf2;border-color:#8c9eae}
+.chsh-deal-barrier{font-size:.63rem;line-height:1.2;color:#9b4b35;font-weight:900}
+.chsh-deal-animate #chsh-deal-alice{animation:chsh-card-left 1.1s cubic-bezier(.15,.8,.2,1) both}
+.chsh-deal-animate #chsh-deal-bob{animation:chsh-card-right 1.1s cubic-bezier(.15,.8,.2,1) both}
+@keyframes chsh-card-left{from{opacity:.2;transform:translateX(65%) scale(.8)}75%{opacity:1;transform:translateX(-5%) scale(1.05)}to{transform:translateX(0) scale(1)}}
+@keyframes chsh-card-right{from{opacity:.2;transform:translateX(-65%) scale(.8)}75%{opacity:1;transform:translateX(5%) scale(1.05)}to{transform:translateX(0) scale(1)}}
+#chsh-referee-result{width:100%;border-radius:10px;padding:12px;font-weight:850;font-size:.92rem;letter-spacing:normal}
+.chsh-ref-win{background:#d8ecdb;color:#235338}.chsh-ref-loss{background:#f7e0d4;color:#893c2d}
+.chsh-result-pop{animation:chsh-result-pop .5s ease-out}
+@keyframes chsh-result-pop{from{opacity:.2;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.chsh-board #chsh-answer-panel{order:4;scroll-margin-top:115px}.chsh-board .chsh-players{order:5}
+@media(prefers-reduced-motion:reduce){.chsh-deal-animate #chsh-deal-alice,.chsh-deal-animate #chsh-deal-bob,.chsh-result-pop{animation:none!important}}
 /* Visible consequences: the selected answer travels to the shared plan. */
 .chsh-strategy-card{margin:15px 0;padding:12px;border:2px solid #b5a080;border-radius:14px;background:#f2e8d4}
 .chsh-strategy-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;letter-spacing:.05em;font-weight:850;margin-bottom:10px;color:#60472d}
@@ -269,7 +292,7 @@ author_profile: false
  <div class="chsh-separation-characters"><span class="chsh-separation-alice">A</span><strong>NO TALKING</strong><span class="chsh-separation-bob">B</span></div>
  <p>You're now separated. Bob has his own question.</p>
 </div>
-<div class="chsh-referee" id="chsh-referee" aria-label="Referee">REFEREE <span>Two independent questions, one for each player</span></div>
+<section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-avatar" aria-hidden="true">⚖</div><strong>THE REFEREE</strong><p id="chsh-ref-speech">I have two private questions.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong>?</strong><small>Private</small></div></div><button type="button" id="chsh-referee-deal" hidden>Deal the questions</button><p id="chsh-referee-result" role="status" hidden></p></section>
 <div class="chsh-players">
 <section class="chsh-player" aria-label="Alice's question and answer"><h2>Alice (you)</h2><p>You see question x and choose answer a.</p><div class="chsh-bit">Question x <output id="chsh-x">?</output></div><div class="chsh-bit">Answer a <output id="chsh-a">?</output></div></section>
 <section class="chsh-player" aria-label="Bob's question and answer"><h2>Bob (computer)</h2><p>His question stays hidden until you answer.</p><div class="chsh-bit">Question y <output id="chsh-y">?</output></div><div class="chsh-bit">Answer b <output id="chsh-b">?</output></div></section>
@@ -476,6 +499,7 @@ el("chsh-guided-start").addEventListener("click",()=>{
  separation.classList.remove("chsh-separation-active");void separation.offsetWidth;
  separation.classList.add("chsh-separation-active");
  el("chsh-match-start").click();
+ el("chsh-deal-stage").hidden=false;el("chsh-referee-result").hidden=true;el("chsh-deal-x").textContent="?";
  el("chsh-referee").scrollIntoView({block:"start",behavior:"auto"});
 });
 el("chsh-guided-review").addEventListener("click",()=>{
@@ -533,6 +557,7 @@ function predicted(){let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
 function reset(message){
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
+ el("chsh-referee-result").hidden=true;el("chsh-deal-stage").hidden=true;el("chsh-deal-x").textContent="?";
  wins=0;played=0;pairs.forEach(p=>{p.wins=0;p.played=0;});
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
@@ -560,7 +585,12 @@ function render(){
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
  root.classList.toggle("chsh-playing",locked);
- el("chsh-referee").querySelector("span").textContent=pendingQuestion?"Bob also has a private question. No messages may cross.":locked?"Questions are dealt independently; no messages cross between the players.":"Two independent questions, one for each player";
+ el("chsh-ref-speech").textContent=pendingQuestion?"Alice has received her question. Bob's is still private. Answer below.":locked?"Your strategy is locked. I will deal independent questions to Alice and Bob.":"I have two private questions.";
+ const guidedPlaying=root.dataset.planStep==="playing"&&isClassical;
+ el("chsh-referee-deal").hidden=!guidedPlaying||matchFinished;
+ el("chsh-referee-deal").disabled=pendingQuestion!==null||matchFinished;
+ el("chsh-referee-deal").textContent=played?"Deal the next questions":"Deal the questions";
+ el("chsh-round").hidden=guidedPlaying;
  el("chsh-puzzle").hidden=!isClassical;
  if(isClassical){
   const grid=el("chsh-puzzle-grid");grid.replaceChildren();
@@ -598,17 +628,21 @@ function render(){
   tbody.appendChild(tr);
  }
 }
+el("chsh-referee-deal").addEventListener("click",()=>{if(matchStarted&&mode==="classical"&&pendingQuestion===null)play(1);});
 function play(n){
  if(matchFinished||pendingQuestion!==null)return;
  if(mode==="classical"&&n===1){
   const x=Math.random()<.5?0:1,y=Math.random()<.5?0:1;
   pendingQuestion={x,y};
+  el("chsh-deal-stage").hidden=false;el("chsh-deal-x").textContent=String(x);el("chsh-referee-result").hidden=true;
+  const stage=el("chsh-deal-stage");stage.classList.remove("chsh-deal-animate");void stage.offsetWidth;stage.classList.add("chsh-deal-animate");
   el("chsh-x").textContent=x;
   ["chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");
   el("chsh-round-feedback").className="chsh-round-feedback chsh-feedback-enter";
   el("chsh-round-feedback").textContent="QUESTION DEALT · Only Alice sees x = "+x+". Bob's question stays hidden.";
   el("chsh-status").textContent="Choose Alice's answer. Bob cannot tell you what he received.";
   render();
+  if(root.dataset.planStep==="playing")el("chsh-answer-panel").scrollIntoView({block:"nearest",behavior:"auto"});
   return;
  }
  if(matchStarted)n=Math.min(n,matchLength-played);
@@ -655,6 +689,8 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
  const feedback=el("chsh-round-feedback");
  feedback.className="chsh-round-feedback "+(won?"chsh-win":"chsh-loss")+" chsh-feedback-enter";
  feedback.textContent=(won?"WIN":"LOSS")+" · Bob received "+y+" and answered "+b+". You answered "+a+".";
+ const refResult=el("chsh-referee-result");refResult.hidden=false;refResult.className=(won?"chsh-ref-win":"chsh-ref-loss")+" chsh-result-pop";
+ refResult.textContent=(won?"✓ WIN":"✕ LOSS")+" · Bob's question was "+y+"; he answered "+b+". Alice answered "+a+".";
  el("chsh-status").textContent=(won?"WIN":"LOSS")+" · "+a+" ⊕ "+b+" = "+(a^b)+", required "+(x&y)+".";
  if(matchStarted&&played>=matchLength){
   matchStarted=false;matchFinished=true;el("chsh-reveal").open=true;
