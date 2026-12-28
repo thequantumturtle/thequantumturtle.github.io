@@ -58,7 +58,8 @@ test('guided quantum stage prepares a pair, separates, delivers sealed questions
   assert.equal(el('chsh-story').hidden,false);
   for(const key of ['x','y','a','b'])assert.equal(bit(key),'Private');
  }
- for(const journeyPhase of ['answer','result','comparison']){
+ state.dataset.journeyPhase="lesson-receive";stage.sync(state);assert.equal(phase(),"quantum-receive");
+ for(const journeyPhase of ['lesson-practice','lesson-practice-measuring','lesson-plan','answer','result','comparison']){
   state.dataset.journeyPhase=journeyPhase;stage.sync(state);
   assert.equal(phase(),'hidden');
   assert.equal(el('chsh-story').hidden,true);
