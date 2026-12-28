@@ -390,6 +390,7 @@ author_profile: false
 .chsh-quantum-journey p{line-height:1.5;margin:8px 0}
 .chsh-quantum-journey[hidden],.chsh-journey-action[hidden],#chsh-quantum-comparison[hidden],#chsh-quantum-outcome[hidden]{display:none}
 .chsh[data-match-view="quantum-journey"] .chsh-board>:not(.chsh-board-header):not(.chsh-goal-ribbon):not(.chsh-quantum-journey){display:none!important}
+.chsh[data-match-view="quantum-journey"] .chsh-bottom{display:none}
 .chsh-qpair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:14px 0;text-align:center}
 .chsh-qcard{background:#e0f1e6;border:2px solid #77a087;border-radius:12px;padding:10px;min-width:0}
 .chsh-qcard:last-child{background:#e3ebf2;border-color:#8c9eae}
@@ -757,11 +758,25 @@ author_profile: false
  .chsh[data-journey-phase="result"] #chsh-journey-pair .chsh-qvis-detector[data-lit="true"]{animation:none!important}
 }
 
+/* A compact, non-sticky chapter bar keeps navigation separate from the game's primary action. */
+.chsh-chapters{display:grid;grid-template-columns:minmax(48px,.8fr) repeat(3,minmax(0,1fr));gap:3px;margin:2px 0 5px;align-items:stretch}
+.chsh-chapters button{min-width:0;min-height:44px;padding:4px 2px;border:1px solid #c8b797;background:#fffaf0;color:#365d49;border-radius:8px;font-size:.78rem;line-height:1.15;font-weight:750}
+.chsh-chapters button[aria-current="step"]{background:#365d49;color:white;border-color:#294a38}
+.chsh-chapters button:disabled{opacity:.45;cursor:default}
+.chsh-chapters button:focus-visible{outline:2px solid #1d4e7a;outline-offset:2px}
+.chsh-guided-choices button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #e7f1df;text-decoration:underline;text-underline-offset:3px}
+
 </style>
-<div class="chsh" id="chsh" data-intro-step="0">
+<div class="chsh" id="chsh" data-intro-step="0" data-active-mode="classical">
 <p class="qt-kicker">The Quantum Turtle · Quantum Play Lab</p>
 <h1>Alice &amp; Bob's Quantum Challenge</h1>
 <p class="chsh-intro">You are Alice. Can you and Bob win together without talking?</p>
+<nav class="chsh-chapters" id="chsh-chapters" aria-label="Walkthrough navigation">
+ <button type="button" id="chsh-nav-back" disabled>‹ Back</button>
+ <button type="button" data-chapter="intro" aria-current="step">Intro</button>
+ <button type="button" data-chapter="classical">Classical</button>
+ <button type="button" data-chapter="quantum">Quantum</button>
+</nav>
 <div class="chsh-story" id="chsh-story" data-phase="alone" role="img" aria-label="You are Alice.">
  <div class="chsh-story-room" aria-hidden="true">
   <div class="chsh-story-pair-source"></div>
@@ -944,7 +959,7 @@ author_profile: false
   <details class="chsh-quantum-comparison-details"><summary>How this simulation works</summary><p>This browser centrally samples both predicted quantum outcomes together. It is not measuring real quantum hardware. Each local answer is 50/50; entanglement cannot send a message.</p></details>
   <button type="button" id="chsh-journey-discover" class="chsh-journey-action">Find your own quantum strategy</button>
   <button type="button" id="chsh-journey-lab" class="chsh-journey-action secondary">Explore optimal measurement settings</button>
-  <button type="button" id="chsh-journey-replay" class="chsh-journey-action secondary">Back to classical strategy</button>
+  <button type="button" id="chsh-journey-replay" class="chsh-journey-action secondary">Back to classical</button>
  </section>
  <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Compare 1,000 rounds</button>
  <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
@@ -1017,14 +1032,39 @@ author_profile: false
 "use strict";
 const root=document.getElementById("chsh");if(!root)return;
 const el=id=>document.getElementById(id);
-function syncStory(){ChshStage.sync(root);}
+function activeChapter(){
+ if(Number(root.dataset.introStep)<3)return "intro";
+ return root.dataset.matchView==="quantum-journey"||root.dataset.activeMode!=="classical"?"quantum":"classical";
+}
+function syncNavigation(){
+ const chapter=activeChapter();
+ root.querySelectorAll("[data-chapter]").forEach(button=>{
+  if(button.dataset.chapter===chapter)button.setAttribute("aria-current","step");
+  else button.removeAttribute("aria-current");
+ });
+ const back=el("chsh-nav-back");
+ back.disabled=chapter==="intro"&&root.dataset.introStep==="0";
+ const phase=root.dataset.journeyPhase;
+ const target=chapter==="intro"?"previous introduction step":
+  chapter==="classical"?root.dataset.planStep==="playing"||root.dataset.planStep==="review"?"shared plan":"previous planning step":
+  phase==="comparison"?"measured answers":phase==="receive"||root.dataset.matchView!=="quantum-journey"?"classical lesson":"a fresh entangled pair";
+ back.setAttribute("aria-label","Back to "+target);
+}
+function syncStory(){ChshStage.sync(root);syncNavigation();}
 const reducedMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function stageFocus(id,block="nearest"){
  const node=el(id);
+ /* A pending round may finish while the learner is reviewing another chapter. Never steal focus. */
+ if(!node||!node.getClientRects().length)return;
  node.focus({preventScroll:true});
  const stage=el("chsh-story");
  const header=document.querySelector(".masthead");
  const safeTop=header?Math.max(0,header.getBoundingClientRect().bottom)+8:8;
+ const nav=el("chsh-chapters").getBoundingClientRect(),firstTarget=node.getBoundingClientRect();
+ if(firstTarget.bottom-nav.top<=window.innerHeight-safeTop-8){
+  if(nav.top<safeTop||firstTarget.bottom>window.innerHeight-8)window.scrollBy({top:nav.top-safeTop,behavior:"instant"});
+  return;
+ }
  if(stage&&!stage.hidden){
   const rect=stage.getBoundingClientRect(),target=node.getBoundingClientRect();
   if(rect.top<safeTop||target.bottom>window.innerHeight-8){
@@ -1040,7 +1080,7 @@ function stageFocus(id,block="nearest"){
  }
 }
 function delay(first,later){return reducedMotion()?20:played===0?first:later;}
-let planStep=0;
+let planStep=0,planVisited=0;
 const planSequence=[
  {key:"b0",player:"Bob",question:0,speech:"Bob: Let's agree on my answers before the referee separates us. What should I answer if I receive question 0?"},
  {key:"b1",player:"Bob",question:1,speech:"Bob: Great. Now, what should I answer if the referee gives me question 1?"},
@@ -1085,6 +1125,10 @@ function animateChosenAnswer(button,key,value){
 }
 function renderPlan(){
  const complete=planStep>=planSequence.length;
+ root.querySelectorAll("[data-plan-answer]").forEach(button=>{
+  if(!complete&&planStep<planVisited)button.setAttribute("aria-pressed",String(Number(button.dataset.planAnswer)===classical[planSequence[planStep].key]));
+  else button.removeAttribute("aria-pressed");
+ });
  updatePlanSlots();
  root.dataset.planStep=complete?"complete":String(planStep);
  syncStory();
@@ -1105,8 +1149,8 @@ root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListe
  if(planStep>=planSequence.length||introStep<welcomeScenes.length)return;
  const item=planSequence[planStep],answer=Number(button.dataset.planAnswer);
  classical[item.key]=answer;
- reset("Strategy updated. No rounds have been played.");
- planStep++;
+ reset("Strategy updated. No rounds have been played.",true);
+ planStep++;planVisited=Math.max(planVisited,planStep);
  updatePlanSlots(item.key);
  animateChosenAnswer(button,item.key,answer);
  const avatar=root.querySelector(".chsh-guided-avatar");
@@ -1158,14 +1202,10 @@ function showIntroduction(){
 }
 el("chsh-welcome-next").addEventListener("click",()=>{
  if(introStep>=welcomeScenes.length)return;
+ if(introStep===welcomeScenes.length-1){navigateClassical();return;}
  introStep++;
  showIntroduction();
- if(introStep===welcomeScenes.length){
-  renderPlan();
-  el("chsh-setup").setAttribute("tabindex","-1");
-  el("chsh-guided-plan").setAttribute("tabindex","-1");
-  stageFocus("chsh-guided-prompt","start");
- }else{stageFocus("chsh-welcome-title");}
+ stageFocus("chsh-welcome-title");
 });
 showIntroduction();
 let mode="classical";
@@ -1186,8 +1226,9 @@ function probability(x,y){
 }
 function predicted(){if(mode!=="classical")return QTMeasurement.expectedWinRate(quantum);let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=probability(x,y);return total/4;}
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
-function reset(message){
- cancelJourney();
+function reset(message,preserveJourney=false){
+ /* Editing or replaying the classical plan does not invalidate an independent quantum experiment. */
+ if(!preserveJourney)cancelJourney();
  practiceCounts=null;practiceLast=null;
  deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;cancelVerdict();
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
@@ -1197,7 +1238,7 @@ function reset(message){
  ["chsh-x","chsh-y","chsh-a","chsh-b"].forEach(id=>el(id).textContent="?");el("chsh-status").textContent=message||"Results cleared. Try another round.";el("chsh-round-feedback").textContent="Agree on a strategy together, then face the referee.";el("chsh-round-feedback").className="chsh-round-feedback";render();
 }
 function showGuidedFinale(){
- if(!matchFinished||root.dataset.planStep!=="playing"||mode!=="classical")return;
+ if(!matchFinished||root.dataset.planStep!=="playing"||mode!=="classical"||root.dataset.matchView==="quantum-journey")return;
  el("chsh-finale-score").textContent="You won "+wins+" of "+played+" rounds";
  el("chsh-finale-message").textContent="This match: "+pct(wins/played)+". "+(autoClassicalRounds?autoClassicalRounds+(autoClassicalRounds===1?" round":" rounds")+" simulated using your plan. ":"")+"Short matches can score above or below the expected rate by chance.";
  const track=el("chsh-finale-track");track.replaceChildren();
@@ -1225,7 +1266,7 @@ function showGuidedFinale(){
  stageFocus("chsh-finale-score","start");
 }
 el("chsh-finale-again").addEventListener("click",()=>{
- reset("New match. Your shared plan is unchanged.");
+ reset("New match. Your shared plan is unchanged.",true);
  root.dataset.planStep="playing";
  el("chsh-guided-plan").hidden=true;
  el("chsh-match-start").click();
@@ -1234,7 +1275,7 @@ el("chsh-finale-again").addEventListener("click",()=>{
  stageFocus("chsh-referee-deal");
 });
 el("chsh-finale-strategy").addEventListener("click",()=>{
- reset("Change your answers and start a new match.");
+ reset("Change your answers and start a new match.",true);
  root.dataset.planStep="review";
  syncStory();
  el("chsh-guided-plan").hidden=true;
@@ -1311,9 +1352,16 @@ el("chsh-journey-prepare").addEventListener("click",()=>{
  },fast?360:800);
 });
 function quantumJourneyStart(){
+ if(root.dataset.matchView==="quantum-journey"&&introStep===welcomeScenes.length)return;
+ introStep=welcomeScenes.length;showIntroduction();
+ if(!root.dataset.planStep)root.dataset.planStep=String(planStep);
  root.dataset.matchView="quantum-journey";el("chsh-mode-badge").textContent="Quantum challenge";
  el("chsh-finale").hidden=true;el("chsh-quantum-journey").hidden=false;
- prepareJourneyPair();
+ if(root.dataset.journeyPhase){
+  syncStory();
+  const focus={receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
+  if(focus)stageFocus(focus);
+ }else prepareJourneyPair();
 }
 function sampleQuantum(x,y,settings){return QTMeasurement.sampleRound(x,y,settings);}
 el("chsh-finale-quantum").addEventListener("click",quantumJourneyStart);
@@ -1357,15 +1405,86 @@ el("chsh-journey-compare").addEventListener("click",()=>{
  el("chsh-quantum-comparison").hidden=false;el("chsh-journey-compare").textContent="Sample another 1,000 rounds";
  stageFocus("chsh-comparison-title","start");
 });
+/* Chapter switches preserve stable guided progress; only unfinished quantum animations are discarded. */
+function leaveQuantumJourney(){
+ if(root.dataset.matchView!=="quantum-journey")return;
+ if(["separate","dealing","measuring"].includes(root.dataset.journeyPhase))cancelJourney();
+ el("chsh-quantum-journey").hidden=true;
+ root.dataset.matchView="";
+}
+function navigateIntro(step=0){
+ leaveQuantumJourney();
+ introStep=step;showIntroduction();stageFocus("chsh-welcome-title");
+}
+function focusPlan(){
+ el("chsh-guided-plan").hidden=false;
+ el("chsh-setup").setAttribute("tabindex","-1");
+ el("chsh-guided-plan").setAttribute("tabindex","-1");
+ renderPlan();
+ stageFocus(planStep>=planSequence.length?"chsh-guided-start":"chsh-guided-prompt","start");
+}
+function navigateClassical(){
+ leaveQuantumJourney();
+ introStep=welcomeScenes.length;showIntroduction();
+ if(mode!=="classical"){
+  mode="classical";root.dataset.planStep="review";
+  reset("Returned to the shared classical plan.");
+ }
+ if(root.dataset.planStep==="playing"){
+  render();
+  if(matchFinished){showGuidedFinale();return;}
+  const focus={separation:"chsh-face-referee",ready:"chsh-referee-deal",answer:root.querySelector("[data-alice-answer]:not(:disabled)")?.id,result:"chsh-referee-deal"}[root.dataset.scene];
+  stageFocus(focus||"chsh-nav-back");return;
+ }
+ if(root.dataset.planStep==="review"&&(matchStarted||matchFinished||pendingQuestion!==null||played)){
+  render();stageFocus("chsh-nav-back");return;
+ }
+ focusPlan();
+}
+function backToPlan(){
+ if((matchStarted||matchFinished||played||pendingQuestion!==null||judging)&&!window.confirm("Return to your plan? Your agreed answers stay, but this match will restart."))return;
+ leaveQuantumJourney();mode="classical";root.dataset.planStep="review";
+ reset("Returned to your shared plan. Results cleared.",true);
+ focusPlan();
+}
+function backStep(){
+ const chapter=activeChapter();
+ if(chapter==="intro"){
+  if(introStep>0)navigateIntro(introStep-1);
+  return;
+ }
+ if(chapter==="classical"){
+  if(["playing","review"].includes(root.dataset.planStep)){backToPlan();return;}
+  if(planStep>0){planStep--;focusPlan();}else navigateIntro(welcomeScenes.length-1);
+  return;
+ }
+ if(root.dataset.matchView!=="quantum-journey"){backToPlan();return;}
+ const phase=root.dataset.journeyPhase;
+ if(phase==="comparison"){
+  el("chsh-quantum-comparison").hidden=true;
+  el("chsh-journey-compare").textContent="Compare 1,000 rounds";
+  journeyPhase("result");stageFocus("chsh-quantum-outcome");
+ }else if(phase==="receive")navigateClassical();
+ else prepareJourneyPair(true);
+}
+root.querySelectorAll("[data-chapter]").forEach(button=>button.addEventListener("click",()=>{
+ const chapter=button.dataset.chapter;
+ if(chapter==="intro")navigateIntro();
+ else if(chapter==="classical"){
+  if(activeChapter()!=="classical"||root.dataset.planStep==="review")navigateClassical();
+ }else quantumJourneyStart();
+}));
+el("chsh-nav-back").addEventListener("click",backStep);
 function journeyToLab(nextMode){
+ if(matchStarted&&(played||pendingQuestion!==null||judging)&&!window.confirm("Leave this match for the lab? Your shared plan stays, but the match will restart."))return;
  root.dataset.planStep="review";
  el("chsh-guided-plan").hidden=true;
- root.querySelector('[data-mode="'+nextMode+'"]').click();
+ selectMode(nextMode);
  stageFocus(nextMode==="classical"?"chsh-setup":"chsh-angle-title","start");
 }
 el("chsh-journey-discover").addEventListener("click",()=>journeyToLab("challenge"));
 el("chsh-journey-lab").addEventListener("click",()=>journeyToLab("quantum"));
-el("chsh-journey-replay").addEventListener("click",()=>journeyToLab("classical"));
+el("chsh-journey-replay").addEventListener("click",navigateClassical);
 function renderPractice(locked){
  const x=practicePair>>1,y=practicePair&1;
  root.querySelectorAll("[data-practice-pair]").forEach(button=>{
@@ -1403,6 +1522,7 @@ el("chsh-pair-sample").addEventListener("click",()=>{
  renderPractice(false);
 });
 function render(){
+ root.dataset.activeMode=mode;
  syncStory();
  root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
  const isClassical=mode==="classical";
@@ -1433,7 +1553,7 @@ function render(){
   });
  }
  el("chsh-setup").hidden=locked;
- el("chsh-mode-badge").textContent=isClassical?"Classical challenge":mode==="challenge"?"Quantum discovery":"Quantum challenge";
+ el("chsh-mode-badge").textContent=root.dataset.matchView==="quantum-journey"?"Quantum challenge":isClassical?"Classical challenge":mode==="challenge"?"Quantum discovery":"Quantum challenge";
  el("chsh-score-round").textContent=!matchLength&&played>0?played.toLocaleString():played+" / "+(matchLength||Number(el("chsh-match-length").value));
  el("chsh-score-wins").textContent=String(wins);
  el("chsh-score-rate").textContent=played?pct(wins/played):"—";
@@ -1627,13 +1747,14 @@ root.querySelectorAll("[data-alice-answer]").forEach(button=>button.addEventList
   if(root.dataset.planStep==="playing"&&!matchFinished)stageFocus("chsh-referee-deal");
  },delay(2250,650));
 }));
-root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
- mode=b.dataset.mode;
+function selectMode(nextMode){
+ mode=nextMode;
  practicePair=0;
  if(mode==="quantum")quantum={...optimum};
  if(mode==="challenge")quantum={a0:0,a1:0,b0:0,b1:0};
  reset("Strategy changed. Results start fresh so comparisons stay fair.");
-}));
+}
+root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>selectMode(b.dataset.mode)));
 root.querySelectorAll("[data-classical]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.classical;classical[k]^=1;reset("Classical answers changed. Results cleared.");
  b.classList.remove("chsh-answer-flip");void b.offsetWidth;b.classList.add("chsh-answer-flip");}));
 root.querySelectorAll("[data-angle]").forEach(input=>input.addEventListener("input",()=>{
