@@ -273,7 +273,8 @@ with sync_playwright() as pw:
     question=page.locator("#chsh-x").text_content()
     # A pending question can be resumed, not rerolled or leaked.
     page.locator('[data-chapter="quantum"]').tap()
-    assert page.locator("#chsh-story-y").text_content()=="Private"
+    assert page.locator("#chsh-quantum-outcome").inner_text()==saved
+    assert page.locator("#chsh-quantum-outcome").is_visible()
     page.locator('[data-chapter="classical"]').tap()
     assert page.locator("#chsh-x").text_content()==question
     assert page.locator("#chsh-y").text_content()=="?"
@@ -293,6 +294,7 @@ with sync_playwright() as pw:
     # A switch during normal-motion quantum measurement cannot reveal the abandoned trial.
     page.emulate_media(reduced_motion="no-preference")
     page.locator('[data-chapter="quantum"]').tap()
+    page.locator("#chsh-journey-repeat").tap()
     page.locator("#chsh-journey-prepare").tap()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
     page.evaluate("""() => {

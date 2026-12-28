@@ -1149,7 +1149,7 @@ root.querySelectorAll("[data-plan-answer]").forEach(button=>button.addEventListe
  if(planStep>=planSequence.length||introStep<welcomeScenes.length)return;
  const item=planSequence[planStep],answer=Number(button.dataset.planAnswer);
  classical[item.key]=answer;
- reset("Strategy updated. No rounds have been played.");
+ reset("Strategy updated. No rounds have been played.",true);
  planStep++;planVisited=Math.max(planVisited,planStep);
  updatePlanSlots(item.key);
  animateChosenAnswer(button,item.key,answer);
@@ -1226,8 +1226,9 @@ function probability(x,y){
 }
 function predicted(){if(mode!=="classical")return QTMeasurement.expectedWinRate(quantum);let total=0;for(let x=0;x<2;x++)for(let y=0;y<2;y++)total+=probability(x,y);return total/4;}
 function pct(v,digits=1){return (100*v).toFixed(digits)+"%";}
-function reset(message){
- cancelJourney();
+function reset(message,preserveJourney=false){
+ /* Editing or replaying the classical plan does not invalidate an independent quantum experiment. */
+ if(!preserveJourney)cancelJourney();
  practiceCounts=null;practiceLast=null;
  deliveryToken++;if(deliveryTimer!==null)clearTimeout(deliveryTimer);deliveryTimer=null;delivering=false;cancelVerdict();
  matchStarted=false;matchFinished=false;matchLength=0;pendingQuestion=null;el("chsh-reveal").open=false;
@@ -1265,7 +1266,7 @@ function showGuidedFinale(){
  stageFocus("chsh-finale-score","start");
 }
 el("chsh-finale-again").addEventListener("click",()=>{
- reset("New match. Your shared plan is unchanged.");
+ reset("New match. Your shared plan is unchanged.",true);
  root.dataset.planStep="playing";
  el("chsh-guided-plan").hidden=true;
  el("chsh-match-start").click();
@@ -1274,7 +1275,7 @@ el("chsh-finale-again").addEventListener("click",()=>{
  stageFocus("chsh-referee-deal");
 });
 el("chsh-finale-strategy").addEventListener("click",()=>{
- reset("Change your answers and start a new match.");
+ reset("Change your answers and start a new match.",true);
  root.dataset.planStep="review";
  syncStory();
  el("chsh-guided-plan").hidden=true;
@@ -1443,7 +1444,7 @@ function navigateClassical(){
 function backToPlan(){
  if((matchStarted||matchFinished||played||pendingQuestion!==null||judging)&&!window.confirm("Return to your plan? Your agreed answers stay, but this match will restart."))return;
  leaveQuantumJourney();mode="classical";root.dataset.planStep="review";
- reset("Returned to your shared plan. Results cleared.");
+ reset("Returned to your shared plan. Results cleared.",true);
  focusPlan();
 }
 function backStep(){
@@ -1475,7 +1476,7 @@ root.querySelectorAll("[data-chapter]").forEach(button=>button.addEventListener(
 }));
 el("chsh-nav-back").addEventListener("click",backStep);
 function journeyToLab(nextMode){
- if(matchStarted&&played&&!window.confirm("Leave this match for the lab? Your shared plan stays, but the match score will reset."))return;
+ if(matchStarted&&(played||pendingQuestion!==null||judging)&&!window.confirm("Leave this match for the lab? Your shared plan stays, but the match will restart."))return;
  root.dataset.planStep="review";
  el("chsh-guided-plan").hidden=true;
  selectMode(nextMode);
