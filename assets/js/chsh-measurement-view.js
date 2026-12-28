@@ -35,6 +35,13 @@ function renderInstrument(panel,options){
  add(station,"p","chsh-qvis-setting",isPrivate?(o.compact?"Setting private":"Question & setting private"):settingLabel(o.compact?null:o.question,angle));
  const device=add(station,"div","chsh-qvis-device");
  device.setAttribute("aria-hidden","true");
+ if(typeof o.inputQubit==="boolean"){
+  const slot=add(device,"div","chsh-journey-input-slot");
+  if(o.inputQubit){
+   const token=add(slot,"span","chsh-journey-input");
+   add(token,"i");add(token,"span",null,"Qubit");
+  }
+ }
  add(device,"div","chsh-qvis-port");
  const casing=add(device,"div","chsh-qvis-casing");
  const dial=add(casing,"div","chsh-qvis-dial");

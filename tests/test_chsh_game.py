@@ -401,6 +401,7 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-journey-compare").is_hidden()
     assert phone.locator("#chsh-quantum-comparison").is_hidden()
     phone.locator("#chsh-journey-measure").click()
+    phone.locator("#chsh-quantum-outcome").wait_for(state="visible")
     assert phone.locator("#chsh-journey-y").inner_text() == "1"
     assert phone.locator("#chsh-quantum-outcome").is_visible()
     assert "LOSS" in phone.locator("#chsh-quantum-outcome").inner_text() or "WIN" in phone.locator("#chsh-quantum-outcome").inner_text()

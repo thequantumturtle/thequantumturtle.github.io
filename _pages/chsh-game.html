@@ -646,7 +646,7 @@ author_profile: false
 .chsh-story-hand-a{left:calc(50% - 30px)}.chsh-story-hand-b{left:calc(50% + 30px);transform:translateX(-50%) rotate(11deg)}
 .chsh-story[data-phase="referee"] .chsh-story-hand,.chsh-story[data-phase="separate"] .chsh-story-hand{opacity:1}
 .chsh-story-divider{position:absolute;left:50%;top:59px;bottom:5px;width:1px;transform:translateX(-50%);border-left:2px dashed #958c7c;opacity:0;transition:opacity .45s ease;z-index:0}
-.chsh-story-divider span{position:absolute;top:auto;bottom:0;left:0;transform:translateX(-50%);font-size:.63rem;line-height:1.05;text-align:center;color:#584e40;font-weight:800;background:#f3ead9;padding:5px 4px;border-radius:4px}
+.chsh-story-divider span{position:absolute;top:auto;bottom:0;white-space:nowrap;left:0;transform:translateX(-50%);font-size:.63rem;line-height:1.05;text-align:center;color:#584e40;font-weight:800;background:#f3ead9;padding:5px 4px;border-radius:4px}
 .chsh-story[data-phase="separate"] .chsh-story-divider,.chsh-story[data-phase="dealing"] .chsh-story-divider,.chsh-story[data-phase="answer"] .chsh-story-divider,.chsh-story[data-phase="judging"] .chsh-story-divider,.chsh-story[data-phase="reveal"] .chsh-story-divider,.chsh-story[data-phase="result"] .chsh-story-divider{opacity:1}
 .chsh-story-plan{position:absolute;left:50%;top:59px;transform:translateX(-50%);width:40px;height:34px;background:#fffdf5;border:1px solid #ae9a75;border-radius:5px;display:grid;place-items:center;text-align:center;font-size:.67rem;line-height:1.15;font-weight:800;opacity:0;box-shadow:0 2px #ddcaad;transition:opacity .35s ease}
 .chsh-story[data-phase="plan"] .chsh-story-plan{opacity:1}
@@ -690,7 +690,7 @@ author_profile: false
 
 .chsh-story-caption{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;line-height:1.15;text-align:center;font-weight:800;color:#584e40;background:#f5eddf;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .chsh-story-caption:empty{display:none}
-.chsh-story[data-phase="dealing"] .chsh-story-divider span,.chsh-story[data-phase="judging"] .chsh-story-divider span{visibility:hidden}
+.chsh-story[data-phase="dealing"] .chsh-story-divider span,.chsh-story[data-phase="judging"] .chsh-story-divider span{display:none}
 @media(max-width:360px) and (max-height:650px){
  .chsh-story{height:146px;margin:5px auto}
  .chsh-story-seat{top:52px}
@@ -706,16 +706,56 @@ author_profile: false
 .chsh-story[data-phase="quantum-receive"]{--story-a-x:30%;--story-b-x:70%}
 .chsh-story[data-phase^="quantum-"][data-fast="true"]{--story-move:.32s}
 .chsh-story-qubit{display:none;width:100%;height:31px;box-sizing:border-box;align-items:center;justify-content:center;gap:2px;flex-direction:column;color:#51466b;background:#f3edf8;border:1px solid #9c8db4;border-radius:6px;font-size:10px;font-weight:800;line-height:1}
-.chsh-story-qubit i{display:block;width:12px;height:12px;border:2px solid #68578c;border-radius:50%;box-shadow:inset 0 0 0 2px #f3edf8;background:#a28bc0}
+.chsh-story-qubit i,.chsh-journey-input i{display:block;width:12px;height:12px;border:2px solid #68578c;border-radius:50%;box-shadow:inset 0 0 0 2px #f3edf8;background:#a28bc0}
 .chsh-story[data-phase^="quantum-"] .chsh-story-qubit{display:flex}
 .chsh-story[data-phase^="quantum-"] .chsh-story-question{visibility:hidden}
 .chsh-story[data-phase^="quantum-"] .chsh-story-answer{display:none}
 .chsh-story[data-phase="quantum-separate"] .chsh-story-divider,
 .chsh-story[data-phase="quantum-dealing"] .chsh-story-divider,
 .chsh-story[data-phase="quantum-separate"] .chsh-story-hand{opacity:1}
-.chsh-story[data-phase="quantum-dealing"] .chsh-story-divider span{visibility:hidden}
+.chsh-story[data-phase="quantum-dealing"] .chsh-story-divider span{display:none}
 .chsh-story[data-phase="quantum-dealing"] .chsh-story-question-flight{display:grid;left:var(--flight-seat);top:63px;animation:chsh-story-deal var(--story-flight-duration,.75s) cubic-bezier(.2,.65,.35,1) both}
 .chsh-story-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);margin:0!important;padding:0!important;border:0!important}
+
+/* One pair travels from a common source to the players; each local input then enters its own tool. */
+.chsh-story{container-type:inline-size}
+.chsh-story-pair-source{display:none;position:absolute;left:50%;top:70px;width:52px;height:23px;transform:translateX(-50%);border:1.5px solid #9c8db4;border-radius:10px;background:#f3edf8;pointer-events:none}
+.chsh-story[data-phase="quantum-receive"] .chsh-story-pair-source{display:block;animation:chsh-pair-source .72s ease-out both}
+.chsh-story[data-phase="quantum-receive"][data-fast="true"] .chsh-story-pair-source{animation-duration:.32s}
+@keyframes chsh-pair-source{0%,22%{opacity:1}65%,100%{opacity:0}}
+.chsh-story[data-phase="quantum-receive"] .chsh-story-qubit{animation:chsh-pair-distribute .72s ease-in-out both}
+.chsh-story[data-phase="quantum-receive"][data-fast="true"] .chsh-story-qubit{animation-duration:.32s}
+.chsh-story-seat-a .chsh-story-qubit{--pair-origin-x:calc(20cqw - 42px)}
+.chsh-story-seat-b .chsh-story-qubit{--pair-origin-x:calc(-20cqw - 16px)}
+@keyframes chsh-pair-distribute{
+  0%,22%{transform:translate(var(--pair-origin-x),-45px) scale(.44)}
+  100%{transform:translate(0,0) scale(1)}
+}
+.chsh-journey-person{display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;width:100%}
+.chsh-journey-portrait{position:relative;display:block;width:35px;height:34px;flex:none}
+.chsh-journey-portrait .chsh-story-person{position:absolute;left:0;top:0;transform:scale(.68);transform-origin:top left}
+.chsh-journey-person strong{font-size:.86rem;line-height:1.12;text-align:left}
+.chsh-journey-input-slot{height:27px;display:flex;justify-content:center;align-items:center;width:100%;overflow:hidden}
+.chsh-journey-input{display:flex!important;align-items:center;justify-content:center;gap:4px;border:1px solid #9c8db4;background:#f3edf8;color:#51466b;border-radius:6px;padding:3px 6px;font-size:11px;line-height:1;font-weight:800}
+.chsh-journey-input i{flex:none;box-sizing:border-box}
+.chsh[data-journey-phase="measuring"] .chsh-journey-input{animation:chsh-qubit-enter .48s ease-in both}
+.chsh[data-journey-phase="measuring"] .chsh-qvis-port{animation:chsh-input-pulse .48s ease-in-out both}
+.chsh[data-journey-phase="result"] #chsh-journey-pair .chsh-qvis-detector[data-lit="true"]{animation:chsh-detector-reveal .25s ease-out both}
+@keyframes chsh-qubit-enter{0%{transform:translateY(0)}78%,100%{transform:translateY(24px) scale(.45);opacity:0}}
+@keyframes chsh-input-pulse{0%,50%{box-shadow:inset 0 2px 0 #ffffff44}100%{box-shadow:0 0 0 3px #a28bc0}}
+@keyframes chsh-detector-reveal{0%{transform:scale(.9)}100%{transform:scale(1)}}
+#chsh-journey-pair .chsh-qvis-setting{margin:2px 0}
+#chsh-journey-pair .chsh-qvis-casing{width:min(100%,82px)}
+#chsh-journey-pair .chsh-qcard{padding-top:5px;padding-bottom:5px}
+#chsh-journey-prompt:empty{display:none}
+@media(max-width:360px){.chsh-journey-person{gap:2px}.chsh-journey-person strong{font-size:.73rem}.chsh-journey-portrait{width:30px;height:29px}.chsh-journey-portrait .chsh-story-person{transform:scale(.58)}}
+@media(prefers-reduced-motion:reduce){
+ .chsh-story[data-phase="quantum-receive"] .chsh-story-pair-source{display:none}
+ .chsh-story[data-phase="quantum-receive"] .chsh-story-qubit,
+ .chsh[data-journey-phase="measuring"] .chsh-journey-input,
+ .chsh[data-journey-phase="measuring"] .chsh-qvis-port,
+ .chsh[data-journey-phase="result"] #chsh-journey-pair .chsh-qvis-detector[data-lit="true"]{animation:none!important}
+}
 
 </style>
 <div class="chsh" id="chsh" data-intro-step="0">
@@ -724,6 +764,7 @@ author_profile: false
 <p class="chsh-intro">You are Alice. Can you and Bob win together without talking?</p>
 <div class="chsh-story" id="chsh-story" data-phase="alone" role="img" aria-label="You are Alice.">
  <div class="chsh-story-room" aria-hidden="true">
+  <div class="chsh-story-pair-source"></div>
   <div class="chsh-story-divider"><span>No talking</span></div>
   <div class="chsh-story-plan"><span>Shared<br>plan</span></div>
   <div class="chsh-story-referee chsh-story-character">
@@ -882,11 +923,11 @@ author_profile: false
 </div>
 <section class="chsh-quantum-journey" id="chsh-quantum-journey" hidden aria-labelledby="chsh-quantum-journey-title">
  <h2 id="chsh-quantum-journey-title" tabindex="-1">What if we share entangled qubits?</h2>
- <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each receive one qubit of a fresh entangled pair. You use the best settings, agreed on before separation.</p>
+ <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a fresh entangled pair. You agree to use the best settings.</p>
  <div class="chsh-qpair" id="chsh-journey-pair" aria-label="Private questions and measurement results" hidden>
-  <div class="chsh-qcard"><strong>Alice (you)</strong><span>Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
+  <div class="chsh-qcard"><div class="chsh-journey-person"><span class="chsh-journey-portrait" aria-hidden="true"><span class="chsh-story-person chsh-story-alice"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span></span><strong>Alice (you)</strong></div><span>Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
   <span>No talking</span>
-  <div class="chsh-qcard"><strong>Bob</strong><span>Question <b id="chsh-journey-y">?</b></span><div id="chsh-journey-bob-tool"></div><span>Answer</span><output id="chsh-journey-b">?</output></div>
+  <div class="chsh-qcard"><div class="chsh-journey-person"><span class="chsh-journey-portrait" aria-hidden="true"><span class="chsh-story-person chsh-story-bob"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span></span><strong>Bob</strong></div><span>Question <b id="chsh-journey-y">?</b></span><div id="chsh-journey-bob-tool"></div><span>Answer</span><output id="chsh-journey-b">?</output></div>
  </div>
  <p id="chsh-journey-prompt" aria-live="polite"></p>
  <button type="button" id="chsh-journey-prepare" class="chsh-journey-action">Separate &amp; receive questions</button>
@@ -1220,11 +1261,12 @@ function journeyAfter(fn,ms){
  },reducedMotion()?20:ms);
 }
 function renderJourneyInstruments(x,y,a,b){
- ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",question:x,angle:optimum["a"+x],bit:a,private:false,compact:true});
+ const inputQubit=a===null;
+ ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",question:x,angle:optimum["a"+x],bit:a,private:false,compact:true,inputQubit});
  if(y===null){
-  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",private:true,compact:true});
+  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",private:true,compact:true,inputQubit});
  }else{
-  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",question:y,angle:optimum["b"+y],bit:b,private:false,compact:true});
+  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",question:y,angle:optimum["b"+y],bit:b,private:false,compact:true,inputQubit});
  }
 }
 function prepareJourneyPair(fast=false){
@@ -1235,6 +1277,8 @@ function prepareJourneyPair(fast=false){
  el("chsh-quantum-comparison").hidden=true;el("chsh-journey-compare").textContent="Compare 1,000 rounds";
  el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=true;
  const prepare=el("chsh-journey-prepare");prepare.hidden=false;prepare.disabled=false;
+ el("chsh-journey-measure").disabled=false;el("chsh-journey-measure").textContent="Measure my qubit";
+ el("chsh-quantum-journey-title").textContent="What if we share entangled qubits?";
  prepare.textContent="Separate & receive questions";
  el("chsh-journey-prompt").textContent="";
  journeyPhase("receive");
@@ -1246,7 +1290,8 @@ function revealJourneyQuestion(){
  renderJourneyInstruments(x,null,null,null);
  el("chsh-journey-prepare").hidden=true;el("chsh-journey-pair").hidden=false;
  el("chsh-journey-measure").hidden=false;
- el("chsh-journey-prompt").textContent="Question "+x+" selects "+optimum["a"+x]+"°. Your result is random: 0 or 1, equally likely. Bob’s question is private. The simulator will sample both local measurements before the referee compares them.";
+ el("chsh-quantum-journey-title").textContent="Your measurement";
+ el("chsh-journey-prompt").textContent="Your question sets the angle. Your qubit gives 0 or 1, each with a 50% chance.";
  journeyPhase("answer");
  stageFocus("chsh-journey-measure");
 }
@@ -1260,7 +1305,7 @@ el("chsh-journey-prepare").addEventListener("click",()=>{
  journeyAfter(()=>{
   journeyQuestion=QTMeasurement.randomQuestionPair();
   prepare.textContent="Receiving questions…";
-  el("chsh-journey-prompt").textContent="The referee sends one independent, sealed question to each player.";
+  el("chsh-journey-prompt").textContent="The referee sends a private, random question to each of you.";
   journeyPhase("dealing");
   journeyAfter(revealJourneyQuestion,fast?360:800);
  },fast?360:800);
@@ -1276,17 +1321,24 @@ el("chsh-journey-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="answer"||!journeyQuestion)return;
  const {x,y}=journeyQuestion,{a,b,won}=sampleQuantum(x,y,optimum);
  journeyQuestion=null;
- el("chsh-journey-y").textContent=y;el("chsh-journey-a").textContent=a;el("chsh-journey-b").textContent=b;
- renderJourneyInstruments(x,y,a,b);
- el("chsh-journey-pair-chance").textContent="For these settings and questions, the chance of a "+(x&&y?"different":"matching")+" pair is "+pct(QTMeasurement.pairWinProbability(x,y,optimum),2)+". Each player’s own answer is still 50/50, no matter the other’s setting.";
- el("chsh-journey-pair-chance").hidden=false;el("chsh-journey-repeat").hidden=false;
- el("chsh-journey-measure").hidden=true;el("chsh-journey-compare").hidden=false;
- const result=el("chsh-quantum-outcome");result.hidden=false;
- result.textContent=(won?"WIN ✓":"LOSS ×")+" · Questions "+x+" and "+y+" need "+(x&&y?"different":"matching")+" answers. Your measured answers "+a+" and "+b+(a===b?" match.":" differ.");
- result.classList.remove("chsh-feedback-enter");void result.offsetWidth;result.classList.add("chsh-feedback-enter");
- el("chsh-journey-prompt").textContent="The referee compares the two measured answers.";
- journeyPhase("result");
- stageFocus("chsh-quantum-outcome");
+ const measure=el("chsh-journey-measure");
+ measure.disabled=true;measure.textContent="Measuring…";
+ el("chsh-journey-prompt").textContent="You and Bob each measure your own qubit.";
+ journeyPhase("measuring");
+ journeyAfter(()=>{
+  el("chsh-journey-y").textContent=y;el("chsh-journey-a").textContent=a;el("chsh-journey-b").textContent=b;
+  renderJourneyInstruments(x,y,a,b);
+  el("chsh-journey-pair-chance").textContent="For these settings and questions, the chance of a "+(x&&y?"different":"matching")+" pair is "+pct(QTMeasurement.pairWinProbability(x,y,optimum),2)+". Each player’s own answer is still 50/50, no matter the other’s setting.";
+  el("chsh-journey-pair-chance").hidden=false;el("chsh-journey-repeat").hidden=false;
+  el("chsh-journey-measure").hidden=true;el("chsh-journey-compare").hidden=false;
+  const result=el("chsh-quantum-outcome");result.hidden=false;
+  result.textContent=(won?"WIN ✓":"LOSS ×")+" · Questions "+x+" and "+y+" need "+(x&&y?"different":"matching")+" answers. Your measured answers "+a+" and "+b+(a===b?" match.":" differ.");
+  result.classList.remove("chsh-feedback-enter");void result.offsetWidth;result.classList.add("chsh-feedback-enter");
+  el("chsh-quantum-journey-title").textContent="Compare answers";
+  el("chsh-journey-prompt").textContent="The referee compares your answers.";
+  journeyPhase("result");
+  stageFocus("chsh-quantum-outcome");
+ },500);
 });
 el("chsh-journey-repeat").addEventListener("click",()=>{
  if(root.dataset.matchView==="quantum-journey"&&["result","comparison"].includes(root.dataset.journeyPhase))prepareJourneyPair(true);

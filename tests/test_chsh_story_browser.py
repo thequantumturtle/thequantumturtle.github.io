@@ -111,6 +111,9 @@ with sync_playwright() as pw:
         assert page.evaluate("window.journeyRandomCalls") == 2
         assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
         assert page.locator("#chsh-journey-y").inner_text()=="?"
+        assert page.locator("#chsh-journey-pair .chsh-story-person:visible").count()==2
+        assert page.locator("#chsh-journey-pair .chsh-journey-input:visible").count()==2
+        assert page.locator("#chsh-journey-pair .chsh-journey-input").first.evaluate("(el)=>getComputedStyle(el).animationName")== "none"
         snap(page,f"{width}-quantum")
         if width in (390,430):
             bounds=page.locator("#chsh-journey-measure").bounding_box()
@@ -120,6 +123,10 @@ with sync_playwright() as pw:
             assert bounds["y"]>=header["y"]+header["height"]-2, (width,bounds,header)
         page.locator("#chsh-journey-measure").click()
         assert page.evaluate("window.journeyRandomCalls") == 4
+        page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+        assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==0
+        assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        snap(page,f"{width}-quantum-result")
         page.locator("#chsh-journey-repeat").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
         assert page.evaluate("window.journeyRandomCalls") == 4
@@ -170,5 +177,49 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-story").is_hidden()
     assert page.locator("#chsh-count").text_content()=="0 rounds"
     assert page.locator("#chsh-y").text_content()=="?"
+    # Normal-motion run with screenshots of actual question delivery and local measurement.
+    page.reload()
+    page.emulate_media(reduced_motion="reduce")
+    for _ in range(3): page.locator("#chsh-welcome-next").click()
+    for _ in range(4): page.locator('[data-plan-answer="0"]').click()
+    page.locator("#chsh-guided-start").click()
+    page.locator("#chsh-face-referee").click()
+    for i in range(3):
+        page.locator("#chsh-answer-0").click()
+        page.wait_for_function("document.querySelector('#chsh-story').dataset.phase==='result'")
+        if i<2: page.locator("#chsh-referee-deal").click()
+    page.locator("#chsh-finish-rounds").click()
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator("#chsh-finale-quantum").click()
+    assert page.locator(".chsh-story-qubit").first.evaluate("(el)=>getComputedStyle(el).animationName")=="chsh-pair-distribute"
+    snap(page,"390-pair-distribution")
+    page.locator("#chsh-journey-prepare").click()
+    page.wait_for_function("document.querySelector('#chsh-story').dataset.phase==='quantum-dealing'")
+    assert page.locator(".chsh-story-divider span").is_hidden()
+    assert page.locator("#chsh-story-caption").is_visible()
+    snap(page,"390-quantum-delivery")
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    page.locator("#chsh-journey-measure").click()
+    assert page.locator("#chsh").get_attribute("data-journey-phase")=="measuring"
+    assert page.locator("#chsh-journey-measure").is_disabled()
+    assert page.locator("#chsh-journey-y").text_content()=="?"
+    assert page.locator("#chsh-journey-b").text_content()=="?"
+    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==0
+    assert page.locator(".chsh-journey-input").first.evaluate("(el)=>getComputedStyle(el).animationName")=="chsh-qubit-enter"
+    snap(page,"390-quantum-measuring")
+    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+    # Cancel a second measurement in flight, then ensure its timer cannot expose results.
+    page.locator("#chsh-journey-repeat").click()
+    page.locator("#chsh-journey-prepare").click()
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    page.evaluate("""() => {
+        document.querySelector('#chsh-journey-measure').click();
+        document.querySelector('#chsh-reset').click();
+    }""")
+    page.wait_for_timeout(650)
+    assert page.locator("#chsh-quantum-journey").is_hidden()
+    assert page.locator("#chsh-journey-y").text_content()=="?"
+    assert page.locator("#chsh-journey-b").text_content()=="?"
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
