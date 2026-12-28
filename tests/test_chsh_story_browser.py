@@ -221,5 +221,96 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-quantum-journey").is_hidden()
     assert page.locator("#chsh-journey-y").text_content()=="?"
     assert page.locator("#chsh-journey-b").text_content()=="?"
+    # Chapter navigation: skip classical, revisit intro/plan, and preserve stable outcomes.
+    page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True,reduced_motion="reduce")
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(url)
+    nav=page.locator("#chsh-chapters")
+    assert nav.is_visible()
+    assert nav.locator("[aria-current='step']").inner_text()=="Intro"
+    assert page.locator("#chsh-nav-back").is_disabled()
+    page.locator('[data-chapter="quantum"]').tap()
+    assert nav.locator("[aria-current='step']").inner_text()=="Quantum"
+    assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
+    assert page.locator("#chsh-welcome").is_hidden()
+    fit(page,"#chsh-journey-prepare")
+    snap(page,"390-direct-quantum-navigation")
+    page.locator("#chsh-journey-prepare").tap()
+    page.locator("#chsh-journey-measure").tap()
+    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+    saved=page.locator("#chsh-quantum-outcome").inner_text()
+    page.locator("#chsh-journey-compare").tap()
+    sample=page.locator("#chsh-journey-quantum").inner_text()
+    page.locator('[data-chapter="intro"]').tap()
+    assert page.locator("#chsh-welcome-title").inner_text()=="You are Alice."
+    page.locator("#chsh-welcome-next").tap()
+    page.locator("#chsh-nav-back").tap()
+    assert page.locator("#chsh-welcome-title").inner_text()=="You are Alice."
+    page.locator('[data-chapter="quantum"]').tap()
+    assert page.locator("#chsh-quantum-comparison").is_visible()
+    assert page.locator("#chsh-journey-quantum").inner_text()==sample
+    page.locator("#chsh-nav-back").tap()
+    assert page.locator("#chsh-quantum-comparison").is_hidden()
+    assert page.locator("#chsh-quantum-outcome").inner_text()==saved
+    page.locator('[data-chapter="classical"]').tap()
+    assert nav.locator("[aria-current='step']").inner_text()=="Classical"
+    assert "Bob gets question 0" in page.locator("#chsh-guided-prompt").inner_text()
+    page.locator('[data-plan-answer="1"]').tap()
+    page.locator('[data-plan-answer="0"]').tap()
+    page.locator("#chsh-nav-back").tap()
+    assert "Bob gets question 1" in page.locator("#chsh-guided-prompt").inner_text()
+    assert page.locator('[data-plan-answer="0"]').get_attribute("aria-pressed")=="true"
+    assert page.locator('[data-plan-slot="b0"] strong').inner_text()=="1"
+    page.locator('[data-chapter="intro"]').tap()
+    page.locator('[data-chapter="classical"]').tap()
+    assert "Bob gets question 1" in page.locator("#chsh-guided-prompt").inner_text()
+    for _ in range(3): page.locator('[data-plan-answer="0"]').tap()
+    assert page.locator('[data-plan-slot="b0"] strong').inner_text()=="1"
+    page.locator("#chsh-guided-start").tap()
+    page.locator("#chsh-face-referee").tap()
+    page.locator("#chsh-answer-0").wait_for(state="visible")
+    question=page.locator("#chsh-x").text_content()
+    # A pending question can be resumed, not rerolled or leaked.
+    page.locator('[data-chapter="quantum"]').tap()
+    assert page.locator("#chsh-story-y").text_content()=="Private"
+    page.locator('[data-chapter="classical"]').tap()
+    assert page.locator("#chsh-x").text_content()==question
+    assert page.locator("#chsh-y").text_content()=="?"
+    page.locator("#chsh-answer-0").tap()
+    page.wait_for_function("document.querySelector('#chsh-story').dataset.phase==='result'")
+    for _ in range(2):
+        page.locator("#chsh-referee-deal").tap()
+        page.locator("#chsh-answer-0").tap()
+        page.wait_for_function("document.querySelector('#chsh-story').dataset.phase==='result'")
+    page.locator("#chsh-finish-rounds").tap()
+    page.locator("#chsh-finale").wait_for(state="visible")
+    score=page.locator("#chsh-finale-score").inner_text()
+    page.locator('[data-chapter="quantum"]').tap()
+    page.locator('[data-chapter="classical"]').tap()
+    assert page.locator("#chsh-finale").is_visible()
+    assert page.locator("#chsh-finale-score").inner_text()==score
+    # A switch during normal-motion quantum measurement cannot reveal the abandoned trial.
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator('[data-chapter="quantum"]').tap()
+    page.locator("#chsh-journey-prepare").tap()
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    page.evaluate("""() => {
+        document.querySelector('#chsh-journey-measure').click();
+        document.querySelector('[data-chapter="classical"]').click();
+    }""")
+    page.wait_for_timeout(650)
+    assert page.locator("#chsh-finale").is_visible()
+    assert page.locator("#chsh-journey-y").text_content()=="?"
+    page.locator('[data-chapter="quantum"]').tap()
+    assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
+    assert not errors,errors
+    # At the narrowest supported viewport, all chapter targets remain within the page.
+    page.set_viewport_size({"width":320,"height":568})
+    assert nav.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+    for button in nav.locator("button").all():
+        assert button.bounding_box()["height"]>=44
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
