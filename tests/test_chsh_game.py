@@ -372,6 +372,7 @@ with sync_playwright() as pw:
     assert "75% expected" in phone.locator("#chsh-guided-proof-summary").inner_text()
     # The primary next step teaches quantum measurement before exposing advanced settings.
     phone.locator("#chsh-finale-quantum").click()
+    phone.locator("#chsh-lesson-skip").click()
     assert phone.locator("#chsh-quantum-journey").is_visible()
     assert phone.locator("#chsh-finale").is_hidden()
     assert phone.locator("#chsh-journey-y").text_content() == "?"
@@ -428,6 +429,8 @@ with sync_playwright() as pw:
     }""")
     phone.locator("#chsh-journey-compare").click()
     assert phone.locator("#chsh-quantum-comparison").is_visible()
+    assert "10 won" in phone.locator("#chsh-journey-quantum").inner_text()
+    phone.locator("#chsh-journey-compare").click()
     assert "1,000 won" in phone.locator("#chsh-journey-classical").inner_text()
     assert "85.36%" in phone.locator("#chsh-quantum-comparison").inner_text()
     assert "1,000 won" in phone.locator("#chsh-journey-quantum").inner_text()

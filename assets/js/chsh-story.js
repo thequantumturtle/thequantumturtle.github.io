@@ -79,7 +79,7 @@
     }
     if(matchView==="quantum-journey"){
       const phase=root.dataset.journeyPhase;
-      render(["receive","separate","dealing"].includes(phase)?"quantum-"+phase:"hidden",{fast:root.dataset.journeyFast==="true"});
+      render(phase==="lesson-receive"?"quantum-receive":["receive","separate","dealing"].includes(phase)?"quantum-"+phase:"hidden",{fast:root.dataset.journeyFast==="true"});
       return;
     }
     if(matchView==="complete"||planStep==="review"){

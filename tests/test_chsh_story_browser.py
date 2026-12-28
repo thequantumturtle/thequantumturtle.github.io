@@ -98,6 +98,9 @@ with sync_playwright() as pw:
                 sampleRound:(x,y,settings)=>model.sampleRound(x,y,settings,rng)};
         }""")
         page.locator("#chsh-finale-quantum").click()
+        fit(page,"#chsh-lesson-start",rule=False)
+        snap(page,f"{width}-quantum-lesson-intro")
+        page.locator("#chsh-lesson-skip").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
         assert page.locator(".chsh-story-qubit:visible").count() == 2
         assert page.evaluate("window.originalChshStory === document.querySelector('#chsh-story')")
@@ -137,6 +140,7 @@ with sync_playwright() as pw:
         page.locator("#chsh-journey-compare").click()
         assert page.locator("#chsh-quantum-comparison").is_visible()
         assert page.locator(".chsh-qpair").is_hidden()
+        assert page.locator("#chsh-quantum-ten span").count()==10
         snap(page,f"{width}-comparison")
         if width==390:
             # Reset synchronously during preparation: even a pending timer cannot deal or sample.
@@ -193,6 +197,7 @@ with sync_playwright() as pw:
     page.locator("#chsh-finale-quantum").click()
     assert page.locator(".chsh-story-qubit").first.evaluate("(el)=>getComputedStyle(el).animationName")=="chsh-pair-distribute"
     snap(page,"390-pair-distribution")
+    page.locator("#chsh-lesson-skip").click()
     page.locator("#chsh-journey-prepare").click()
     page.wait_for_function("document.querySelector('#chsh-story').dataset.phase==='quantum-dealing'")
     assert page.locator(".chsh-story-divider span").is_hidden()
@@ -234,14 +239,68 @@ with sync_playwright() as pw:
     assert nav.locator("[aria-current='step']").inner_text()=="Quantum"
     assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
     assert page.locator("#chsh-welcome").is_hidden()
-    fit(page,"#chsh-journey-prepare")
+    fit(page,"#chsh-lesson-start",rule=False)
     snap(page,"390-direct-quantum-navigation")
+    # Full experiential path: fixed-setting samples, then the four agreed question settings.
+    page.evaluate("""() => {
+        window.lessonDraws=[];
+        const model=window.QTMeasurement;
+        window.QTMeasurement={...model,
+          sampleMeasurement:(a,b)=>{window.lessonDraws.push([a,b]);return model.sampleMeasurement(a,b);}};
+    }""")
+    page.locator("#chsh-lesson-start").tap()
+    assert page.locator("#chsh-journey-pair").is_visible()
+    assert page.locator("#chsh-goal-ribbon").is_hidden()
+    assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==2
+    assert page.locator("#chsh-lesson-next").is_hidden()
+    for angle,expected in ((0,"100%"),(45,"50%"),(90,"0%")):
+        page.locator(f'[data-lesson-angle="{angle}"]').tap()
+        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-axis").evaluate("(el)=>el.style.getPropertyValue('--qvis-angle')")==f"{-angle}deg"
+        assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").evaluate("(el)=>el.style.getPropertyValue('--qvis-angle')")=="0deg"
+        page.locator("#chsh-lesson-measure").tap()
+        page.locator("#chsh-lesson-results").wait_for(state="visible")
+        assert expected+" expected to match" in page.locator("#chsh-lesson-observed").inner_text()
+        assert page.locator("#chsh-lesson-samples .chsh-lesson-sample").count()==8
+        if angle==0: assert page.locator("#chsh-lesson-samples [data-match='true']").count()==8
+        if angle==90: assert page.locator("#chsh-lesson-samples [data-match='false']").count()==8
+        assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        snap(page,f"390-lesson-{angle}")
+        page.set_viewport_size({"width":320,"height":568})
+        assert page.locator("#chsh-lesson-samples").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("window.lessonDraws")==[[0,0]]*8+[[45,0]]*8+[[90,0]]*8
+    page.locator("#chsh-lesson-next").tap()
+    assert page.locator("#chsh-lesson-pairs button").count()==4
+    for index,angles in enumerate(((0,22.5),(0,-22.5),(45,22.5),(45,-22.5))):
+        button=page.locator(f'[data-lesson-pair="{index}"]')
+        button.tap()
+        assert "85.36% expected wins" in button.inner_text()
+        assert ("67.5°" if index==3 else "22.5°") in button.inner_text()
+        assert page.locator("#chsh-journey-x").inner_text()==str(index>>1)
+        assert page.locator("#chsh-journey-y").inner_text()==str(index&1)
+        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-setting").inner_text()==f"{angles[0]}° setting"
+        assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()==f"{angles[1]}° setting"
+    snap(page,"390-lesson-four-pairs")
+    assert page.locator("#chsh-quantum-outcome").is_hidden()
+    page.locator("#chsh-lesson-agree").tap()
+    fit(page,"#chsh-journey-prepare")
     page.locator("#chsh-journey-prepare").tap()
     page.locator("#chsh-journey-measure").tap()
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
     saved=page.locator("#chsh-quantum-outcome").inner_text()
     page.locator("#chsh-journey-compare").tap()
     sample=page.locator("#chsh-journey-quantum").inner_text()
+    assert "10 won" in sample
+    assert page.locator("#chsh-classical-ten span").count()==10
+    assert page.locator("#chsh-quantum-ten span").count()==10
+    assert page.locator("#chsh-quantum-ten span").first.get_attribute("data-win")==str(saved.startswith("WIN")).lower()
+    snap(page,"390-ten-round-match")
+    page.locator("#chsh-journey-compare").tap()
+    assert "1,000 won" in page.locator("#chsh-journey-quantum").inner_text()
+    snap(page,"390-thousand-round-sample")
+    page.locator("#chsh-nav-back").tap()
+    assert page.locator("#chsh-journey-quantum").inner_text()==sample
     page.locator('[data-chapter="intro"]').tap()
     assert page.locator("#chsh-welcome-title").inner_text()=="You are Alice."
     page.locator("#chsh-welcome-next").tap()
@@ -313,6 +372,20 @@ with sync_playwright() as pw:
     for button in nav.locator("button").all():
         assert button.bounding_box()["height"]>=44
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.close()
+    page=browser.new_page(viewport={"width":390,"height":844})
+    page.goto(url)
+    page.locator('[data-chapter="quantum"]').click()
+    page.locator("#chsh-lesson-start").click()
+    page.evaluate("""() => {
+        document.querySelector('#chsh-lesson-measure').click();
+        document.querySelector('[data-chapter="intro"]').click();
+    }""")
+    page.wait_for_timeout(650)
+    page.locator('[data-chapter="quantum"]').click()
+    assert page.locator("#chsh-lesson-results").is_hidden()
+    assert page.locator("#chsh-lesson-measure").is_enabled()
+    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==0
     page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
