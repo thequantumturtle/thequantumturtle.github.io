@@ -919,22 +919,7 @@ author_profile: false
 .chsh-conditional-view{background:#f7f3fc;border:1px solid #b4a5cf;border-radius:10px;padding:7px;margin:3px 0}
 .chsh-conditional-view .chsh-conditional-kicker{font-size:.68rem;font-weight:850;letter-spacing:.02em;color:#57446f;margin:0 0 3px}
 .chsh-qvis-conditional h3{font-size:.91rem;line-height:1.2;color:#4c3c66;margin:0 0 4px}
-.chsh-qvis-conditional-body{display:grid;grid-template-columns:minmax(60px,86px) minmax(0,1fr);align-items:center;gap:8px}
-.chsh-qvis-conditional-plot{position:relative;width:100%;aspect-ratio:1;border:1px solid #b0a4c3;border-radius:50%;background:#fffdf9}
-.chsh-qvis-conditional-axis{position:absolute;left:50%;top:50%;width:85%;height:0;border-top:2px solid var(--outcome-0);transform:translate(-50%,-50%) rotate(var(--qvis-angle))}
-.chsh-qvis-conditional-axis[data-bit="1"]{border-top:2px dashed var(--outcome-1)}
-.chsh-qvis-conditional-vector{position:absolute;left:50%;top:50%;width:42%;height:0;border-top:4px solid #a55e24;transform-origin:left center;transform:rotate(var(--qvis-angle));z-index:2}
-.chsh-qvis-conditional-vector::after{content:"";position:absolute;right:-2px;top:-6px;border:4px solid transparent;border-right:0;border-left:7px solid #a55e24}
-.chsh-qvis-conditional-hub{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#5b4b6b;border-radius:50%;transform:translate(-50%,-50%);z-index:3}
-.chsh-qvis-conditional-legend{font-size:.76rem;line-height:1.25;font-weight:650}
-.chsh-qvis-conditional-key{display:flex;align-items:center;gap:4px;margin:2px 0}
-.chsh-qvis-conditional-key::before{content:"";width:15px;flex:none;border-top:2px solid var(--outcome-0)}
-.chsh-qvis-conditional-key[data-kind="axis1"]::before{border-top-style:dashed;border-color:var(--outcome-1)}
-.chsh-qvis-conditional-key[data-kind="state"]::before{border-color:#a55e24;border-width:3px}
-.chsh-qvis-conditional-legend .chsh-qvis-conditional-context{font-size:.75rem;margin:2px 0}
-.chsh-qvis-conditional-probabilities{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:2px 5px;margin:3px 0}
-.chsh-qvis-conditional-probabilities .chsh-qvis-caption{grid-column:1/-1;font-size:.75rem;font-weight:750;color:#57446f;margin:0}
-.chsh-qvis-conditional-probabilities .chsh-qvis-channel-labels{width:100%;font-size:.73rem}
+.chsh-conditional-flow{width:100%;max-width:560px;margin:0 auto}
 #chsh-lesson-practice-prompt{font-size:.79rem;line-height:1.25;margin:4px 0 0}
 .chsh-lesson-order{font-size:.78rem;margin:5px 0;color:#4d6255}
 .chsh-lesson-order summary{min-height:44px;display:list-item;cursor:pointer;padding:9px 0}
@@ -943,32 +928,26 @@ author_profile: false
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard>span:last-of-type{display:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-input-slot{height:23px}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qvis-port{height:9px}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qvis-conditional-vector{animation:none}
-@media(prefers-reduced-motion:no-preference){
- .chsh[data-lesson-step="alice-result"] .chsh-qvis-conditional-vector{animation:chsh-conditional-appear .3s ease-out both}
-}
-@keyframes chsh-conditional-appear{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
  .chsh[data-journey-phase="lesson-practice-measuring"] .chsh-journey-input,
  .chsh[data-journey-phase="lesson-practice-measuring"] .chsh-qvis-port{animation:none!important}
 }
 
-/* Entanglement practice: equal space for each local measuring tool. */
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-divider{display:none}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qvis-casing{width:min(100%,72px)}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qvis-channel-labels{width:min(100%,112px);font-size:.74rem}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qvis-detectors{gap:6px}
+/* Use the same full-width flow as the single-qubit experiment. Stack the
+   stations on phones to preserve the branch thickness and readable labels. */
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:minmax(0,1fr);gap:5px;max-width:760px}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:4px 5px;gap:0}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:5px;min-height:28px}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-divider{display:block;grid-row:1;grid-column:1/-1;align-self:center;max-width:none;text-align:center;font-size:.76rem;line-height:1.2;color:#57446f;font-weight:800;padding:2px 0}
+@media(min-width:850px){
+ .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.chsh-joint-flow{display:block;width:100%;height:auto;max-width:400px;margin:auto}
 .chsh-entangle-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .chsh-entangle-controls[hidden],#chsh-lesson-angle-label[hidden],#chsh-lesson-bob-label[hidden]{display:none}
 @media(min-width:600px){.chsh-entangle-controls:has(#chsh-lesson-bob-label:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-/* Before Alice's measurement, the local tools already show both axes; do not repeat that geometry. */
-#chsh-lesson-conditional [data-conditioned="false"] .chsh-qvis-conditional-body{display:none}
-#chsh-lesson-conditional .chsh-qvis-channel-labels span{font-size:.78rem;white-space:nowrap}
 #chsh-lesson-practice .chsh-joint-preview{grid-template-columns:minmax(0,1fr);gap:2px}
 #chsh-lesson-practice .chsh-joint-preview>strong{max-width:none;font-size:.76rem}
-#chsh-lesson-joint .chsh-qvis-probability-view{grid-template-columns:58px minmax(0,1fr)}
-#chsh-lesson-joint .chsh-qvis-channel-labels span{white-space:nowrap}
 #chsh-lesson-bob-unlock{margin:2px 0}
 
 /* Outcome colors are identities, not player colors or win/loss colors. */
@@ -1715,8 +1694,13 @@ function showLessonIntro(){
 function renderLessonTools(angleA,angleB,questionA,questionB,last=null,ready=true,animateOutcome=false){
  el("chsh-journey-x").textContent=questionA??"?";el("chsh-journey-y").textContent=questionB??"?";
  el("chsh-journey-a").textContent=last?.a??"?";el("chsh-journey-b").textContent=last?.b??"?";
- el("chsh-journey-divider").textContent=questionA===null?(last?.b!==null&&last?"Last pair":"Practice together"):"Agree on settings";
+ el("chsh-journey-divider").textContent=questionA===null?(last?.b!==null&&last?"Last entangled pair":"One entangled pair"):"Agree on settings";
  el("chsh-journey-pair").setAttribute("aria-label","Open practice, both local measurement settings visible");
+ if(questionA===null&&questionB===null){
+  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",party:"Alice",measurementAngle:angleA,probability0:.5,bit:last?.a??null,animateOutcome:animateOutcome===true||animateOutcome==="alice"});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",party:"Bob",measurementAngle:angleB,probability0:.5,bit:last?.b??null,animateOutcome:animateOutcome===true||animateOutcome==="bob"});
+  return;
+ }
  ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",angle:angleA,bit:last?.a??null,compact:true,inputQubit:ready,probability0:.5,animateOutcome:animateOutcome===true||animateOutcome==="alice"});
  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",angle:angleB,bit:last?.b??null,compact:true,inputQubit:ready||Boolean(last&&last.b===null),probability0:.5,animateOutcome:animateOutcome===true||animateOutcome==="bob"});
 }
@@ -1764,7 +1748,7 @@ function showLessonPractice(focus=true,animateOutcome=false){
  const state=last?QTMeasurement.conditionalBobState(lessonAngle,lessonBobAngle,last.a):null;
  ChshQvis.renderConditionalState(el("chsh-lesson-conditional"),{basisAngle:lessonBobAngle,stateAngle:state?.stateAngle,probability0:state?.p0,aliceBit:last?.a});
  const prob=QTMeasurement.jointProbabilities(lessonAngle,lessonBobAngle);
- ChshQvis.renderProbabilityChannels(el("chsh-lesson-joint"),{probability0:prob.p00+prob.p11,labels:["Match","Differ"]});
+ ChshQvis.renderPairFlow(el("chsh-lesson-joint"),prob.p00+prob.p11);
  const measured=lessonHasMeasured();
  el("chsh-lesson-controls").hidden=!measured;
  el("chsh-lesson-angle").value=lessonAngle;el("chsh-lesson-angle-value").textContent=lessonAngle+"°";
@@ -1775,7 +1759,7 @@ function showLessonPractice(focus=true,animateOutcome=false){
  el("chsh-lesson-results").hidden=!samples?.length;
  if(samples?.length)renderLessonSamples(samples);
  const prompt=el("chsh-lesson-practice-prompt");
- prompt.textContent=lessonPending?"Knowing your result lets us predict Bob's chances. Bob alone still sees 50/50; no message was sent.":lessonLast?"The arrow shows Bob's state before he measured, given your result. "+(lessonBobOpen?"Try matching the angles again.":"Try turning your tool."):"Neither qubit has a single prepared direction. Both tools show 50/50. Measure yours first.";
+ prompt.textContent=lessonPending?"Knowing your result changes our prediction. Bob alone still sees 50/50.":lessonLast?"This prediction used your result before Bob measured. "+(lessonBobOpen?"Try matching the angles again.":"Try turning your tool."):"Each tool shows 50/50. Measure yours first.";
  const measure=el("chsh-lesson-measure");measure.disabled=false;
  measure.textContent=lessonPending?"Watch Bob measure":lessonLast?"Measure a fresh pair":"Measure my qubit";
  el("chsh-lesson-bob-unlock").hidden=Boolean(lessonPending)||lessonBobOpen||!lessonHasVariedAngle();

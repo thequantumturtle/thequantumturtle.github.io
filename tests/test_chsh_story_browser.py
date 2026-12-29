@@ -370,15 +370,28 @@ with sync_playwright() as pw:
     page.locator("#chsh-lesson-start").tap()
     assert page.locator("#chsh-journey-pair").is_visible()
     assert page.locator("#chsh-goal-ribbon").is_hidden()
-    assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==2
-    assert page.locator("#chsh-journey-pair .chsh-single-flow").count()==0
+    assert page.locator("#chsh-journey-pair .chsh-single-flow-pair-ring").count()==4
+    assert page.locator("#chsh-journey-pair .chsh-single-flow[data-kind=local]").count()==2
+    assert page.locator("#chsh-journey-pair .chsh-single-flow-state-vector").count()==0
     assert page.locator("#chsh-lesson-next").is_hidden()
-    assert page.locator("#chsh-journey-divider").is_hidden()
+    assert page.locator("#chsh-journey-divider").is_visible()
     assert page.locator("#chsh-lesson-angle").is_hidden()
     assert page.locator("#chsh-lesson-bob-angle").is_hidden()
     assert page.locator("#chsh-lesson-bob-unlock").is_hidden()
     assert page.locator("#chsh-lesson-conditional [data-conditioned='false']").is_visible()
     fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-conditional")
+    for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
+        page.set_viewport_size({"width":width,"height":height})
+        for party in ("alice","bob"):
+            local=page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow")
+            assert local.is_visible()
+            assert local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).stroke)")==["rgb(23, 111, 113)","rgb(135, 67, 109)"]
+            assert local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>parseFloat(getComputedStyle(el).strokeWidth))")==[14,14]
+            assert local.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        page.locator("#chsh-journey-pair").scroll_into_view_if_needed()
+        snap(page,f"{width}-entangled-local-flow")
+    page.set_viewport_size({"width":390,"height":844})
     snap(page,"390-before-conditioning")
     for index,(angle,expected,conditional) in enumerate((
         (0,"100%",["Bob 0: 100%","Bob 1: 0%"]),
@@ -388,21 +401,25 @@ with sync_playwright() as pw:
         (90,"0%",["Bob 0: 0%","Bob 1: 100%"])
     )):
         page.locator("#chsh-lesson-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
-        assert page.locator("#chsh-lesson-conditional .chsh-qvis-conditional-vector").count()==0
-        assert page.locator("#chsh-lesson-joint .chsh-qvis-channel-labels span").first.inner_text()=="Match: "+expected
+        assert page.locator("#chsh-lesson-conditional .chsh-single-flow-state-vector").count()==0
+        assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.inner_text()==expected
         for party in ("alice","bob"):
-            assert page.locator(f"#chsh-journey-{party}-tool .chsh-qvis-channel-labels span").all_inner_texts()==["0: 50%","1: 50%"]
+            assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
         page.locator("#chsh-lesson-measure").tap()
         page.locator("#chsh-lesson-conditional [data-conditioned='true']").wait_for(state="visible")
         assert page.locator("#chsh-lesson-measure").inner_text()=="Watch Bob measure"
         assert page.locator("#chsh-lesson-angle").is_disabled()
         assert page.locator("#chsh-journey-a").text_content()==str(index%2)
         assert page.locator("#chsh-journey-b").text_content()=="?"
-        assert page.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count()==0
-        assert page.locator("#chsh-journey-bob-tool .chsh-qvis-channel-labels span").all_inner_texts()==["0: 50%","1: 50%"]
-        assert page.locator("#chsh-lesson-conditional .chsh-qvis-channel-labels span").all_inner_texts()==conditional
+        assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count()==0
+        assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
+        assert page.locator("#chsh-lesson-conditional .chsh-single-flow-percent").all_text_contents()==[value.split(": ")[1] for value in conditional]
+        assert page.locator("#chsh-lesson-conditional .chsh-single-flow-detector[data-lit='true']").count()==0
+        joint=page.locator("#chsh-lesson-joint .chsh-joint-flow-branch")
+        assert abs(float(joint.first.get_attribute("stroke-width"))/26-float(expected[:-1])/100)<.001
+        assert page.locator("#chsh-lesson-conditional .chsh-single-flow-branch").count()==2
         state_angle=(angle+90*(index%2))%180
-        assert page.locator("#chsh-lesson-conditional .chsh-qvis-conditional-vector").evaluate("(el)=>el.style.getPropertyValue('--qvis-angle')")==f"{-state_angle:g}deg"
+        assert page.locator("#chsh-lesson-conditional .chsh-single-flow-state-vector").get_attribute("data-angle")==f"{state_angle:g}"
         assert len(page.evaluate("window.lessonDraws"))==index+1
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-conditional")
         snap(page,f"390-conditional-{angle}")
@@ -424,7 +441,7 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-lesson-samples .chsh-lesson-sample").count()==1
         if angle==0: assert page.locator("#chsh-lesson-samples [data-match='true']").count()==1
         if angle==90: assert page.locator("#chsh-lesson-samples [data-match='false']").count()==1
-        assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
         assert page.locator("#chsh-lesson-angle").is_visible()
         assert page.locator("#chsh-lesson-bob-angle").is_hidden()
         assert page.locator("#chsh-lesson-bob-unlock").is_hidden()==(angle==0)
@@ -447,18 +464,18 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-lesson-bob-unlock").is_hidden()
     bob_angle.evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     assert page.locator("#chsh-lesson-angle").input_value()=="90"
-    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()=="90° setting"
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-basis").get_attribute("data-angle")=="90"
     assert page.locator("#chsh-lesson-results").is_hidden()
-    assert page.locator("#chsh-lesson-joint .chsh-qvis-channel-labels span").first.inner_text()=="Match: 100%"
+    assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.inner_text()=="100%"
     for party in ("alice","bob"):
-        assert page.locator(f"#chsh-journey-{party}-tool .chsh-qvis-channel-labels span").all_inner_texts()==["0: 50%","1: 50%"]
+        assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
     page.locator("#chsh-lesson-measure").tap()
     page.locator("#chsh-lesson-conditional [data-conditioned='true']").wait_for(state="visible")
     assert bob_angle.is_disabled()
     assert page.locator("#chsh-lesson-angle").is_disabled()
     assert page.locator("#chsh-journey-b").text_content()=="?"
-    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count()==0
-    assert page.locator("#chsh-lesson-conditional .chsh-qvis-channel-labels span").all_inner_texts()==["Bob 0: 0%","Bob 1: 100%"]
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count()==0
+    assert page.locator("#chsh-lesson-conditional .chsh-single-flow-percent").all_text_contents()==["0%","100%"]
     snap(page,"390-entangled-both-angles-conditional")
     page.locator("#chsh-lesson-measure").tap()
     page.locator("#chsh-lesson-results").wait_for(state="visible")
@@ -479,7 +496,7 @@ with sync_playwright() as pw:
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
     page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-lesson-next").tap()
-    assert page.locator("#chsh-lesson-conditional .chsh-qvis-conditional-vector").count()==0
+    assert page.locator("#chsh-lesson-conditional .chsh-single-flow-state-vector").count()==0
     assert page.locator("#chsh-lesson-pairs button").count()==4
     assert page.locator("#chsh-lesson-plan-expected").inner_text()=="75.00% expected wins"
     page.locator('[data-lesson-pair="2"]').tap()

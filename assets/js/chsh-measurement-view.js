@@ -73,8 +73,10 @@ function svgNode(parent,tag,className,attrs,text){
 function svgText(parent,className,x,y,text,size,weight=650,anchor="middle"){
  return svgNode(parent,"text",className,{x,y,"font-size":size,"font-weight":weight,"text-anchor":anchor,fill:"#294b3b"},text);
 }
-function buildSingleFlow(panel){
+function buildSingleFlow(panel,kind){
+ const local=kind==="local",conditional=kind==="conditional";
  const svg=svgNode(null,"svg","chsh-single-flow",{viewBox:"0 0 340 132",width:"100%",height:"auto",role:"img",focusable:"false"});
+ svg.dataset.kind=kind;
  const branchPaths=singlePaths.map((d,bit)=>{
   const guide=svgNode(svg,"path","chsh-single-flow-guide",{d,fill:"none",stroke:"#aaa99e","stroke-width":1.2,"stroke-dasharray":"3 3"});
   guide.dataset.bit=String(bit);
@@ -85,10 +87,18 @@ function buildSingleFlow(panel){
  svgNode(svg,"path","chsh-single-flow-input",{d:"M56 66 H85",fill:"none",stroke:"#81988b","stroke-width":5,"stroke-linecap":"round"});
  const state=svgNode(svg,"g","chsh-single-flow-state",{transform:"translate(34 66)"});
  svgNode(state,"circle","chsh-single-flow-state-circle",{r:22,fill:"#f1f8ee",stroke:"#628775","stroke-width":2});
- svgNode(state,"path","chsh-single-flow-state-grid",{d:"M-18 0 H18 M0 -18 V18",stroke:"#a8c0b0","stroke-width":1,"stroke-dasharray":"2 2",fill:"none"});
- const stateVector=svgNode(state,"g","chsh-single-flow-state-vector");
- svgNode(stateVector,"path","chsh-single-flow-state-arrow",{d:"M0 0 H16 M11 -4 L17 0 L11 4",fill:"none",stroke:"#a86027","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"});
- svgNode(state,"circle",null,{r:2,fill:"#a86027"});
+ let stateVector=null;
+ if(local){
+  // The reduced state has no pure-state direction. Two linked rings identify
+  // the shared pair, not a physical channel between the players.
+  svgNode(state,"circle","chsh-single-flow-pair-ring",{cx:-5,cy:0,r:9,fill:"none",stroke:"#80659e","stroke-width":2.5});
+  svgNode(state,"circle","chsh-single-flow-pair-ring",{cx:5,cy:0,r:9,fill:"none",stroke:"#80659e","stroke-width":2.5});
+ }else{
+  svgNode(state,"path","chsh-single-flow-state-grid",{d:"M-18 0 H18 M0 -18 V18",stroke:"#a8c0b0","stroke-width":1,"stroke-dasharray":"2 2",fill:"none"});
+  stateVector=svgNode(state,"g","chsh-single-flow-state-vector");
+  svgNode(stateVector,"path","chsh-single-flow-state-arrow",{d:"M0 0 H16 M11 -4 L17 0 L11 4",fill:"none",stroke:"#a86027","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"});
+  svgNode(state,"circle",null,{r:2,fill:"#a86027"});
+ }
  const instrument=svgNode(svg,"g","chsh-single-flow-instrument",{transform:"translate(113 66)"});
  svgNode(instrument,"rect","chsh-single-flow-casing",{x:-28,y:-29,width:56,height:58,rx:11,fill:"#d9e7dd",stroke:"#597b6a","stroke-width":2});
  svgNode(instrument,"circle","chsh-single-flow-dial",{r:21,fill:"#fcfdf9",stroke:"#819b8c","stroke-width":1.5});
@@ -98,15 +108,15 @@ function buildSingleFlow(panel){
  const axis1=svgNode(basis,"path","chsh-single-flow-axis",{d:"M0 -17 V17",stroke:"#567ba4","stroke-width":3,"stroke-dasharray":"3 2","stroke-linecap":"round",fill:"none"});
  axis1.dataset.bit="1";
  svgNode(instrument,"circle",null,{r:3,fill:"#3e6054",stroke:"#fff","stroke-width":1});
- const stateHeading=svgText(svg,"chsh-single-flow-title",32,14,"Starting",13.5,750);
- stateHeading.setAttribute("textLength","58");
+ const stateHeading=svgText(svg,"chsh-single-flow-title",32,14,local?"Pair":conditional?"Predicted":"Starting",13.5,750);
+ if(!local)stateHeading.setAttribute("textLength","58");
  stateHeading.setAttribute("lengthAdjust","spacingAndGlyphs");
- svgText(svg,"chsh-single-flow-title",32,29,"state",13.5,750);
+ svgText(svg,"chsh-single-flow-title",32,29,local?"qubit":"state",13.5,750);
  const toolHeading=svgText(svg,"chsh-single-flow-title",116,14,"Measuring",13.5,750);
  toolHeading.setAttribute("textLength","81");
  toolHeading.setAttribute("lengthAdjust","spacingAndGlyphs");
  svgText(svg,"chsh-single-flow-title",116,29,"tool",13.5,750);
- svgText(svg,"chsh-single-flow-title",261,14,"Expected chances",15,750);
+ svgText(svg,"chsh-single-flow-title",261,14,local?"Local chances":conditional?"Bob’s chances":"Expected chances",15,750);
  const stateAngle=svgText(svg,"chsh-single-flow-angle",34,112,"",17,800);
  const basisAngle=svgText(svg,"chsh-single-flow-angle",113,112,"",17,800);
  const pulseLayer=svgNode(svg,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
@@ -123,7 +133,7 @@ function buildSingleFlow(panel){
   return label;
  });
  panel.replaceChildren(svg);
- return {svg,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer};
+ return {svg,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind};
 }
 function rotateSingleFlow(part,angle){
  part.dataset.angle=String(angle);
@@ -133,19 +143,21 @@ function rotateSingleFlow(part,angle){
 function renderSingleExperiment(panel,options){
  if(!panel)return;
  const o=options||{},p=publicProbability(o.probability0);
- if(!Number.isFinite(o.preparedAngle)||!Number.isFinite(o.measurementAngle)||p===null){
+ const kind=o.kind==="local"?"local":o.kind==="conditional"?"conditional":"single";
+ const local=kind==="local";
+ if((!local&&!Number.isFinite(o.preparedAngle))||!Number.isFinite(o.measurementAngle)||p===null){
   panel.replaceChildren();singleFlows.delete(panel);return;
  }
  let view=singleFlows.get(panel);
- if(!view||panel.firstChild!==view.svg){
-  view=buildSingleFlow(panel);singleFlows.set(panel,view);
+ if(!view||panel.firstChild!==view.svg||view.kind!==kind){
+  view=buildSingleFlow(panel,kind);singleFlows.set(panel,view);
  }
  const bit=(o.bit===0||o.bit===1)?o.bit:null;
  view.svg.dataset.measuring=String(Boolean(o.measuring));
  view.svg.dataset.outcome=bit===null?"none":String(bit);
- rotateSingleFlow(view.stateVector,o.preparedAngle);
+ if(view.stateVector)rotateSingleFlow(view.stateVector,o.preparedAngle);
  rotateSingleFlow(view.basis,o.measurementAngle);
- view.stateAngle.textContent=o.preparedAngle+"°";
+ view.stateAngle.textContent=local?"":o.preparedAngle+"°";
  view.basisAngle.textContent=o.measurementAngle+"°";
  const chances=[p,1-p];
  chances.forEach((prob,n)=>{
@@ -159,7 +171,8 @@ function renderSingleExperiment(panel,options){
   view.detectors[n].dataset.lit=String(bit===n);
   view.percents[n].textContent=pct(prob);
  });
- view.svg.setAttribute("aria-label","Starting state "+o.preparedAngle+" degrees. Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. Expected chances: 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
+ const context=local?(o.party==="Bob"?"Bob":"Alice")+"'s local qubit from the entangled pair. No single state direction. ":kind==="conditional"?"Bob's conditional state "+o.preparedAngle+" degrees, given Alice's result "+o.aliceBit+". ":"Starting state "+o.preparedAngle+" degrees. ";
+ view.svg.setAttribute("aria-label",context+"Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. "+(local?"Local chances":kind==="conditional"?"Conditional chances":"Expected chances")+": 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(kind==="conditional"?"Shared prediction, not Bob's measurement result.":bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
  view.pulseLayer.replaceChildren();
  const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(bit!==null&&o.animateOutcome!==false&&!reduced){
@@ -174,50 +187,32 @@ function renderSingleExperiment(panel,options){
 function renderConditionalState(panel,options){
  if(!panel)return;
  const o=options||{};
- const basis=o.basisAngle;
- if(!Number.isFinite(basis)){panel.replaceChildren();return;}
+ if(!Number.isFinite(o.basisAngle)){panel.replaceChildren();return;}
  const hasState=Number.isFinite(o.stateAngle)&&(o.aliceBit===0||o.aliceBit===1);
  const p=hasState?publicProbability(o.probability0):null;
- const orthogonal=basis+90;
  const card=node("section","chsh-qvis-conditional");
  card.dataset.conditioned=String(hasState);
- card.setAttribute("aria-label",hasState?"Bob's state conditioned on Alice's measured result":"Bob's measurement basis before conditioning");
- add(card,"h3",null,hasState?"Bob's conditional state":"No single state direction yet");
- const body=add(card,"div","chsh-qvis-conditional-body");
- const plot=add(body,"div","chsh-qvis-conditional-plot");
- plot.setAttribute("role","img");
- const axisDescription="Bob's measurement basis: 0-axis "+basis+"°, 1-axis "+orthogonal+"°.";
- plot.setAttribute("aria-label",axisDescription+(hasState?" Conditional state direction "+o.stateAngle+"°, given Alice's result "+o.aliceBit+".":" No single state direction yet."));
- [basis,orthogonal].forEach((angle,bit)=>{
-  const axis=add(plot,"span","chsh-qvis-conditional-axis");
-  axis.dataset.bit=String(bit);
-  axis.style.setProperty("--qvis-angle",(-angle)+"deg");
- });
- if(hasState){
-  const vector=add(plot,"span","chsh-qvis-conditional-vector");
-  vector.style.setProperty("--qvis-angle",(-o.stateAngle)+"deg");
- }
- add(plot,"span","chsh-qvis-conditional-hub");
- const legend=add(body,"div","chsh-qvis-conditional-legend");
- if(hasState){
-  const key=add(legend,"div","chsh-qvis-conditional-key","Conditional state: "+o.stateAngle+"°");
-  key.dataset.kind="state";
-  add(legend,"p","chsh-qvis-conditional-context","Given Alice's result "+o.aliceBit+".");
- }else{
-  add(legend,"p","chsh-qvis-conditional-context","No single state direction yet");
- }
- [[basis,"axis0","Bob's 0-axis"],[orthogonal,"axis1","Bob's 1-axis"]].forEach(([angle,kind,label])=>{
-  const key=add(legend,"div","chsh-qvis-conditional-key",label+": "+angle+"°");
-  key.dataset.kind=kind;
- });
+ add(card,"h3",null,hasState?"Bob’s chances given Alice’s "+o.aliceBit:"No single state direction yet");
  if(p!==null){
-  const probs=add(card,"div","chsh-qvis-conditional-probabilities");
-  add(probs,"p","chsh-qvis-caption","Chances given Alice's result");
-  addChannelGeometry(probs,p,null,false);
-  const labels=addChannelLabels(probs,p,["Bob 0","Bob 1"]);
-  labels.setAttribute("aria-label","Bob's conditional probabilities given Alice's measured result "+o.aliceBit);
+  const flow=add(card,"div","chsh-conditional-flow");
+  renderSingleExperiment(flow,{kind:"conditional",preparedAngle:o.stateAngle,measurementAngle:o.basisAngle,probability0:p,aliceBit:o.aliceBit,animateOutcome:false});
  }
  panel.replaceChildren(card);
+}
+function renderPairFlow(panel,probability0){
+ if(!panel)return;
+ const p=publicProbability(probability0);
+ if(p===null){panel.replaceChildren();return;}
+ const svg=svgNode(null,"svg","chsh-joint-flow",{viewBox:"0 0 340 82",width:"100%",height:"auto",role:"img",focusable:"false","aria-label":"Expected pair results: Match "+pct(p)+", Differ "+pct(1-p)});
+ [p,1-p].forEach((prob,bit)=>{
+  const y=bit?62:20, d="M10 41 C48 41 54 "+y+" 94 "+y+" H134";
+  const guide=svgNode(svg,"path",null,{d,fill:"none",stroke:"#b5ab98","stroke-width":1.2,"stroke-dasharray":"3 3"});
+  const branch=svgNode(svg,"path","chsh-joint-flow-branch",{d,fill:"none",stroke:bit?"#a17b48":"#6a7954","stroke-width":26*prob,"stroke-linecap":"round"});
+  branch.dataset.probability=String(prob);branch.dataset.zero=String(prob===0);
+  svgNode(svg,"text","chsh-joint-flow-label",{x:150,y:y+6,"font-size":17,"font-weight":750,fill:bit?"#745426":"#4d603d"},bit?"Differ":"Match");
+  svgNode(svg,"text","chsh-joint-flow-percent",{x:333,y:y+7,"font-size":20,"font-weight":850,"text-anchor":"end",fill:bit?"#745426":"#4d603d"},pct(prob));
+ });
+ panel.replaceChildren(svg);
 }
 function renderInstrument(panel,options){
  if(!panel)return;
@@ -320,5 +315,5 @@ function renderCorrelation(panel,options){
  add(card,"p","chsh-qvis-note","Neither player can choose their 0 or 1. They can only see the correlation when they compare their results later.");
  panel.replaceChildren(card);
 }
-window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState,renderSingleExperiment};
+window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState,renderSingleExperiment,renderPairFlow};
 })();
