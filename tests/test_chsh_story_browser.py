@@ -402,7 +402,7 @@ with sync_playwright() as pw:
     )):
         page.locator("#chsh-lesson-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
         assert page.locator("#chsh-lesson-conditional .chsh-single-flow-state-vector").count()==0
-        assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.inner_text()==expected
+        assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.text_content()==expected
         for party in ("alice","bob"):
             assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
         page.locator("#chsh-lesson-measure").tap()
@@ -466,7 +466,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-lesson-angle").input_value()=="90"
     assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-basis").get_attribute("data-angle")=="90"
     assert page.locator("#chsh-lesson-results").is_hidden()
-    assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.inner_text()=="100%"
+    assert page.locator("#chsh-lesson-joint .chsh-joint-flow-percent").first.text_content()=="100%"
     for party in ("alice","bob"):
         assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
     page.locator("#chsh-lesson-measure").tap()
