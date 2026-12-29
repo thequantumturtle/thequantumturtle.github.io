@@ -61,6 +61,16 @@
     return Math.cos(2 * (alpha - beta) * DEG_TO_RAD);
   }
 
+  // A separate, known pure real-basis qubit, not a half of an entangled pair.
+  function singleProbabilities(preparedAngle, measurementAngle) {
+    const p0 = (1 + correlation(preparedAngle, measurementAngle)) / 2;
+    return { p0, p1: 1 - p0 };
+  }
+
+  function sampleSingle(preparedAngle, measurementAngle, rng = Math.random) {
+    return draw(rng) < singleProbabilities(preparedAngle, measurementAngle).p0 ? 0 : 1;
+  }
+
   function jointProbabilities(alphaDegrees, betaDegrees) {
     // E = P(same) - P(different). The two outcomes of each parity are
     // equally likely because each reduced quantum state is maximally mixed.
@@ -121,7 +131,7 @@
 
   const api = Object.freeze({
     OPTIMAL_SETTINGS, CLASSICAL_MAX, QUANTUM_MAX,
-    basisVectors, correlation, jointProbabilities, sampleMeasurement,
+    basisVectors, correlation, singleProbabilities, sampleSingle, jointProbabilities, sampleMeasurement,
     pairCorrelation, pairWinProbability, expectedWinRate, sampleRound,
     randomQuestionPair
   });

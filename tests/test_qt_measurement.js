@@ -65,6 +65,24 @@ test("angles are real basis-vector degrees with the correct double-angle correla
   assert.ok(Number.isFinite(q.correlation(Number.MAX_VALUE, -Number.MAX_VALUE)));
 });
 
+test("known pure qubit probabilities and single fresh draw agree with the Born rule", () => {
+  for (const [angle,p0] of [[0,1],[22.5,q.QUANTUM_MAX],[45,.5],[67.5,1-q.QUANTUM_MAX],[90,0],[180,1]]) {
+    const p=q.singleProbabilities(0,angle);
+    close(p.p0,p0);close(p.p1,1-p0);
+  }
+  for(let prepared=-90;prepared<=90;prepared+=15)for(let angle=-90;angle<=90;angle+=2.5){
+    const [state]=q.basisVectors(prepared),[basis]=q.basisVectors(angle);
+    const amplitude=state[0]*basis[0]+state[1]*basis[1];
+    close(q.singleProbabilities(prepared,angle).p0,amplitude*amplitude);
+  }
+  assert.equal(q.sampleSingle(0,0,sequenceRng(.999)),0);
+  assert.equal(q.sampleSingle(0,90,sequenceRng(0)),1);
+  assert.equal(q.sampleSingle(0,45,sequenceRng(.1)),0);
+  assert.equal(q.sampleSingle(0,45,sequenceRng(.9)),1);
+  assert.throws(()=>q.sampleSingle(0,NaN),TypeError);
+  assert.throws(()=>q.sampleSingle(0,0,()=>1),RangeError);
+});
+
 test("joint distribution matches Born probabilities for the real-basis |Φ+> state", () => {
   // Exhaustive grid through all available 2.5-degree slider values.
   for (let alpha = -90; alpha <= 90; alpha += 2.5) {
