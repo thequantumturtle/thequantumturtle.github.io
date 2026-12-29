@@ -2,11 +2,12 @@
 const assert=require("node:assert/strict");
 class Node {
  constructor(tag){this.tagName=tag;this.className="";this.textContent="";this.dataset={};this.attrs={};this.children=[];this.style={setProperty(n,v){this[n]=v;}};}
+ get firstChild(){return this.children[0]||null;}
  append(...nodes){this.children.push(...nodes);}
  replaceChildren(...nodes){this.children=nodes;}
- setAttribute(k,v){this.attrs[k]=v;}
+ setAttribute(k,v){this.attrs[k]=v;if(k==="class")this.className=v;}
 }
-global.document={createElement:tag=>new Node(tag)};
+global.document={createElement:tag=>new Node(tag),createElementNS:(namespace,tag)=>new Node(tag)};
 global.window={};
 require("../assets/js/chsh-measurement-view.js");
 const api=global.window.ChshQvis;
@@ -91,6 +92,77 @@ assert.deepEqual(branches(preview).map(n=>n.dataset.zero),["false","true"]);
 assert.deepEqual(text(channelLabels(preview)[0]),["Match: 100%","Differ: 0%"]);
 api.renderProbabilityChannels(preview,{probability0:NaN});
 assert.equal(preview.children.length,0);
+const single=new Node("div");
+const singleParts=name=>list(single,n=>n.className==="chsh-single-flow"+(name?"-"+name:""));
+const runSingle=(options={})=>api.renderSingleExperiment(single,{preparedAngle:0,measurementAngle:22.5,probability0:.8535533905932737,...options});
+runSingle();
+const initialSvg=single.firstChild;
+const initialBranches=singleParts("branch");
+const initialDetectors=singleParts("detector");
+const initialState=singleParts("state-vector")[0],initialBasis=singleParts("basis")[0];
+assert.equal(initialSvg.attrs.role,"img");
+assert.match(initialSvg.attrs["aria-label"],/Starting state 0 degrees/);
+assert.match(initialSvg.attrs["aria-label"],/Expected chances: 0, 85.4%; 1, 14.6%/);
+assert.deepEqual(singleParts("percent").map(n=>n.textContent),["85.4%","14.6%"]);
+assert.equal(initialBranches.length,2);
+assert(initialBranches.every(n=>n.attrs.d.includes(" C")));
+assert(Math.abs(Number(initialBranches[0].attrs["stroke-width"])-28*.8535533905932737)<1e-10);
+assert(Math.abs(Number(initialBranches[1].attrs["stroke-width"])-28*.1464466094067263)<1e-10);
+assert.deepEqual(initialDetectors.map(n=>n.dataset.lit),["false","false"]);
+assert.equal(singleParts("pulse").length,0);
+assert.equal(initialState.dataset.angle,"0");
+assert.equal(initialBasis.dataset.angle,"22.5");
+assert.equal(initialBasis.style["--flow-angle"],"-22.5deg");
+runSingle({preparedAngle:90,measurementAngle:-45,probability0:.5,measuring:true});
+assert.equal(single.firstChild,initialSvg);
+assert.equal(singleParts("branch")[0],initialBranches[0]);
+assert.equal(singleParts("branch")[1],initialBranches[1]);
+assert.equal(singleParts("detector")[0],initialDetectors[0]);
+assert.equal(singleParts("state-vector")[0],initialState);
+assert.equal(singleParts("basis")[0],initialBasis);
+assert.equal(initialSvg.dataset.measuring,"true");
+assert.equal(initialState.dataset.angle,"90");
+assert.equal(initialState.attrs.transform,"rotate(-90)");
+assert.equal(initialBasis.dataset.angle,"-45");
+assert.equal(initialBasis.attrs.transform,"rotate(45)");
+assert.deepEqual(singleParts("angle").map(n=>n.textContent),["90°","-45°"]);
+assert.deepEqual(initialBranches.map(n=>n.attrs["stroke-width"]),["14","14"]);
+assert.deepEqual(singleParts("percent").map(n=>n.textContent),["50%","50%"]);
+assert.equal(singleParts("pulse").length,0);
+runSingle({preparedAngle:0,measurementAngle:0,probability0:1,bit:0});
+assert.equal(single.firstChild,initialSvg);
+assert.deepEqual(initialBranches.map(n=>n.dataset.zero),["false","true"]);
+assert.deepEqual(initialBranches.map(n=>n.attrs["stroke-width"]),["28","0"]);
+assert.deepEqual(singleParts("percent").map(n=>n.textContent),["100%","0%"]);
+assert.deepEqual(initialDetectors.map(n=>n.dataset.lit),["true","false"]);
+assert.deepEqual(initialBranches.map(n=>n.dataset.lit),["true","false"]);
+assert.deepEqual(singleParts("pulse").map(n=>n.dataset.bit),["0"]);
+assert.equal(list(singleParts("pulse")[0],n=>n.tagName==="animateMotion")[0].attrs.path,initialBranches[0].attrs.d);
+runSingle({preparedAngle:90,measurementAngle:0,probability0:0,bit:1});
+assert.deepEqual(initialBranches.map(n=>n.dataset.zero),["true","false"]);
+assert.deepEqual(initialBranches.map(n=>n.attrs["stroke-width"]),["0","28"]);
+assert.deepEqual(singleParts("percent").map(n=>n.textContent),["0%","100%"]);
+assert.deepEqual(initialDetectors.map(n=>n.dataset.lit),["false","true"]);
+assert.deepEqual(singleParts("pulse").map(n=>n.dataset.bit),["1"]);
+runSingle({bit:1,animateOutcome:false});
+assert.deepEqual(initialDetectors.map(n=>n.dataset.lit),["false","true"]);
+assert.equal(singleParts("pulse").length,0);
+window.matchMedia=()=>({matches:true});
+runSingle({bit:0});
+assert.deepEqual(initialDetectors.map(n=>n.dataset.lit),["true","false"]);
+assert.equal(singleParts("pulse").length,0);
+delete window.matchMedia;
+api.renderInstrument(single,{party:"Alice",angle:45});
+assert.notEqual(single.firstChild,initialSvg);
+runSingle();
+assert.notEqual(single.firstChild,initialSvg);
+assert.equal(singleParts("").length,1);
+const replacementSvg=single.firstChild;
+single.replaceChildren();
+runSingle();
+assert.notEqual(single.firstChild,replacementSvg);
+runSingle({preparedAngle:NaN});
+assert.equal(single.children.length,0);
 const conditional=new Node("div");
 const stateVectors=root=>list(root,n=>n.className==="chsh-qvis-conditional-vector");
 const basisAxes=root=>list(root,n=>n.className==="chsh-qvis-conditional-axis");
@@ -139,4 +211,4 @@ assert(sample.includes("50%"));
 api.renderCorrelation(corr,{pMatch:.8535533905932737,needDifferent:false});
 assert(text(corr).includes("Match 85.4%"));
 assert(!text(corr).includes("Sampled"));
-console.log("Qvis DOM unit checks passed: private masking, detectors, probability channels/pulses, zero endpoints, conditional state geometry/labels, exact marginal labels, sample counts, expected probability.");
+console.log("Qvis DOM unit checks passed: private masking, detectors, probability channels/pulses, zero endpoints, persistent single-qubit SVG flow/reduced motion, conditional state geometry/labels, exact marginal labels, sample counts, expected probability.");

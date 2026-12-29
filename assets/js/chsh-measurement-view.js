@@ -59,6 +59,114 @@ function renderProbabilityChannels(panel,options){
  addChannelLabels(view,p,labels);
  panel.replaceChildren(view);
 }
+const singleFlows=new WeakMap();
+const svgNamespace="http://www.w3.org/2000/svg";
+const singlePaths=["M141 66 C175 66 177 39 207 39 H230","M141 66 C175 66 177 96 207 96 H230"];
+function svgNode(parent,tag,className,attrs,text){
+ const result=document.createElementNS(svgNamespace,tag);
+ if(className)result.setAttribute("class",className);
+ if(attrs)Object.keys(attrs).forEach(key=>result.setAttribute(key,String(attrs[key])));
+ if(text!==undefined)result.textContent=String(text);
+ if(parent)parent.append(result);
+ return result;
+}
+function svgText(parent,className,x,y,text,size,weight=650,anchor="middle"){
+ return svgNode(parent,"text",className,{x,y,"font-size":size,"font-weight":weight,"text-anchor":anchor,fill:"#294b3b"},text);
+}
+function buildSingleFlow(panel){
+ const svg=svgNode(null,"svg","chsh-single-flow",{viewBox:"0 0 340 132",width:"100%",height:"auto",role:"img",focusable:"false"});
+ const branchPaths=singlePaths.map((d,bit)=>{
+  const guide=svgNode(svg,"path","chsh-single-flow-guide",{d,fill:"none",stroke:"#aaa99e","stroke-width":1.2,"stroke-dasharray":"3 3"});
+  guide.dataset.bit=String(bit);
+  const branch=svgNode(svg,"path","chsh-single-flow-branch",{d,fill:"none",stroke:bit?"#648fbd":"#529b7a","stroke-linecap":"round","stroke-width":0});
+  branch.dataset.bit=String(bit);
+  return branch;
+ });
+ svgNode(svg,"path","chsh-single-flow-input",{d:"M56 66 H85",fill:"none",stroke:"#81988b","stroke-width":5,"stroke-linecap":"round"});
+ const state=svgNode(svg,"g","chsh-single-flow-state",{transform:"translate(34 66)"});
+ svgNode(state,"circle","chsh-single-flow-state-circle",{r:22,fill:"#f1f8ee",stroke:"#628775","stroke-width":2});
+ svgNode(state,"path","chsh-single-flow-state-grid",{d:"M-18 0 H18 M0 -18 V18",stroke:"#a8c0b0","stroke-width":1,"stroke-dasharray":"2 2",fill:"none"});
+ const stateVector=svgNode(state,"g","chsh-single-flow-state-vector");
+ svgNode(stateVector,"path","chsh-single-flow-state-arrow",{d:"M0 0 H16 M11 -4 L17 0 L11 4",fill:"none",stroke:"#a86027","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"});
+ svgNode(state,"circle",null,{r:2,fill:"#a86027"});
+ const instrument=svgNode(svg,"g","chsh-single-flow-instrument",{transform:"translate(113 66)"});
+ svgNode(instrument,"rect","chsh-single-flow-casing",{x:-28,y:-29,width:56,height:58,rx:11,fill:"#d9e7dd",stroke:"#597b6a","stroke-width":2});
+ svgNode(instrument,"circle","chsh-single-flow-dial",{r:21,fill:"#fcfdf9",stroke:"#819b8c","stroke-width":1.5});
+ const basis=svgNode(instrument,"g","chsh-single-flow-basis");
+ const axis0=svgNode(basis,"path","chsh-single-flow-axis",{d:"M-17 0 H17",stroke:"#376d5c","stroke-width":3.8,"stroke-linecap":"round",fill:"none"});
+ axis0.dataset.bit="0";
+ const axis1=svgNode(basis,"path","chsh-single-flow-axis",{d:"M0 -17 V17",stroke:"#567ba4","stroke-width":3,"stroke-dasharray":"3 2","stroke-linecap":"round",fill:"none"});
+ axis1.dataset.bit="1";
+ svgNode(instrument,"circle",null,{r:3,fill:"#3e6054",stroke:"#fff","stroke-width":1});
+ svgText(svg,"chsh-single-flow-title",34,14,"Starting",15,750);
+ svgText(svg,"chsh-single-flow-title",34,30,"state",15,750);
+ svgText(svg,"chsh-single-flow-title",113,14,"Measurement",15,750);
+ svgText(svg,"chsh-single-flow-title",113,30,"tool",15,750);
+ svgText(svg,"chsh-single-flow-title",261,14,"Expected chances",15,750);
+ const stateAngle=svgText(svg,"chsh-single-flow-angle",34,112,"",17,800);
+ const basisAngle=svgText(svg,"chsh-single-flow-angle",113,112,"",17,800);
+ const pulseLayer=svgNode(svg,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
+ const detectors=[39,96].map((y,bit)=>{
+  const detector=svgNode(svg,"g","chsh-single-flow-detector",{transform:"translate(245 "+y+")"});
+  detector.dataset.bit=String(bit);
+  svgNode(detector,"rect","chsh-single-flow-detector-box",{x:-15,y:-17,width:30,height:34,rx:7,fill:"#fffcf0",stroke:"#6f9581","stroke-width":2});
+  svgText(detector,"chsh-single-flow-detector-bit",0,7,bit,21,900);
+  return detector;
+ });
+ const percents=[39,96].map((y,bit)=>{
+  const label=svgText(svg,"chsh-single-flow-percent",336,y+7,"",20,850,"end");
+  label.dataset.bit=String(bit);
+  return label;
+ });
+ panel.replaceChildren(svg);
+ return {svg,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer};
+}
+function rotateSingleFlow(part,angle){
+ part.dataset.angle=String(angle);
+ part.style.setProperty("--flow-angle",(-angle)+"deg");
+ part.setAttribute("transform","rotate("+(-angle)+")");
+}
+function renderSingleExperiment(panel,options){
+ if(!panel)return;
+ const o=options||{},p=publicProbability(o.probability0);
+ if(!Number.isFinite(o.preparedAngle)||!Number.isFinite(o.measurementAngle)||p===null){
+  panel.replaceChildren();singleFlows.delete(panel);return;
+ }
+ let view=singleFlows.get(panel);
+ if(!view||panel.firstChild!==view.svg){
+  view=buildSingleFlow(panel);singleFlows.set(panel,view);
+ }
+ const bit=(o.bit===0||o.bit===1)?o.bit:null;
+ view.svg.dataset.measuring=String(Boolean(o.measuring));
+ view.svg.dataset.outcome=bit===null?"none":String(bit);
+ rotateSingleFlow(view.stateVector,o.preparedAngle);
+ rotateSingleFlow(view.basis,o.measurementAngle);
+ view.stateAngle.textContent=o.preparedAngle+"°";
+ view.basisAngle.textContent=o.measurementAngle+"°";
+ const chances=[p,1-p];
+ chances.forEach((prob,n)=>{
+  const branch=view.branchPaths[n];
+  const width=28*prob;
+  branch.dataset.zero=String(prob===0);
+  branch.dataset.lit=String(bit===n);
+  branch.dataset.probability=String(prob);
+  branch.style.setProperty("--flow-width",width+"px");
+  branch.setAttribute("stroke-width",String(width));
+  view.detectors[n].dataset.lit=String(bit===n);
+  view.percents[n].textContent=pct(prob);
+ });
+ view.svg.setAttribute("aria-label","Starting state "+o.preparedAngle+" degrees. Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. Expected chances: 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
+ view.pulseLayer.replaceChildren();
+ const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(bit!==null&&o.animateOutcome!==false&&!reduced){
+  const pulse=svgNode(view.pulseLayer,"circle","chsh-single-flow-pulse",{r:5.5,fill:"#fff9dd",stroke:"#365d49","stroke-width":1.5,opacity:0});
+  pulse.dataset.bit=String(bit);
+  const move=svgNode(pulse,"animateMotion",null,{path:singlePaths[bit],dur:".8s",begin:"indefinite",fill:"freeze"});
+  const fade=svgNode(pulse,"animate",null,{attributeName:"opacity",values:"1;1;0",keyTimes:"0;.8;1",dur:".8s",begin:"indefinite",fill:"freeze"});
+  if(typeof move.beginElement==="function")move.beginElement();
+  if(typeof fade.beginElement==="function")fade.beginElement();
+ }
+}
 function renderConditionalState(panel,options){
  if(!panel)return;
  const o=options||{};
@@ -207,5 +315,5 @@ function renderCorrelation(panel,options){
  add(card,"p","chsh-qvis-note","Neither player can choose their 0 or 1. They can only see the correlation when they compare their results later.");
  panel.replaceChildren(card);
 }
-window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState};
+window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState,renderSingleExperiment};
 })();
