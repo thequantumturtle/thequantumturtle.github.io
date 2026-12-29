@@ -374,6 +374,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-pair .chsh-single-flow[data-kind=local]").count()==2
     assert page.locator("#chsh-journey-pair .chsh-single-flow-state-vector").count()==0
     assert page.locator("#chsh-lesson-next").is_hidden()
+    assert page.locator("#chsh-lesson-actions").is_visible()
     assert page.locator("#chsh-journey-divider").is_hidden()
     assert page.locator("#chsh-journey-pair > section").first.get_attribute("id")=="chsh-lesson-system"
     assert page.locator("#chsh-lesson-angle").is_hidden()
@@ -387,15 +388,21 @@ with sync_playwright() as pw:
             local=page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow")
             assert local.is_visible()
             assert local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).stroke)")==["rgb(23, 111, 113)","rgb(135, 67, 109)"]
-            assert local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>parseFloat(getComputedStyle(el).strokeWidth))")==[14,14]
+            assert local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>parseFloat(getComputedStyle(el).strokeWidth))")==[7,7]
             assert local.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        page.locator("#chsh-lesson-system").scroll_into_view_if_needed()
+        # Simulate intentional scrolling to the experiment after a viewport resize.
+        page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+        fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
+        cards=page.locator("#chsh-journey-pair > .chsh-qcard")
+        left,right=cards.nth(0).bounding_box(),cards.nth(1).bounding_box()
+        assert abs(left["y"]-right["y"])<=1 and left["x"]+left["width"]<=right["x"]+1
+        assert left["y"]>=0 and right["y"]+right["height"]<=height+2
         assert page.locator("#chsh-lesson-joint .chsh-system-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         snap(page,f"{width}-entangled-joint-flow")
-        page.locator("#chsh-journey-alice-tool").scroll_into_view_if_needed()
         snap(page,f"{width}-entangled-local-flow")
     page.set_viewport_size({"width":390,"height":844})
+    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
     snap(page,"390-before-conditioning")
     for index,(angle,expected,conditional) in enumerate((
         (0,"100%",["Bob 0: 100%","Bob 1: 0%"]),
@@ -416,7 +423,7 @@ with sync_playwright() as pw:
         for party in ("alice","bob"):
             assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
         page.locator("#chsh-lesson-measure").tap()
-        page.locator("#chsh-lesson-joint [data-stage='alice']").wait_for(state="visible")
+        page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
         assert page.locator("#chsh-lesson-measure").inner_text()=="Watch Bob measure"
         assert page.locator("#chsh-lesson-angle").is_disabled()
         assert page.locator("#chsh-journey-a").text_content()==str(index%2)
@@ -454,7 +461,7 @@ with sync_playwright() as pw:
         if angle==90: assert page.locator("#chsh-lesson-samples [data-match='false']").count()==1
         assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
         assert page.locator("#chsh-lesson-angle").is_visible()
-        assert page.locator("#chsh-lesson-measure").evaluate("(el)=>el.previousElementSibling.id==='chsh-lesson-controls'")
+        assert page.locator("#chsh-lesson-measure").evaluate("(el)=>el.nextElementSibling.id==='chsh-lesson-controls'")
         pair=page.locator("#chsh-journey-a").text_content()+page.locator("#chsh-journey-b").text_content()
         assert page.locator("#chsh-lesson-joint [data-stage=complete]").count()==1
         assert page.locator("#chsh-lesson-joint .chsh-system-branch[data-selected=true]").get_attribute("data-pair")==pair
@@ -488,7 +495,7 @@ with sync_playwright() as pw:
     for party in ("alice","bob"):
         assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
     page.locator("#chsh-lesson-measure").tap()
-    page.locator("#chsh-lesson-joint [data-stage='alice']").wait_for(state="visible")
+    page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
     assert bob_angle.is_disabled()
     assert page.locator("#chsh-lesson-angle").is_disabled()
     assert page.locator("#chsh-journey-b").text_content()=="?"
@@ -668,7 +675,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-lesson-measure").is_enabled()
     assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==0
     page.locator("#chsh-lesson-measure").click()
-    page.locator("#chsh-lesson-joint [data-stage='alice']").wait_for(state="visible")
+    page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
     alice=page.locator("#chsh-journey-a").text_content()
     page.evaluate("""() => {
         document.querySelector('#chsh-lesson-measure').click();
@@ -682,8 +689,8 @@ with sync_playwright() as pw:
     page.locator("#chsh-lesson-measure").click()
     page.locator("#chsh-lesson-results").wait_for(state="visible")
     assert page.locator("#chsh-lesson-samples .chsh-lesson-sample").count()==1
-    # Normal-motion playtest at actual phone-sized viewports: the input and
-    # output are visible before the next panel is revealed or focused.
+    # Normal-motion phone playtest: both local tools and the joint plot stay
+    # visible, measurement pulses never scroll, even while controls unlock.
     def tool_visible(party):
         box=page.locator(f"#chsh-journey-{party}-tool").bounding_box()
         header=page.locator(".masthead").bounding_box()
@@ -693,7 +700,17 @@ with sync_playwright() as pw:
     for width,height in ((390,844),(320,568)):
         page.set_viewport_size({"width":width,"height":height})
         measure=page.locator("#chsh-lesson-measure")
+        page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+        fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
+        before=page.evaluate("scrollY")
+        action_y=measure.bounding_box()["y"]
+        def stable():
+            assert abs(page.evaluate("scrollY")-before)<=1
+            assert abs(measure.bounding_box()["y"]-action_y)<=2
+            tool_visible("alice")
+            tool_visible("bob")
         measure.click()
+        stable()
         page.locator("#chsh[data-lesson-step=alice-measuring]").wait_for(state="attached")
         alice_flow=page.locator("#chsh-journey-alice-tool .chsh-single-flow")
         bob_flow=page.locator("#chsh-journey-bob-tool .chsh-single-flow")
@@ -703,15 +720,18 @@ with sync_playwright() as pw:
         tool_visible("alice")
         page.locator("#chsh[data-lesson-step=alice-pulse]").wait_for(state="attached")
         assert measure.is_disabled()
-        assert page.locator("#chsh-lesson-joint [data-stage=ready]").count()==1
+        assert page.locator("#chsh-lesson-joint [data-stage=alice]").count()==1
+        assert page.locator("#chsh-lesson-joint .chsh-system-branch[data-selected=true]").count()==0
+        stable()
         assert bob_flow.locator(".chsh-single-flow-detector[data-lit=true]").count()==0
         assert alice_flow.locator(".chsh-single-flow-pulse animateMotion").count()==1
         tool_visible("alice")
         page.wait_for_timeout(260)
         tool_visible("alice")
         snap(page,f"{width}-alice-pipeline")
-        page.locator("#chsh-lesson-joint [data-stage=alice]").wait_for(state="visible")
+        page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
         assert measure.is_enabled()
+        stable()
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         measure.click()
         page.locator("#chsh[data-lesson-step=bob-measuring]").wait_for(state="attached")
@@ -721,7 +741,9 @@ with sync_playwright() as pw:
         tool_visible("bob")
         page.locator("#chsh[data-lesson-step=bob-pulse]").wait_for(state="attached")
         assert measure.is_disabled()
-        assert page.locator("#chsh-lesson-joint [data-stage=alice]").count()==1
+        assert page.locator("#chsh-lesson-joint [data-stage=complete]").count()==1
+        assert page.locator("#chsh-lesson-joint .chsh-system-pulse animateMotion").count()==1
+        stable()
         assert bob_flow.locator(".chsh-single-flow-pulse animateMotion").count()==1
         assert alice_flow.locator(".chsh-single-flow-pulse").count()==0
         tool_visible("bob")
@@ -730,9 +752,21 @@ with sync_playwright() as pw:
         snap(page,f"{width}-bob-pipeline")
         page.locator("#chsh[data-lesson-step=pair-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
         assert measure.is_enabled()
+        stable()
         assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit=true]").count()==2
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         snap(page,f"{width}-pair-and-controls")
+    # Deliberately scroll below the graph, then measure via keyboard/programmatic
+    # activation; the application must not pull the viewport back to the plot.
+    page.set_viewport_size({"width":390,"height":600})
+    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-measure').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-15)""")
+    manual_scroll=page.evaluate("scrollY")
+    page.locator("#chsh-lesson-measure").click()
+    page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
+    assert abs(page.evaluate("scrollY")-manual_scroll)<=1
+    page.locator("#chsh-lesson-measure").click()
+    page.locator("#chsh[data-lesson-step=pair-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
+    assert abs(page.evaluate("scrollY")-manual_scroll)<=1
     # Leaving after the first detector lights preserves the disclosed answer.
     page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-lesson-measure").click()
@@ -748,7 +782,7 @@ with sync_playwright() as pw:
     page.evaluate("document.querySelector('[data-chapter=intro]').click()")
     page.locator('[data-chapter="quantum"]').click()
     assert page.locator("#chsh-journey-b").text_content()==answer
-    assert "of 4 matched" in page.locator("#chsh-lesson-observed").inner_text()
+    assert "of 5 matched" in page.locator("#chsh-lesson-observed").inner_text()
     page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")

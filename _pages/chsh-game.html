@@ -397,7 +397,7 @@ author_profile: false
 .chsh[data-match-view="quantum-journey"] .chsh-bottom{display:none}
 .chsh-qpair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:14px 0;text-align:center}
 .chsh-qcard{background:#e0f1e6;border:2px solid #77a087;border-radius:12px;padding:10px;min-width:0}
-.chsh-qcard:last-child{background:#e3ebf2;border-color:#8c9eae}
+.chsh-qcard:last-of-type{background:#e3ebf2;border-color:#8c9eae}
 .chsh-qcard strong,.chsh-qcard span{display:block}
 .chsh-qcard output{display:block;font-size:2rem;font-weight:850}
 .chsh-qpair>span{font-size:.72rem;font-weight:800;text-align:center;max-width:60px}
@@ -866,7 +866,7 @@ author_profile: false
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:5px;min-height:28px}
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard>span:last-of-type,
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair #chsh-journey-divider,
-.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:last-child,
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:last-of-type,
 .chsh[data-journey-phase^="lesson-single"] .chsh-journey-question{display:none}
 .chsh-single-flow{display:block;width:100%;height:auto;overflow:visible}
 .chsh-single-flow-branch{stroke-width:var(--flow-width);transition:stroke-width .18s ease-out}
@@ -916,13 +916,13 @@ author_profile: false
 }
 
 /* The joint system is the primary experiment; local instruments support it. */
-#chsh-lesson-system{display:none}
+#chsh-lesson-system,#chsh-lesson-actions{display:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-lesson-system:not([hidden]){display:block;grid-column:1/-1;grid-row:1;text-align:left;background:#f7f3fc;border:1px solid #b4a5cf;border-radius:10px;padding:8px;min-width:0}
-#chsh-lesson-system h2{font-size:1.15rem;line-height:1.2;color:#4c3c66;margin:0 0 3px}
+#chsh-lesson-system h2{font-size:1.08rem;line-height:1.2;color:#4c3c66;margin:0 0 3px}
 #chsh-lesson-state-label{font-size:.87rem;font-weight:800;color:#57446f;margin:0 0 4px;line-height:1.15}
-#chsh-lesson-practice-prompt{font-size:.79rem;line-height:1.25;margin:3px 0}
+#chsh-lesson-practice-prompt{font-size:.76rem;line-height:1.2;margin:3px 0 0;min-height:2.4em}
 #chsh-lesson-expectation{font-size:.76rem;color:#57446f;font-weight:750;margin:3px 0;line-height:1.2}
-.chsh-system-flow{display:block;width:100%;height:auto;max-width:420px;margin:auto}
+.chsh-system-flow{display:block;width:100%;height:auto;max-width:360px;margin:auto}
 .chsh-system-heading,.chsh-system-percent{fill:#57446f}
 .chsh-system-branch{stroke-linecap:butt;transition:stroke-width .25s ease,stroke .25s ease}
 .chsh-system-bit-box{fill:var(--bit-light);stroke:var(--bit-color)}
@@ -930,8 +930,8 @@ author_profile: false
 .chsh-system-bit[data-lit="true"] .chsh-system-bit-box{fill:var(--bit-dark);stroke:var(--bit-dark)}
 .chsh-system-bit[data-lit="true"] .chsh-system-bit-label{fill:white}
 .chsh-system-row[data-selected="true"] .chsh-system-percent{fill:#443357}
-#chsh-lesson-system .chsh-journey-action{margin:4px 0;min-height:46px;padding:8px}
-#chsh-lesson-system .chsh-journey-action.secondary{background:transparent;border:0;color:#365d49;text-decoration:underline;font-size:.83rem}
+#chsh-lesson-actions .chsh-journey-action{margin:4px 0;min-height:46px;padding:8px}
+#chsh-lesson-actions .chsh-journey-action.secondary{background:transparent;border:0;color:#365d49;text-decoration:underline;font-size:.83rem}
 #chsh-lesson-observed{margin:3px 0 0;line-height:1.2}
 @media(prefers-reduced-motion:reduce){.chsh-system-branch{transition:none}}
 .chsh-lesson-order{font-size:.78rem;margin:5px 0;color:#4d6255}
@@ -946,20 +946,32 @@ author_profile: false
  .chsh[data-journey-phase="lesson-practice-measuring"] .chsh-qvis-port{animation:none!important}
 }
 
-/* Use the same full-width flow as the single-qubit experiment. Stack the
-   stations on phones to preserve the branch thickness and readable labels. */
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:minmax(0,1fr);gap:5px;max-width:760px}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:4px 5px;gap:0}
-.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:5px;min-height:28px}
+/* One stable experiment surface: joint graph, two compact local tools, then controls. */
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:760px;overflow-anchor:none}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:3px 4px;gap:0}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:1px;min-height:26px;gap:3px}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-portrait{width:26px;height:24px;flex:none}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-portrait .chsh-story-person{transform:scale(.52)}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person strong{font-size:.76rem;white-space:nowrap}
+.chsh-compact-local-flow{max-width:242px;margin:0 auto}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-divider{display:none}
-@media(min-width:850px){
- .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-lesson-actions:not([hidden]){display:block;grid-column:1/-1;grid-row:3;background:#f8f2e3;border:1px solid #bbab8d;border-radius:10px;text-align:left;padding:5px 7px;min-width:0}
+#chsh-lesson-measure{margin:0 0 3px}
+#chsh-lesson-actions .chsh-lesson-slider{line-height:1.1;font-size:.8rem}
+#chsh-lesson-actions .chsh-lesson-slider input{height:44px}
+#chsh-lesson-actions #chsh-lesson-results{margin-top:4px}
+#chsh-lesson-actions #chsh-lesson-insight{font-size:.76rem;line-height:1.25;margin:4px 0 0}
+#chsh-lesson-actions #chsh-lesson-observed{font-size:.78rem}
+@media(max-width:360px){
+ .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person strong{font-size:.69rem}
+ .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{padding:3px;gap:3px}
+ #chsh-lesson-system{padding:5px!important}
 }
 /* Highlight only the tool currently being operated, until its outcome has landed. */
 .chsh[data-lesson-step="alice-measuring"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:first-of-type,
 .chsh[data-lesson-step="alice-pulse"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:first-of-type,
-.chsh[data-lesson-step="bob-measuring"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:last-child,
-.chsh[data-lesson-step="bob-pulse"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:last-child{box-shadow:inset 0 0 0 1px #365d49;border-color:#365d49}
+.chsh[data-lesson-step="bob-measuring"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:last-of-type,
+.chsh[data-lesson-step="bob-pulse"][data-journey-phase="lesson-practice-measuring"] #chsh-journey-pair .chsh-qcard:last-of-type{box-shadow:inset 0 0 0 1px #365d49;border-color:#365d49}
 .chsh-joint-flow{display:block;width:100%;height:auto;max-width:400px;margin:auto}
 .chsh-entangle-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .chsh-entangle-controls[hidden],#chsh-lesson-angle-label[hidden],#chsh-lesson-bob-label[hidden]{display:none}
@@ -1034,17 +1046,23 @@ author_profile: false
    <div id="chsh-lesson-joint"></div>
    <p id="chsh-lesson-expectation"></p>
    <p id="chsh-lesson-practice-prompt" role="status">Each tool shows 50/50. Measure yours first.</p>
-   <div class="chsh-entangle-controls" id="chsh-lesson-controls" hidden>
-    <label class="chsh-lesson-slider" id="chsh-lesson-angle-label" for="chsh-lesson-angle">My measurement angle: <output id="chsh-lesson-angle-value">0°</output><input id="chsh-lesson-angle" type="range" min="0" max="90" step="2.5" value="0" disabled></label>
-    <label class="chsh-lesson-slider" id="chsh-lesson-bob-label" for="chsh-lesson-bob-angle" hidden>Bob's measurement angle: <output id="chsh-lesson-bob-value">0°</output><input id="chsh-lesson-bob-angle" type="range" min="0" max="90" step="2.5" value="0" disabled></label>
-   </div>
-   <button type="button" id="chsh-lesson-measure" class="chsh-journey-action">Measure my qubit</button>
-   <button type="button" id="chsh-lesson-bob-unlock" class="chsh-journey-action secondary" aria-controls="chsh-lesson-bob-label" hidden>Change Bob's measurement angle</button>
-   <p id="chsh-lesson-observed" hidden aria-live="polite"></p>
   </section>
   <div class="chsh-qcard"><div class="chsh-journey-person"><span class="chsh-journey-portrait" aria-hidden="true"><span class="chsh-story-person chsh-story-alice"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span></span><strong>Alice (you)</strong></div><span class="chsh-journey-question">Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
   <span id="chsh-journey-divider">No talking</span>
   <div class="chsh-qcard"><div class="chsh-journey-person"><span class="chsh-journey-portrait" aria-hidden="true"><span class="chsh-story-person chsh-story-bob"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span></span><strong>Bob</strong></div><span class="chsh-journey-question">Question <b id="chsh-journey-y">?</b></span><div id="chsh-journey-bob-tool"></div><span>Answer</span><output id="chsh-journey-b">?</output></div>
+  <section id="chsh-lesson-actions" aria-label="Measure and compare pairs" hidden>
+   <button type="button" id="chsh-lesson-measure" class="chsh-journey-action">Measure my qubit</button>
+   <div class="chsh-entangle-controls" id="chsh-lesson-controls" hidden>
+    <label class="chsh-lesson-slider" id="chsh-lesson-angle-label" for="chsh-lesson-angle">My measurement angle: <output id="chsh-lesson-angle-value">0°</output><input id="chsh-lesson-angle" type="range" min="0" max="90" step="2.5" value="0" disabled></label>
+    <label class="chsh-lesson-slider" id="chsh-lesson-bob-label" for="chsh-lesson-bob-angle" hidden>Bob's measurement angle: <output id="chsh-lesson-bob-value">0°</output><input id="chsh-lesson-bob-angle" type="range" min="0" max="90" step="2.5" value="0" disabled></label>
+   </div>
+   <button type="button" id="chsh-lesson-bob-unlock" class="chsh-journey-action secondary" aria-controls="chsh-lesson-bob-label" hidden>Change Bob's measurement angle</button>
+   <p id="chsh-lesson-observed" hidden aria-live="polite"></p>
+   <div id="chsh-lesson-results" hidden aria-live="polite">
+    <div class="chsh-lesson-samples" id="chsh-lesson-samples"></div>
+    <p id="chsh-lesson-insight" class="chsh-lesson-insight"></p>
+   </div>
+  </section>
  </div>
 
 <section id="chsh-welcome" class="chsh-welcome" aria-label="Game introduction">
@@ -1193,10 +1211,6 @@ author_profile: false
    <button type="button" id="chsh-lesson-start" class="chsh-journey-action">Test our measurement tools</button>
   </div>
   <div id="chsh-lesson-practice" hidden>
-   <div id="chsh-lesson-results" hidden aria-live="polite">
-    <div class="chsh-lesson-samples" id="chsh-lesson-samples"></div>
-    <p id="chsh-lesson-insight" class="chsh-lesson-insight"></p>
-   </div>
    <button type="button" id="chsh-lesson-batch" class="chsh-journey-action secondary" hidden>Measure 8 more pairs</button>
    <button type="button" id="chsh-lesson-next" class="chsh-journey-action" hidden>Plan for the four question pairs</button>
    <details class="chsh-lesson-order"><summary>Does Alice change what Bob sees?</summary><p>No. Bob alone sees 50/50. Knowing Alice's result changes our description of his state, not what he can predict alone. We show Alice first to illustrate the correlation; either player can measure first. No message travels between them.</p></details>
@@ -1611,7 +1625,7 @@ function lessonScreen(screen){
  el("chsh-lesson-intro").hidden=screen!=="intro";
  el("chsh-lesson-single").hidden=screen!=="single";
  el("chsh-lesson-practice").hidden=screen!=="practice";
- el("chsh-lesson-system").hidden=screen!=="practice";
+ el("chsh-lesson-system").hidden=screen!=="practice";el("chsh-lesson-actions").hidden=screen!=="practice";
  if(screen!=="practice")el("chsh-lesson-joint").replaceChildren();
  el("chsh-lesson-plan").hidden=screen!=="plan";
  el("chsh-lesson-skip").hidden=screen==="plan";
@@ -1718,8 +1732,8 @@ function renderLessonTools(angleA,angleB,questionA,questionB,last=null,ready=tru
  el("chsh-journey-divider").textContent=questionA===null?(last?.b!==null&&last?"Alice "+last.a+" · Bob "+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Alice "+last.a+" · Bob next":"One entangled pair"):"Agree on settings";
  el("chsh-journey-pair").setAttribute("aria-label",questionA===null?"Shared quantum system and local measurement tools":"Open practice, both local measurement settings visible");
  if(questionA===null&&questionB===null){
-  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",party:"Alice",measurementAngle:angleA,probability0:.5,bit:last?.a??null,animateOutcome:animateOutcome===true||animateOutcome==="alice",measuring:measuringParty==="alice"});
-  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",party:"Bob",measurementAngle:angleB,probability0:.5,bit:last?.b??null,animateOutcome:animateOutcome===true||animateOutcome==="bob",measuring:measuringParty==="bob"});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",compact:true,party:"Alice",measurementAngle:angleA,probability0:.5,bit:last?.a??null,animateOutcome:animateOutcome===true||animateOutcome==="alice",measuring:measuringParty==="alice"});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",compact:true,party:"Bob",measurementAngle:angleB,probability0:.5,bit:last?.b??null,animateOutcome:animateOutcome===true||animateOutcome==="bob",measuring:measuringParty==="bob"});
   return;
  }
  ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",angle:angleA,bit:last?.a??null,compact:true,inputQubit:ready,probability0:.5,animateOutcome:animateOutcome===true||animateOutcome==="alice"});
@@ -1748,54 +1762,48 @@ function renderLessonSamples(samples){
  const insight=gap===0?"Same basis: always match. A shared coin can do that too.":gap===90?"Opposite labels: always differ.":gap===45?"45° apart: match or differ equally often.":"Changing the relative angle changes the chance of matching.";
  el("chsh-lesson-insight").textContent=insight+" Each local bit is still 50/50.";
 }
-/* Scroll only at the transitions between stages, never during a detector pulse.
-   Prefer the whole pair if it fits; on smaller screens keep the active card visible. */
+/* Entry/re-entry is the only automatic scroll. Keep both local tools and the
+   primary action in place as results appear, and never fight manual scrolling. */
 function lessonViewport(){
  const header=document.querySelector(".masthead"),vv=window.visualViewport;
- return {top:(header?Math.max(0,header.getBoundingClientRect().bottom):0)+8,
-  bottom:Math.min(window.innerHeight,vv?vv.offsetTop+vv.height:window.innerHeight)-8};
-}
-function scrollLessonRange(first,last=first){
- if(!first||!last||!first.getClientRects().length||!last.getClientRects().length)return;
- const {top,bottom}=lessonViewport(),a=first.getBoundingClientRect(),b=last.getBoundingClientRect();
- const end=Math.max(a.bottom,b.bottom),start=Math.min(a.top,b.top);
- if(start>=top&&end<=bottom)return;
- const y=start-top;
- if(Math.abs(y)>1)window.scrollBy({top:y,behavior:"instant"});
-}
-function focusLessonTool(party){
- const pair=el("chsh-journey-pair"),card=el("chsh-journey-"+party+"-tool").closest(".chsh-qcard");
- const {top,bottom}=lessonViewport();
- const target=pair.getBoundingClientRect().height<=bottom-top?pair:card;
- scrollLessonRange(target,target);
-}
-function layoutLessonActions(measured,pending){
- el("chsh-lesson-controls").hidden=!measured||pending;
+ return {top:(header?Math.max(0,header.getBoundingClientRect().bottom):0)+6,
+  bottom:Math.min(window.innerHeight,vv?vv.offsetTop+vv.height:window.innerHeight)-6};
 }
 function focusLessonExperiment(){
- const measure=el("chsh-lesson-measure");
+ const measure=el("chsh-lesson-measure"),heading=el("chsh-lesson-system").querySelector("h2");
  measure.focus({preventScroll:true});
- scrollLessonRange(el("chsh-lesson-system").querySelector("h2"),measure);
+ if(!heading.getClientRects().length||!measure.getClientRects().length)return;
+ const {top,bottom}=lessonViewport(),a=heading.getBoundingClientRect(),b=measure.getBoundingClientRect();
+ if(a.top>=top&&b.bottom<=bottom)return;
+ /* Only align the experiment on explicit chapter entry or return. */
+ window.scrollBy({top:a.top-top,behavior:"instant"});
 }
-function renderLessonSystem(last=null,promptOverride=null){
+let lessonMeasureHadFocus=false;
+function finishLessonMeasurement(){
+ showLessonPractice(false);
+ const measure=el("chsh-lesson-measure");
+ if(lessonMeasureHadFocus&&(document.activeElement===document.body||document.activeElement===measure))measure.focus({preventScroll:true});
+ lessonMeasureHadFocus=false;
+}
+function renderLessonSystem(last=null,promptOverride=null,animateOutcome=false){
  const prob=QTMeasurement.jointProbabilities(lessonAngle,lessonBobAngle);
  const complete=last?.b===0||last?.b===1;
- ChshQvis.renderJointSystem(el("chsh-lesson-joint"),{probabilities:prob,aliceBit:last?.a,bobBit:last?.b});
- el("chsh-lesson-state-label").textContent=complete?"Measured pair: "+last.a+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Given Alice’s "+last.a:"One entangled pair · Alice "+lessonAngle+"° · Bob "+lessonBobAngle+"°";
+ ChshQvis.renderJointSystem(el("chsh-lesson-joint"),{probabilities:prob,aliceBit:last?.a,bobBit:last?.b,animateOutcome});
+ el("chsh-lesson-state-label").textContent=complete?"Measured pair: "+last.a+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Given Alice’s "+last.a:"One entangled pair";
  const match=prob.p00+prob.p11;
  el("chsh-lesson-expectation").textContent="Fresh pairs: "+pct(match,1).replace(/\.0%$/,"%")+" match · "+pct(1-match,1).replace(/\.0%$/,"%")+" differ";
- el("chsh-lesson-practice-prompt").textContent=promptOverride??(complete?"This pair is measured. Try a new pair or change a setting.":last?"Only pairs with Alice’s result remain possible. Bob alone still sees 50/50.":"Each qubit alone has 50/50 chances. Measure yours first.");
+ el("chsh-lesson-practice-prompt").textContent=promptOverride??(complete?"Pair measured. Try again or change a setting.":last?"Alice’s bit is known. Bob alone still sees 50/50.":"Each local chance is 50/50. Measure yours first.");
 }
 function showLessonPractice(focus=true,animateOutcome=false){
  lessonScreen("practice");
- el("chsh-quantum-journey-title").textContent="Explore the correlations";
+ el("chsh-quantum-journey-title").textContent="Next steps";
  const last=lessonPending?{a:lessonPending.a,b:null}:lessonLast;
  const samples=lessonSamples[lessonSettingsKey()];
  root.dataset.lessonStep=lessonPending?"alice-result":lessonLast?"pair-result":"ready";
  renderLessonTools(lessonAngle,lessonBobAngle,null,null,last,!last,animateOutcome);
  renderLessonSystem(last);
  const measured=lessonHasMeasured();
- layoutLessonActions(measured,Boolean(lessonPending));
+ el("chsh-lesson-controls").hidden=!measured;
  el("chsh-lesson-angle").value=lessonAngle;el("chsh-lesson-angle-value").textContent=lessonAngle+"°";
  el("chsh-lesson-angle").disabled=!measured||Boolean(lessonPending);
  el("chsh-lesson-bob-label").hidden=!lessonBobOpen;
@@ -1806,11 +1814,11 @@ function showLessonPractice(focus=true,animateOutcome=false){
  el("chsh-lesson-observed").hidden=!samples?.length;
  const measure=el("chsh-lesson-measure");measure.disabled=false;
  measure.textContent=lessonPending?"Watch Bob measure":lessonLast?"Measure a fresh pair":"Measure my qubit";
- el("chsh-lesson-bob-unlock").hidden=Boolean(lessonPending)||lessonBobOpen||!lessonHasVariedAngle();
- el("chsh-lesson-bob-unlock").disabled=false;
- el("chsh-lesson-batch").hidden=Boolean(lessonPending)||!measured;
- el("chsh-lesson-batch").disabled=false;
- el("chsh-lesson-next").hidden=Boolean(lessonPending)||!lessonHasMeasured();
+ el("chsh-lesson-bob-unlock").hidden=lessonBobOpen||!lessonHasVariedAngle();
+ el("chsh-lesson-bob-unlock").disabled=Boolean(lessonPending);
+ el("chsh-lesson-batch").hidden=!measured;
+ el("chsh-lesson-batch").disabled=Boolean(lessonPending);
+ el("chsh-lesson-next").hidden=!lessonHasMeasured();el("chsh-lesson-next").disabled=Boolean(lessonPending);
  journeyPhase("lesson-practice");
  if(focus)focusLessonExperiment();
 }
@@ -1821,7 +1829,7 @@ el("chsh-lesson-angle").addEventListener("input",()=>{
 });
 el("chsh-lesson-bob-unlock").addEventListener("click",()=>{
  if(root.dataset.journeyPhase!=="lesson-practice"||lessonPending||lessonBobOpen||!lessonHasVariedAngle())return;
- lessonBobOpen=true;showLessonPractice(false);stageFocus("chsh-lesson-bob-angle");
+ lessonBobOpen=true;showLessonPractice(false);el("chsh-lesson-bob-angle").focus({preventScroll:true});
 });
 el("chsh-lesson-bob-angle").addEventListener("input",()=>{
  if(root.dataset.journeyPhase!=="lesson-practice"||lessonPending||!lessonBobOpen)return;
@@ -1831,7 +1839,7 @@ function lockLessonMeasurement(step,label){
  root.dataset.lessonStep=step;
  el("chsh-lesson-angle").disabled=true;el("chsh-lesson-bob-angle").disabled=true;
  const measure=el("chsh-lesson-measure");measure.disabled=true;measure.textContent=label;
- el("chsh-lesson-bob-unlock").hidden=true;el("chsh-lesson-batch").hidden=true;el("chsh-lesson-next").hidden=true;
+ el("chsh-lesson-bob-unlock").disabled=true;el("chsh-lesson-batch").disabled=true;el("chsh-lesson-next").disabled=true;
  journeyPhase("lesson-practice-measuring");
 }
 /* Match the single-qubit flow: 500 ms to the tool, then the 800 ms */
@@ -1839,10 +1847,10 @@ function lockLessonMeasurement(step,label){
 const lessonInputMs=500,lessonOutputMs=1050;
 el("chsh-lesson-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="lesson-practice")return;
+ lessonMeasureHadFocus=document.activeElement===el("chsh-lesson-measure");
  if(lessonPending){
   const pair=lessonPending;
   lockLessonMeasurement("bob-measuring","Bob is measuring…");
-  focusLessonTool("bob");
   renderLessonTools(lessonAngle,lessonBobAngle,null,null,{a:pair.a,b:null},false,false,"bob");
   journeyAfter(()=>{
    /* Commit once the answer is shown, so leaving the chapter during the */
@@ -1851,23 +1859,22 @@ el("chsh-lesson-measure").addEventListener("click",()=>{
    lessonLast=pair;lessonPending=null;
    root.dataset.lessonStep="bob-pulse";
    renderLessonTools(lessonAngle,lessonBobAngle,null,null,pair,false,"bob");
-   el("chsh-journey-divider").textContent="One entangled pair";
-   journeyAfter(()=>showLessonPractice(true),lessonOutputMs);
+   renderLessonSystem(pair,null,true);
+   journeyAfter(finishLessonMeasurement,lessonOutputMs);
   },lessonInputMs);
  }else{
   lessonLast=null;
-  renderLessonSystem(null,"Measuring your qubit. Bob has not measured yet.");
+  renderLessonSystem(null,"Measuring Alice. Bob has not measured yet.");
   /* Single central joint sample: reveal Alice first for teaching, not a physical signal. */
   const pair=QTMeasurement.sampleMeasurement(lessonAngle,lessonBobAngle);
   lockLessonMeasurement("alice-measuring","Measuring my qubit…");
-  focusLessonTool("alice");
   renderLessonTools(lessonAngle,lessonBobAngle,null,null,null,true,false,"alice");
   journeyAfter(()=>{
    lessonPending=pair;
    root.dataset.lessonStep="alice-pulse";
    renderLessonTools(lessonAngle,lessonBobAngle,null,null,{a:pair.a,b:null},false,"alice");
-   el("chsh-journey-divider").textContent="One entangled pair";
-   journeyAfter(()=>showLessonPractice(true),lessonOutputMs);
+   renderLessonSystem({a:pair.a,b:null});
+   journeyAfter(finishLessonMeasurement,lessonOutputMs);
   },lessonInputMs);
  }
 });
@@ -1880,7 +1887,7 @@ el("chsh-lesson-batch").addEventListener("click",()=>{
  const samples=Array.from({length:8},()=>QTMeasurement.sampleMeasurement(angle,bobAngle));
  journeyAfter(()=>{
   (lessonSamples[key]??=[]).push(...samples);
-  lessonLast=samples[samples.length-1];showLessonPractice(true);
+  lessonLast=samples[samples.length-1];showLessonPractice(false);
  },500);
 });
 function basisGap(a,b){
@@ -1935,7 +1942,7 @@ el("chsh-lesson-agree").addEventListener("click",()=>{if(root.dataset.journeyPha
 el("chsh-lesson-skip").addEventListener("click",()=>{if(root.dataset.matchView==="quantum-journey"&&root.dataset.journeyPhase.startsWith("lesson-")){journeySettings={...optimum};prepareJourneyPair();}});
 function prepareJourneyPair(fast=false){
  cancelJourney(true);lessonCompleted=true;
- el("chsh-lesson-system").hidden=true;el("chsh-lesson-joint").replaceChildren();
+ el("chsh-lesson-system").hidden=true;el("chsh-lesson-actions").hidden=true;el("chsh-lesson-joint").replaceChildren();
  el("chsh-quantum-lesson").hidden=true;
  el("chsh-journey-intro").textContent="You and Bob each take one qubit. Each private question selects one of your agreed measurement settings.";
  root.dataset.journeyFast=String(fast);

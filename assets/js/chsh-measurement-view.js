@@ -135,6 +135,43 @@ function buildSingleFlow(panel,kind){
  panel.replaceChildren(svg);
  return {svg,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind};
 }
+function buildCompactLocalFlow(panel){
+ const svg=svgNode(null,"svg","chsh-single-flow chsh-compact-local-flow",{viewBox:"0 0 176 80",width:"100%",height:"auto",role:"img",focusable:"false"});
+ svg.dataset.kind="local";svg.dataset.compact="true";
+ const paths=["M67 37 C82 37 88 15 102 15 H111","M67 37 C82 37 88 59 102 59 H111"];
+ const branchPaths=paths.map((d,bit)=>{
+  const branch=svgNode(svg,"path","chsh-single-flow-branch",{d,fill:"none",stroke:bit?"#648fbd":"#529b7a","stroke-linecap":"round","stroke-width":0});
+  branch.dataset.bit=String(bit);return branch;
+ });
+ svgNode(svg,"path","chsh-single-flow-input",{d:"M28 37 H38",fill:"none",stroke:"#81988b","stroke-width":3,"stroke-linecap":"round"});
+ const state=svgNode(svg,"g","chsh-single-flow-state",{transform:"translate(15 37)"});
+ svgNode(state,"circle","chsh-single-flow-state-circle",{r:13,fill:"#f1f8ee",stroke:"#628775","stroke-width":1.6});
+ for(const cx of [-3,3])svgNode(state,"circle","chsh-single-flow-pair-ring",{cx,cy:0,r:5.5,fill:"none",stroke:"#80659e","stroke-width":1.6});
+ const instrument=svgNode(svg,"g","chsh-single-flow-instrument",{transform:"translate(51 37)"});
+ svgNode(instrument,"rect","chsh-single-flow-casing",{x:-16,y:-17,width:32,height:34,rx:6,fill:"#d9e7dd",stroke:"#597b6a","stroke-width":1.7});
+ svgNode(instrument,"circle","chsh-single-flow-dial",{r:12,fill:"#fcfdf9",stroke:"#819b8c","stroke-width":1});
+ const basis=svgNode(instrument,"g","chsh-single-flow-basis");
+ const axis0=svgNode(basis,"path","chsh-single-flow-axis",{d:"M-9 0 H9",stroke:"#376d5c","stroke-width":2.5,"stroke-linecap":"round",fill:"none"});
+ axis0.dataset.bit="0";
+ const axis1=svgNode(basis,"path","chsh-single-flow-axis",{d:"M0 -9 V9",stroke:"#567ba4","stroke-width":2.2,"stroke-dasharray":"2 1.5","stroke-linecap":"round",fill:"none"});
+ axis1.dataset.bit="1";
+ svgNode(instrument,"circle",null,{r:1.7,fill:"#3e6054",stroke:"#fff","stroke-width":.6});
+ const basisAngle=svgText(svg,"chsh-single-flow-angle",51,75,"",16,800);
+ const stateAngle=svgText(svg,"chsh-single-flow-angle",15,75,"",12,800);
+ const pulseLayer=svgNode(svg,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
+ const detectors=[15,59].map((y,bit)=>{
+  const detector=svgNode(svg,"g","chsh-single-flow-detector",{transform:"translate(118 "+y+")"});
+  detector.dataset.bit=String(bit);
+  svgNode(detector,"rect","chsh-single-flow-detector-box",{x:-10,y:-11,width:20,height:22,rx:4,fill:"#fffcf0",stroke:"#6f9581","stroke-width":1.5});
+  svgText(detector,"chsh-single-flow-detector-bit",0,5,bit,16,900);
+  return detector;
+ });
+ const percents=[15,59].map((y,bit)=>{
+  const label=svgText(svg,"chsh-single-flow-percent",174,y+5,"",17.5,850,"end");label.dataset.bit=String(bit);return label;
+ });
+ panel.replaceChildren(svg);
+ return {svg,stateVector:null,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind:"local",compact:true,paths,inletPath:"M15 37 H51",maxWidth:14,pulseRadius:3.5};
+}
 function rotateSingleFlow(part,angle){
  part.dataset.angle=String(angle);
  part.style.setProperty("--flow-angle",(-angle)+"deg");
@@ -144,13 +181,13 @@ function renderSingleExperiment(panel,options){
  if(!panel)return;
  const o=options||{},p=publicProbability(o.probability0);
  const kind=o.kind==="local"?"local":o.kind==="conditional"?"conditional":"single";
- const local=kind==="local";
+ const local=kind==="local",compact=local&&Boolean(o.compact);
  if((!local&&!Number.isFinite(o.preparedAngle))||!Number.isFinite(o.measurementAngle)||p===null){
   panel.replaceChildren();singleFlows.delete(panel);return;
  }
  let view=singleFlows.get(panel);
- if(!view||panel.firstChild!==view.svg||view.kind!==kind){
-  view=buildSingleFlow(panel,kind);singleFlows.set(panel,view);
+ if(!view||panel.firstChild!==view.svg||view.kind!==kind||Boolean(view.compact)!==compact){
+  view=compact?buildCompactLocalFlow(panel):buildSingleFlow(panel,kind);singleFlows.set(panel,view);
  }
  const bit=(o.bit===0||o.bit===1)?o.bit:null;
  view.svg.dataset.measuring=String(Boolean(o.measuring));
@@ -162,7 +199,7 @@ function renderSingleExperiment(panel,options){
  const chances=[p,1-p];
  chances.forEach((prob,n)=>{
   const branch=view.branchPaths[n];
-  const width=28*prob;
+  const width=(view.maxWidth??28)*prob;
   branch.dataset.zero=String(prob===0);
   branch.dataset.lit=String(bit===n);
   branch.dataset.probability=String(prob);
@@ -177,16 +214,16 @@ function renderSingleExperiment(panel,options){
  const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(local&&o.measuring&&bit===null&&!reduced){
   // A small marker travels from the pair-qubit icon into the same measuring tool.
-  const inlet=svgNode(view.pulseLayer,"circle","chsh-single-flow-inlet-pulse",{r:5.5,fill:"#fff9dd",stroke:"#80659e","stroke-width":1.5,opacity:0});
-  const move=svgNode(inlet,"animateMotion",null,{path:"M34 66 H113",dur:".48s",begin:"indefinite",fill:"freeze"});
+  const inlet=svgNode(view.pulseLayer,"circle","chsh-single-flow-inlet-pulse",{r:view.pulseRadius??5.5,fill:"#fff9dd",stroke:"#80659e","stroke-width":1.5,opacity:0});
+  const move=svgNode(inlet,"animateMotion",null,{path:view.inletPath??"M34 66 H113",dur:".48s",begin:"indefinite",fill:"freeze"});
   const fade=svgNode(inlet,"animate",null,{attributeName:"opacity",values:"1;1;0",keyTimes:"0;.84;1",dur:".48s",begin:"indefinite",fill:"freeze"});
   if(typeof move.beginElement==="function")move.beginElement();
   if(typeof fade.beginElement==="function")fade.beginElement();
  }
  if(bit!==null&&o.animateOutcome!==false&&!reduced){
-  const pulse=svgNode(view.pulseLayer,"circle","chsh-single-flow-pulse",{r:5.5,fill:"#fff9dd",stroke:"#365d49","stroke-width":1.5,opacity:0});
+  const pulse=svgNode(view.pulseLayer,"circle","chsh-single-flow-pulse",{r:view.pulseRadius??5.5,fill:"#fff9dd",stroke:"#365d49","stroke-width":1.5,opacity:0});
   pulse.dataset.bit=String(bit);
-  const move=svgNode(pulse,"animateMotion",null,{path:singlePaths[bit],dur:".8s",begin:"indefinite",fill:"freeze"});
+  const move=svgNode(pulse,"animateMotion",null,{path:(view.paths??singlePaths)[bit],dur:".8s",begin:"indefinite",fill:"freeze"});
   const fade=svgNode(pulse,"animate",null,{attributeName:"opacity",values:"1;1;0",keyTimes:"0;.8;1",dur:".8s",begin:"indefinite",fill:"freeze"});
   if(typeof move.beginElement==="function")move.beginElement();
   if(typeof fade.beginElement==="function")fade.beginElement();
@@ -240,7 +277,8 @@ function buildJointSystem(panel){
   row.percent=svgText(group,"chsh-system-percent",334,row.y+6,"",19,850,"end");
  });
  panel.replaceChildren(svg);
- return {svg,rows};
+ const pulseLayer=svgNode(svg,"g","chsh-system-pulses",{"aria-hidden":"true"});
+ return {svg,rows,pulseLayer};
 }
 function renderJointSystem(panel,options){
  if(!panel)return;
@@ -268,6 +306,17 @@ function renderJointSystem(panel,options){
   row.bits.forEach((badge,j)=>{badge.dataset.lit=String(compatible[i]&&(j===0?alice!==null:bob!==null));});
   row.percent.textContent=pct(probability);
  });
+ view.pulseLayer.replaceChildren();
+ const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(o.animateOutcome&&stage==="complete"&&!reduced){
+  const row=view.rows.find(r=>r.key===String(alice)+String(bob));
+  const pulse=svgNode(view.pulseLayer,"circle","chsh-system-pulse",{r:5.5,fill:"#fff9dd",stroke:"#57446f","stroke-width":1.5,opacity:0});
+  pulse.dataset.pair=row.key;
+  const motion=svgNode(pulse,"animateMotion",null,{path:row.d,dur:".72s",begin:"indefinite",fill:"freeze"});
+  const fade=svgNode(pulse,"animate",null,{attributeName:"opacity",values:"1;1;0",keyTimes:"0;.82;1",dur:".72s",begin:"indefinite",fill:"freeze"});
+  if(typeof motion.beginElement==="function")motion.beginElement();
+  if(typeof fade.beginElement==="function")fade.beginElement();
+ }
  view.svg.setAttribute("aria-label",(stage==="ready"?"Joint outcome probabilities":stage==="alice"?"Joint probabilities given Alice's "+alice:"Measured pair "+alice+bob)+": "+jointKeys.map((key,i)=>key+", "+pct(chances[i])).join("; ")+".");
 }
 function renderPairFlow(panel,probability0){
