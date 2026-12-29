@@ -640,29 +640,27 @@ author_profile: false
 .chsh-story-body{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:43px;height:20px;border:1.5px solid #365743;background:#61916e;border-radius:14px 14px 6px 6px;box-shadow:0 3px #0001}
 .chsh-story-bob .chsh-story-head{background:#c88965;box-shadow:inset 0 5px #392e27}
 .chsh-story-bob .chsh-story-body{background:#7897bd;border-color:#4d688a}
-/* Alice keeps her green character role. Curly honey-brown hair, loose fringe,
-   and a smiling face distinguish her within the existing storybook cast. */
+/* Alice: asymmetric, loose waves behind a visible face and green shoulders. */
 .chsh-story-alice::before{
- content:"";position:absolute;z-index:1;left:0;top:0;width:51px;height:42px;
- border-radius:46% 46% 34% 36%;background:
- radial-gradient(circle at 20% 22%,#b18a53 0 3px, #795635 3.5px 5px,transparent 5.5px),
- radial-gradient(circle at 7% 50%,#936b43 0 3px,#6b482f 3.5px 5px,transparent 5.5px),
- radial-gradient(circle at 14% 77%,#b18a53 0 3px,#795635 3.5px 5px,transparent 5.5px),
- radial-gradient(circle at 88% 26%,#ad8452 0 3px,#795635 3.5px 5px,transparent 5.5px),
- radial-gradient(circle at 95% 53%,#936b43 0 3px,#6b482f 3.5px 5px,transparent 5.5px),
- radial-gradient(circle at 88% 82%,#b18a53 0 3px,#795635 3.5px 5px,transparent 5.5px),
- #906941;
- box-shadow:inset 0 0 0 1px #715035;
+ content:"";position:absolute;z-index:1;left:0;top:0;width:51px;height:44px;
+ border-radius:48% 49% 36% 35%;
+ clip-path:path("M25 1 C15 0 8 5 8 14 C4 18 8 22 6 27 C3 32 8 34 5 39 C4 42 10 43 13 39 C16 35 12 31 16 28 L35 28 C38 32 36 36 39 40 C42 43 46 41 44 37 C41 34 46 31 43 27 C40 23 46 20 43 15 C44 8 36 0 25 1 Z");
+ background:
+ radial-gradient(ellipse 4px 9px at 15% 37%,#c3a16d 0 33%,transparent 58%),
+ radial-gradient(ellipse 3px 9px at 18% 73%,#bf9964 0 37%,transparent 59%),
+ radial-gradient(ellipse 4px 12px at 84% 48%,#c6a26d 0 31%,transparent 55%),
+ radial-gradient(ellipse 3px 7px at 82% 86%,#c6a26d 0 31%,transparent 57%),
+ linear-gradient(105deg,#87633f 8%,#b38b58 38%,#a77d4b 63%,#765337 100%);
 }
 .chsh-story-alice .chsh-story-head{
- z-index:2;top:4px;width:31px;height:32px;border-color:#986c50;box-shadow:none;
+ z-index:2;top:4px;width:30px;height:32px;border-radius:48% 47% 49% 48%;border-color:#986c50;box-shadow:none;
  background:
- radial-gradient(circle at 14% 5%,#ad8452 0 4px,#825c3a 4.5px 6px,transparent 6.5px),
- radial-gradient(circle at 38% 1%,#bd9660 0 4px,#865e3a 4.5px 6.5px,transparent 7px),
- radial-gradient(circle at 64% 6%,#ad8452 0 4px,#795635 4.5px 6px,transparent 6.5px),
- radial-gradient(circle at 88% 8%,#bd9660 0 3.5px,#825c3a 4px 5px,transparent 5.5px),
- radial-gradient(circle at 14% 68%,#df9e89 0 2.6px,transparent 3px),
- radial-gradient(circle at 86% 68%,#df9e89 0 2.6px,transparent 3px),#efc5a7;
+ radial-gradient(ellipse 8px 6px at 8% 1%,#b78c56 0 64%,#956b43 76%,transparent 82%),
+ radial-gradient(ellipse 7px 6px at 36% -2%,#c4a06d 0 61%,#a27849 78%,transparent 85%),
+ radial-gradient(ellipse 7px 5px at 64% 0%,#b58a54 0 67%,#936b42 77%,transparent 87%),
+ radial-gradient(ellipse 5px 7px at 94% 5%,#c09b64 0 65%,#a17848 81%,transparent 88%),
+ radial-gradient(circle at 12% 65%,#df9e89 0 2px,transparent 2.8px),
+ radial-gradient(circle at 88% 65%,#df9e89 0 2px,transparent 2.8px),#efc5a7;
 }
 .chsh-story-alice .chsh-story-head:before{left:6px;top:13px;background:#45392f;box-shadow:11px 0 #45392f}
 .chsh-story-alice .chsh-story-head:after{left:8px;top:20px;width:12px;height:6px;background:#fff8eb;border:1px solid #8d5747;border-radius:2px 2px 8px 8px}
@@ -890,6 +888,10 @@ author_profile: false
 .chsh-single-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 @media(min-width:600px){.chsh-single-controls:has(#chsh-single-prep-label:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 #chsh-single-result{margin:6px 0;padding:5px 8px;font-size:.83rem;line-height:1.25}
+#chsh-single-result .chsh-single-last{display:block;font-weight:800;margin-bottom:4px;color:var(--bit-dark)}
+#chsh-single-result .chsh-single-observed{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline}
+#chsh-single-result .chsh-single-count{display:inline-block;font-weight:800;white-space:nowrap;color:var(--bit-dark);font-variant-numeric:tabular-nums}
+
 #chsh-single-insight{font-size:.83rem;line-height:1.3;margin:4px 0;color:#4b5e52}
 .chsh-single-followup{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 .chsh-single-followup button{flex:1;min-width:125px}
@@ -1626,8 +1628,20 @@ function showSinglePractice(focus=true,animateOutcome=false){
  const result=el("chsh-single-result"),counts=singleSamples[singleSettingsKey()]||[0,0],total=counts[0]+counts[1];
  result.hidden=total===0;
  result.dataset.count=String(total);result.dataset.zero=String(counts[0]);result.dataset.one=String(counts[1]);
- if(total)result.textContent=(singleLast===null?"":"Detector "+singleLast+" lit up. ")+"Observed ("+total+" "+(total===1?"qubit":"qubits")+"): 0: "+counts[0]+" · 1: "+counts[1]+".";
- else result.textContent="";
+ result.replaceChildren();
+ if(total){
+  if(singleLast!==null){
+   const last=document.createElement("span");last.className="chsh-single-last";last.dataset.bit=String(singleLast);
+   last.textContent="Detector "+singleLast+" lit up.";result.append(last,document.createTextNode(" "));
+  }
+  const observed=document.createElement("span");observed.className="chsh-single-observed";
+  const label=document.createElement("span");label.textContent="Observed ("+total+" "+(total===1?"qubit":"qubits")+"):";observed.append(label,document.createTextNode(" "));
+  counts.forEach((count,bit)=>{
+   const value=document.createElement("span");value.className="chsh-single-count";value.dataset.bit=String(bit);
+   value.textContent=bit+": "+count;observed.append(value,document.createTextNode(" "));
+  });
+  result.append(observed);
+ }
  const insight=el("chsh-single-insight");insight.hidden=!singleMeasured;
  insight.textContent=singleInsight();
  const unlock=el("chsh-single-unlock");unlock.hidden=!singleMeasured||singlePrepOpen;unlock.disabled=false;
