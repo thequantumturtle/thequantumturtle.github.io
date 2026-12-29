@@ -1602,8 +1602,7 @@ function renderLessonSamples(samples){
 }
 function focusLessonExperiment(){
  stageFocus("chsh-lesson-measure");
- // The explanatory state and the next action must remain together even
- // when the full two-instrument stage is taller than a small viewport.
+ /* Keep the state view and action together on short screens. */
  const panel=el("chsh-lesson-conditional").closest(".chsh-conditional-view");
  const header=document.querySelector(".masthead");
  const top=header?Math.max(0,header.getBoundingClientRect().bottom)+8:8;
@@ -1664,7 +1663,7 @@ el("chsh-lesson-measure").addEventListener("click",()=>{
   renderLessonTools(lessonAngle,0,null,null,null,true);
   ChshQvis.renderConditionalState(el("chsh-lesson-conditional"),{basisAngle:0});
   el("chsh-lesson-practice-prompt").textContent="Measuring your qubit. Bob has not measured yet.";
-  // Single central joint sample: reveal Alice first for teaching, not a physical signal.
+  /* Single central joint sample: reveal Alice first for teaching, not a physical signal. */
   const pair=QTMeasurement.sampleMeasurement(lessonAngle,0);
   lockLessonMeasurement("alice-measuring","Measuring my qubit…");
   journeyAfter(()=>{lessonPending=pair;showLessonPractice(true,"alice");},500);
