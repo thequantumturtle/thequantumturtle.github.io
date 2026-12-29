@@ -1757,8 +1757,8 @@ function layoutLessonActions(measured,pending){
  const measure=el("chsh-lesson-measure"),controls=el("chsh-lesson-controls");
  const conditional=el("chsh-lesson-conditional").closest(".chsh-conditional-view");
  const results=el("chsh-lesson-results");
- // After a pair, place both angle sliders beside the next measurement action.
- // During the conditional prediction the action sits directly under the prediction.
+ /* After a pair, place both angle sliders beside the next measurement action. */
+ /* During the conditional prediction the action sits directly under the prediction. */
  if(results.nextElementSibling!==controls)results.after(controls);
  const anchor=measured&&!pending?controls:conditional;
  if(anchor.nextElementSibling!==measure)anchor.after(measure);
@@ -1771,7 +1771,7 @@ function focusLessonExperiment(){
  measure.focus({preventScroll:true});
  if(lessonPending){scrollLessonRange(conditional,measure);return;}
  if(lessonHasMeasured()){
-  // Show the paired results and the next angle/measure controls together if possible.
+  /* Show the paired results and the next angle/measure controls together if possible. */
   scrollLessonRange(results.hidden?controls:results,measure);
   return;
  }
@@ -1830,8 +1830,8 @@ function lockLessonMeasurement(step,label){
  el("chsh-lesson-bob-unlock").hidden=true;el("chsh-lesson-batch").hidden=true;el("chsh-lesson-next").hidden=true;
  journeyPhase("lesson-practice-measuring");
 }
-// Match the single-qubit flow: 500 ms to the tool, then the 800 ms
-// branch pulse plus a brief hold on the lit detector. Reduced motion skips both waits.
+/* Match the single-qubit flow: 500 ms to the tool, then the 800 ms */
+/* branch pulse plus a brief hold on the lit detector. Reduced motion skips both waits. */
 const lessonInputMs=500,lessonOutputMs=1050;
 el("chsh-lesson-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="lesson-practice")return;
@@ -1841,8 +1841,8 @@ el("chsh-lesson-measure").addEventListener("click",()=>{
   focusLessonTool("bob");
   renderLessonTools(lessonAngle,lessonBobAngle,null,null,{a:pair.a,b:null},false,false,"bob");
   journeyAfter(()=>{
-   // Commit once the answer is shown, so leaving the chapter during the
-   // outcome animation never loses a revealed result or samples it twice.
+   /* Commit once the answer is shown, so leaving the chapter during the */
+   /* outcome animation never loses a revealed result or samples it twice. */
    (lessonSamples[lessonSettingsKey()]??=[]).push(pair);
    lessonLast=pair;lessonPending=null;
    root.dataset.lessonStep="bob-pulse";
@@ -1854,7 +1854,7 @@ el("chsh-lesson-measure").addEventListener("click",()=>{
   lessonLast=null;
   ChshQvis.renderConditionalState(el("chsh-lesson-conditional"),{basisAngle:lessonBobAngle});
   el("chsh-lesson-practice-prompt").textContent="Measuring your qubit. Bob has not measured yet.";
-  // Single central joint sample: reveal Alice first for teaching, not a physical signal.
+  /* Single central joint sample: reveal Alice first for teaching, not a physical signal. */
   const pair=QTMeasurement.sampleMeasurement(lessonAngle,lessonBobAngle);
   lockLessonMeasurement("alice-measuring","Measuring my qubit…");
   focusLessonTool("alice");
