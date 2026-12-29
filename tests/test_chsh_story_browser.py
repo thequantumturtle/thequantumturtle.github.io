@@ -774,17 +774,29 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit=true]").count()==2
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         snap(page,f"{width}-pair-and-controls")
-    # Deliberately scroll below the graph, then measure via keyboard/programmatic
-    # activation; the application must not pull the viewport back to the plot.
-    page.set_viewport_size({"width":390,"height":600})
-    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-measure').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-15)""")
+    # Deliberately scroll below the graph; click the actual onscreen button
+    # instead of a locator action (which is allowed to scroll on our behalf).
+    # Keep the current small viewport, avoiding resize-induced native scrolling.
+    page.evaluate("""() => {
+        const b=document.querySelector('#chsh-lesson-measure').getBoundingClientRect();
+        const header=document.querySelector('.masthead').getBoundingClientRect().bottom;
+        const desired=scrollY+b.top-header-18;
+        const max=document.documentElement.scrollHeight-innerHeight-16;
+        window.scrollTo({top:Math.min(desired,max),behavior:"instant"});
+    }""")
+    page.wait_for_timeout(100)
     manual_scroll=page.evaluate("scrollY")
-    page.locator("#chsh-lesson-measure").click()
+    def click_without_scroll():
+        box=page.locator("#chsh-lesson-measure").bounding_box()
+        center=(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+        assert page.evaluate("([x,y])=>Boolean(document.elementFromPoint(x,y)?.closest('#chsh-lesson-measure'))",center),box
+        page.mouse.click(*center)
+    click_without_scroll()
     page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
-    assert abs(page.evaluate("scrollY")-manual_scroll)<=1
-    page.locator("#chsh-lesson-measure").click()
+    assert abs(page.evaluate("scrollY")-manual_scroll)<=1,(manual_scroll,page.evaluate("scrollY"))
+    click_without_scroll()
     page.locator("#chsh[data-lesson-step=pair-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
-    assert abs(page.evaluate("scrollY")-manual_scroll)<=1
+    assert abs(page.evaluate("scrollY")-manual_scroll)<=1,(manual_scroll,page.evaluate("scrollY"))
     # Leaving after the first detector lights preserves the disclosed answer.
     page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-lesson-measure").click()
