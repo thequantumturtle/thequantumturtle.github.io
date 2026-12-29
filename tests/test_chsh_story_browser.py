@@ -110,6 +110,12 @@ with sync_playwright() as pw:
         assert flow.locator(".chsh-single-flow-percent").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).fill)")==["rgb(18, 86, 88)","rgb(108, 49, 86)"]
         assert page.locator("#chsh-journey-pair .chsh-story-alice").count()==1
         assert page.locator("#chsh-journey-pair .chsh-story-alice").evaluate("(el)=>getComputedStyle(el,'::before').backgroundImage.includes('radial-gradient')")
+        assert page.locator("#chsh-journey-pair .chsh-story-alice").evaluate("(el)=>getComputedStyle(el,'::before').clipPath.startsWith('path(')")
+        # Actual SVG text boxes must not touch, including on the narrowest phone.
+        first_line=[flow.locator(".chsh-single-flow-title").nth(i).bounding_box() for i in (0,2,4)]
+        for left,right in zip(first_line,first_line[1:]):
+            assert right["x"]-left["x"]-left["width"]>=3, (width,first_line)
+
 
         assert flow.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         assert flow.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
@@ -289,6 +295,9 @@ with sync_playwright() as pw:
             measure.tap()
         page.wait_for_function("(n)=>document.querySelector('#chsh-single-result').dataset.count===String(n)",arg=count)
         assert "Detector 1" in result.inner_text()
+        assert result.locator(".chsh-single-last[data-bit='1']").count()==1
+        assert result.locator(".chsh-single-count").all_text_contents()==["0: 0","1: "+str(count)]
+        assert result.locator(".chsh-single-count").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).color)")==["rgb(18, 86, 88)","rgb(108, 49, 86)"]
         assert result.get_attribute("data-zero")=="0"
         assert result.get_attribute("data-one")==str(count)
         assert measure.inner_text()=="Measure a fresh qubit"
