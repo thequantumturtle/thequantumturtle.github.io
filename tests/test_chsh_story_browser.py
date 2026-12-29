@@ -232,7 +232,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-measure").is_disabled()
     assert page.locator("#chsh-journey-y").text_content()=="?"
     assert page.locator("#chsh-journey-b").text_content()=="?"
-    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==0
+    assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==0
     assert page.locator(".chsh-journey-input").first.evaluate("(el)=>getComputedStyle(el).animationName")=="chsh-qubit-enter"
     snap(page,"390-quantum-measuring")
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
@@ -443,6 +443,9 @@ with sync_playwright() as pw:
         if angle==90: assert page.locator("#chsh-lesson-samples [data-match='false']").count()==1
         assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
         assert page.locator("#chsh-lesson-angle").is_visible()
+        assert page.locator("#chsh-lesson-measure").evaluate("(el)=>el.previousElementSibling.id==='chsh-lesson-controls'")
+        assert "Alice " in page.locator("#chsh-journey-divider").inner_text()
+        fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-results")
         assert page.locator("#chsh-lesson-bob-angle").is_hidden()
         assert page.locator("#chsh-lesson-bob-unlock").is_hidden()==(angle==0)
         snap(page,f"390-lesson-{angle}")
@@ -648,7 +651,7 @@ with sync_playwright() as pw:
     page.locator('[data-chapter="quantum"]').click()
     assert page.locator("#chsh-lesson-results").is_hidden()
     assert page.locator("#chsh-lesson-measure").is_enabled()
-    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==0
+    assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==0
     page.locator("#chsh-lesson-measure").click()
     page.locator("#chsh-lesson-conditional [data-conditioned='true']").wait_for(state="visible")
     alice=page.locator("#chsh-journey-a").text_content()
@@ -664,6 +667,72 @@ with sync_playwright() as pw:
     page.locator("#chsh-lesson-measure").click()
     page.locator("#chsh-lesson-results").wait_for(state="visible")
     assert page.locator("#chsh-lesson-samples .chsh-lesson-sample").count()==1
+    # Normal-motion playtest at actual phone-sized viewports: the input and
+    # output are visible before the next panel is revealed or focused.
+    def tool_visible(party):
+        box=page.locator(f"#chsh-journey-{party}-tool").bounding_box()
+        header=page.locator(".masthead").bounding_box()
+        viewport=page.viewport_size
+        assert box["y"]>=header["y"]+header["height"]-2,(party,box,header)
+        assert box["y"]+box["height"]<=viewport["height"]+2,(party,box,viewport)
+    for width,height in ((390,844),(320,568)):
+        page.set_viewport_size({"width":width,"height":height})
+        measure=page.locator("#chsh-lesson-measure")
+        measure.click()
+        page.locator("#chsh[data-lesson-step=alice-measuring]").wait_for(state="attached")
+        alice_flow=page.locator("#chsh-journey-alice-tool .chsh-single-flow")
+        bob_flow=page.locator("#chsh-journey-bob-tool .chsh-single-flow")
+        assert alice_flow.get_attribute("data-measuring")=="true"
+        assert alice_flow.locator(".chsh-single-flow-inlet-pulse").count()==1
+        assert bob_flow.get_attribute("data-measuring")=="false"
+        tool_visible("alice")
+        page.locator("#chsh[data-lesson-step=alice-pulse]").wait_for(state="attached")
+        assert measure.is_disabled()
+        assert page.locator("#chsh-lesson-conditional [data-conditioned=false]").count()==1
+        assert bob_flow.locator(".chsh-single-flow-detector[data-lit=true]").count()==0
+        assert alice_flow.locator(".chsh-single-flow-pulse animateMotion").count()==1
+        tool_visible("alice")
+        page.wait_for_timeout(260)
+        tool_visible("alice")
+        snap(page,f"{width}-alice-pipeline")
+        page.locator("#chsh-lesson-conditional [data-conditioned=true]").wait_for(state="visible")
+        assert measure.is_enabled()
+        fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-conditional")
+        measure.click()
+        page.locator("#chsh[data-lesson-step=bob-measuring]").wait_for(state="attached")
+        assert bob_flow.get_attribute("data-measuring")=="true"
+        assert bob_flow.locator(".chsh-single-flow-inlet-pulse").count()==1
+        assert alice_flow.get_attribute("data-measuring")=="false"
+        tool_visible("bob")
+        page.locator("#chsh[data-lesson-step=bob-pulse]").wait_for(state="attached")
+        assert measure.is_disabled()
+        assert bob_flow.locator(".chsh-single-flow-pulse animateMotion").count()==1
+        assert alice_flow.locator(".chsh-single-flow-pulse").count()==0
+        tool_visible("bob")
+        page.wait_for_timeout(260)
+        tool_visible("bob")
+        snap(page,f"{width}-bob-pipeline")
+        page.locator("#chsh[data-lesson-step=pair-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
+        assert measure.is_enabled()
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit=true]").count()==2
+        fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-results")
+        snap(page,f"{width}-pair-and-controls")
+    # Leaving after the first detector lights preserves the disclosed answer.
+    page.set_viewport_size({"width":390,"height":844})
+    page.locator("#chsh-lesson-measure").click()
+    page.locator("#chsh[data-lesson-step=alice-pulse]").wait_for(state="attached")
+    alice=page.locator("#chsh-journey-a").text_content()
+    page.evaluate("document.querySelector('[data-chapter=intro]').click()")
+    page.locator('[data-chapter="quantum"]').click()
+    assert page.locator("#chsh-journey-a").text_content()==alice
+    assert page.locator("#chsh-journey-b").text_content()=="?"
+    page.locator("#chsh-lesson-measure").click()
+    page.locator("#chsh[data-lesson-step=bob-pulse]").wait_for(state="attached")
+    answer=page.locator("#chsh-journey-b").text_content()
+    page.evaluate("document.querySelector('[data-chapter=intro]').click()")
+    page.locator('[data-chapter="quantum"]').click()
+    assert page.locator("#chsh-journey-b").text_content()==answer
+    assert "of 4 matched" in page.locator("#chsh-lesson-observed").inner_text()
     page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
