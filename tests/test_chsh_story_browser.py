@@ -40,7 +40,7 @@ def tap_measure(page):
     page.touchscreen.tap(box["x"]+box["width"]/2, box["y"]+box["height"]/2)
 
 def align_experiment(page):
-    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+    page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6,behavior:'instant'})""")
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
@@ -395,6 +395,7 @@ with sync_playwright() as pw:
     fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
     for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
         page.set_viewport_size({"width":width,"height":height})
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
         for party in ("alice","bob"):
             local=page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow")
             assert local.is_visible()
@@ -403,17 +404,17 @@ with sync_playwright() as pw:
             assert local.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         # Simulate intentional scrolling to the experiment after a viewport resize.
-        page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+        page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6,behavior:'instant'})""")
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         cards=page.locator("#chsh-journey-pair > .chsh-qcard")
-        left,right=cards.nth(0).bounding_box(),cards.nth(1).bounding_box()
-        assert abs(left["y"]-right["y"])<=1 and left["x"]+left["width"]<=right["x"]+1
-        assert left["y"]>=0 and right["y"]+right["height"]<=height+2
+        left,right=cards.evaluate_all("(els)=>els.map(el=>el.getBoundingClientRect().toJSON())")
+        assert abs(left["y"]-right["y"])<=1 and left["x"]+left["width"]<=right["x"]+1,(width,left,right)
+        assert left["y"]>=0 and right["y"]+right["height"]<=height+2,(width,left,right)
         assert page.locator("#chsh-lesson-joint .chsh-system-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         snap(page,f"{width}-entangled-joint-flow")
         snap(page,f"{width}-entangled-local-flow")
     page.set_viewport_size({"width":390,"height":844})
-    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+    page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6,behavior:'instant'})""")
     snap(page,"390-before-conditioning")
     for index,(angle,expected,conditional) in enumerate((
         (0,"100%",["Bob 0: 100%","Bob 1: 0%"]),
@@ -718,7 +719,7 @@ with sync_playwright() as pw:
     for width,height in ((390,844),(320,568)):
         page.set_viewport_size({"width":width,"height":height})
         measure=page.locator("#chsh-lesson-measure")
-        page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+        page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6,behavior:'instant'})""")
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         before=page.evaluate("scrollY")
         action_y=measure.bounding_box()["y"]

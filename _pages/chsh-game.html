@@ -950,6 +950,8 @@ author_profile: false
 html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-practice"]){overflow-anchor:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:760px;overflow-anchor:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:3px 4px;gap:0}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair>.chsh-qcard:first-of-type{grid-area:2 / 1}
+.chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair>.chsh-qcard:last-of-type{grid-area:2 / 2}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:1px;min-height:26px;gap:3px}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-portrait{width:26px;height:24px;flex:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-portrait .chsh-story-person{transform:scale(.52)}
