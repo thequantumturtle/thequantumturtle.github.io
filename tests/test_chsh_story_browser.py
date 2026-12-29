@@ -100,10 +100,13 @@ with sync_playwright() as pw:
         page.locator("#chsh-finale-quantum").click()
         fit(page,"#chsh-single-angle",rule=False,scene="#chsh-journey-pair")
         fit(page,"#chsh-single-measure",rule=False,scene="#chsh-journey-pair")
-        labels=page.locator("#chsh-journey-alice-tool .chsh-qvis-channel-labels")
-        assert labels.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 12
-        assert labels.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
-        assert page.locator(".chsh-single-state-dial").is_visible()
+        flow=page.locator("#chsh-journey-alice-tool .chsh-single-flow")
+        assert flow.is_visible()
+        assert flow.locator(".chsh-single-flow-state-vector").count()==1
+        assert flow.locator(".chsh-single-flow-percent").all_text_contents()==["100%","0%"]
+        assert flow.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
+        assert flow.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        assert page.locator("#chsh-single-prep-label").is_hidden()
         snap(page,f"{width}-single-qubit-lesson")
         page.locator("#chsh-lesson-skip").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
@@ -119,7 +122,7 @@ with sync_playwright() as pw:
         assert page.evaluate("window.journeyRandomCalls") == 2
         assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
         assert page.locator("#chsh-journey-bob-tool .chsh-qvis-channels").count()==0
-        assert page.locator("#chsh-journey-pair .chsh-single-source").is_hidden()
+        assert page.locator("#chsh-journey-pair .chsh-single-flow").count()==0
         assert page.locator("#chsh-journey-y").inner_text()=="?"
         assert page.locator("#chsh-journey-pair .chsh-story-person:visible").count()==2
         assert page.locator("#chsh-journey-pair .chsh-journey-input:visible").count()==2
@@ -249,14 +252,25 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-welcome").is_hidden()
     fit(page,"#chsh-single-angle",rule=False,scene="#chsh-journey-pair")
     snap(page,"390-direct-quantum-navigation")
-    for angle,labels in ((0,["0: 100%","1: 0%"]),(22.5,["0: 85.4%","1: 14.6%"]),(45,["0: 50%","1: 50%"]),(90,["0: 0%","1: 100%"])):
+    flow=page.locator("#chsh-journey-alice-tool .chsh-single-flow")
+    page.evaluate("window.originalSingleFlow=document.querySelector('.chsh-single-flow')")
+    for angle,labels in ((0,["100%","0%"]),(22.5,["85.4%","14.6%"]),(45,["50%","50%"]),(90,["0%","100%"])):
         page.locator("#chsh-single-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
-        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel-labels span").all_inner_texts()==labels
+        assert flow.locator(".chsh-single-flow-percent").all_text_contents()==labels
+        assert page.evaluate("window.originalSingleFlow===document.querySelector('.chsh-single-flow')")
+        branches=flow.locator(".chsh-single-flow-branch")
+        assert branches.count()==2
+        widths=[float(b.get_attribute("stroke-width")) for b in branches.all()]
+        assert abs(sum(widths)-28)<1e-8
+        assert abs(widths[0]-28*float(labels[0][:-1])/100)<.02
+        for bit in (0,1):
+            label=flow.locator(f".chsh-single-flow-percent[data-bit='{bit}']").bounding_box()
+            detector=flow.locator(f".chsh-single-flow-detector[data-bit='{bit}'] .chsh-single-flow-detector-box").bounding_box()
+            assert label["x"]+label["width"]<=flow.bounding_box()["x"]+flow.bounding_box()["width"]+1
+            assert label["x"]>=detector["x"]+detector["width"]-2, (angle,bit,label,detector)
         snap(page,f"390-single-basis-{angle}")
-    # The input state is visual, and predicted probabilities are readable.
-    assert page.locator(".chsh-single-state-dial").is_visible()
-    assert "Same starting state" in page.locator(".chsh-single-source").inner_text()
-    assert page.locator(".chsh-single-chance-label").inner_text()=="Expected chances"
+    assert flow.locator(".chsh-single-flow-state-vector").get_attribute("data-angle")=="0"
+    assert page.locator("#chsh-single-prep-label").is_hidden()
     measure=page.locator("#chsh-single-measure")
     result=page.locator("#chsh-single-result")
     button_y=measure.bounding_box()["y"]
@@ -275,8 +289,8 @@ with sync_playwright() as pw:
         if count==2:
             assert measure.evaluate("(el)=>document.activeElement===el")
         assert abs(measure.bounding_box()["y"]-button_y)<=2, "Repeat action moved after measurement"
-        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel[data-bit='1'][data-lit='true']").count()==1
-    assert page.locator("#chsh-journey-alice-tool .chsh-qvis-pulse").count()==1
+        assert flow.locator(".chsh-single-flow-detector[data-bit='1'][data-lit='true']").count()==1
+    assert flow.locator(".chsh-single-flow-pulse").count()==0 # reduce-motion omits the pulse
     assert "secondary" not in (measure.get_attribute("class") or "")
     snap(page,"390-repeated-single-measurements")
     # Samples are grouped by angle and retained when revisiting that angle.
@@ -289,6 +303,40 @@ with sync_playwright() as pw:
     page.locator("#chsh-single-angle").evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     assert result.get_attribute("data-count")=="3"
     assert result.get_attribute("data-one")=="3"
+    # Preparation is progressively unlocked; relative angles govern probabilities.
+    page.locator("#chsh-single-unlock").tap()
+    assert page.locator("#chsh-single-prep").is_visible()
+    assert "measurement basis" in page.locator("#chsh-single-prompt").inner_text()
+    prep=page.locator("#chsh-single-prep")
+    prep.evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert flow.locator(".chsh-single-flow-state-vector").get_attribute("data-angle")=="90"
+    assert flow.locator(".chsh-single-flow-percent").all_text_contents()==["100%","0%"]
+    assert result.is_hidden()
+    page.emulate_media(reduced_motion="no-preference")
+    measure.tap()
+    page.wait_for_function("document.querySelector('#chsh-single-result').dataset.count==='1'")
+    assert result.get_attribute("data-zero")=="1"
+    assert flow.locator(".chsh-single-flow-pulse[data-bit='0'] animateMotion").count()==1
+    page.wait_for_timeout(280)
+    snap(page,"390-single-sampled-channel")
+    page.emulate_media(reduced_motion="reduce")
+    for prepared,angle,labels in ((45,45,["100%","0%"]),(0,22.5,["85.4%","14.6%"]),(45,67.5,["85.4%","14.6%"]),(45,0,["50%","50%"])):
+        prep.evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",prepared)
+        page.locator("#chsh-single-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
+        assert flow.locator(".chsh-single-flow-percent").all_text_contents()==labels
+        assert flow.locator(".chsh-single-flow-state-vector").get_attribute("data-angle")==str(prepared)
+        assert flow.locator(".chsh-single-flow-basis").get_attribute("data-angle")==str(angle)
+        assert page.evaluate("window.originalSingleFlow===document.querySelector('.chsh-single-flow')")
+    snap(page,"390-single-explore-both-settings")
+    # Retain both settings and sample counts over chapter navigation.
+    page.locator('[data-chapter="intro"]').tap()
+    page.locator('[data-chapter="quantum"]').tap()
+    assert page.locator("#chsh-single-prep").input_value()=="45"
+    assert page.locator("#chsh-single-angle").input_value()=="0"
+    assert flow.locator(".chsh-single-flow-percent").all_text_contents()==["50%","50%"]
+    page.set_viewport_size({"width":320,"height":568})
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-single-next").tap()
     assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
     fit(page,"#chsh-lesson-start",rule=False)
@@ -307,7 +355,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-pair").is_visible()
     assert page.locator("#chsh-goal-ribbon").is_hidden()
     assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==2
-    assert page.locator("#chsh-journey-pair .chsh-single-source").is_hidden()
+    assert page.locator("#chsh-journey-pair .chsh-single-flow").count()==0
     assert page.locator("#chsh-lesson-next").is_hidden()
     assert page.locator("#chsh-lesson-conditional [data-conditioned='false']").is_visible()
     fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-conditional")
