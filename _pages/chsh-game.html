@@ -947,6 +947,7 @@ author_profile: false
 }
 
 /* One stable experiment surface: joint graph, two compact local tools, then controls. */
+html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-practice"]){overflow-anchor:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:760px;overflow-anchor:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:3px 4px;gap:0}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:1px;min-height:26px;gap:3px}
@@ -957,6 +958,7 @@ author_profile: false
 .chsh[data-journey-phase^="lesson-practice"] #chsh-journey-divider{display:none}
 .chsh[data-journey-phase^="lesson-practice"] #chsh-lesson-actions:not([hidden]){display:block;grid-column:1/-1;grid-row:3;background:#f8f2e3;border:1px solid #bbab8d;border-radius:10px;text-align:left;padding:5px 7px;min-width:0}
 #chsh-lesson-measure{margin:0 0 3px}
+#chsh-lesson-measure[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 #chsh-lesson-actions .chsh-lesson-slider{line-height:1.1;font-size:.8rem}
 #chsh-lesson-actions .chsh-lesson-slider input{height:44px}
 #chsh-lesson-actions #chsh-lesson-results{margin-top:4px}
@@ -1778,12 +1780,8 @@ function focusLessonExperiment(){
  /* Only align the experiment on explicit chapter entry or return. */
  window.scrollBy({top:a.top-top,behavior:"instant"});
 }
-let lessonMeasureHadFocus=false;
 function finishLessonMeasurement(){
  showLessonPractice(false);
- const measure=el("chsh-lesson-measure");
- if(lessonMeasureHadFocus&&(document.activeElement===document.body||document.activeElement===measure))measure.focus({preventScroll:true});
- lessonMeasureHadFocus=false;
 }
 function renderLessonSystem(last=null,promptOverride=null,animateOutcome=false){
  const prob=QTMeasurement.jointProbabilities(lessonAngle,lessonBobAngle);
@@ -1812,7 +1810,7 @@ function showLessonPractice(focus=true,animateOutcome=false){
  el("chsh-lesson-results").hidden=!samples?.length;
  if(samples?.length)renderLessonSamples(samples);
  el("chsh-lesson-observed").hidden=!samples?.length;
- const measure=el("chsh-lesson-measure");measure.disabled=false;
+ const measure=el("chsh-lesson-measure");measure.setAttribute("aria-disabled","false");
  measure.textContent=lessonPending?"Watch Bob measure":lessonLast?"Measure a fresh pair":"Measure my qubit";
  el("chsh-lesson-bob-unlock").hidden=lessonBobOpen||!lessonHasVariedAngle();
  el("chsh-lesson-bob-unlock").disabled=Boolean(lessonPending);
@@ -1838,7 +1836,7 @@ el("chsh-lesson-bob-angle").addEventListener("input",()=>{
 function lockLessonMeasurement(step,label){
  root.dataset.lessonStep=step;
  el("chsh-lesson-angle").disabled=true;el("chsh-lesson-bob-angle").disabled=true;
- const measure=el("chsh-lesson-measure");measure.disabled=true;measure.textContent=label;
+ const measure=el("chsh-lesson-measure");measure.setAttribute("aria-disabled","true");measure.textContent=label;
  el("chsh-lesson-bob-unlock").disabled=true;el("chsh-lesson-batch").disabled=true;el("chsh-lesson-next").disabled=true;
  journeyPhase("lesson-practice-measuring");
 }
@@ -1847,7 +1845,6 @@ function lockLessonMeasurement(step,label){
 const lessonInputMs=500,lessonOutputMs=1050;
 el("chsh-lesson-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="lesson-practice")return;
- lessonMeasureHadFocus=document.activeElement===el("chsh-lesson-measure");
  if(lessonPending){
   const pair=lessonPending;
   lockLessonMeasurement("bob-measuring","Bob is measuring…");

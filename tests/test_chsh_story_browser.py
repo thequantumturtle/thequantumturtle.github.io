@@ -31,6 +31,17 @@ def fit(page, action, *, rule=True, scene="#chsh-story"):
     assert details["action"]["height"] >= 44, details
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
 
+def tap_measure(page):
+    button=page.locator("#chsh-lesson-measure")
+    box=button.bounding_box()
+    header=page.locator(".masthead").bounding_box()
+    assert box["y"]>=header["y"]+header["height"]-2 and box["y"]+box["height"]<=page.viewport_size["height"]+2,(box,header)
+    assert button.is_enabled()
+    page.touchscreen.tap(box["x"]+box["width"]/2, box["y"]+box["height"]/2)
+
+def align_experiment(page):
+    page.evaluate("""() => window.scrollBy(0,document.querySelector('#chsh-lesson-system').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-6)""")
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     for width,height in ((390,844),(430,932),(768,1024),(1280,900),(320,568)):
@@ -422,8 +433,11 @@ with sync_playwright() as pw:
         assert abs(initial[0]-initial[3])<1e-10 and abs(initial[1]-initial[2])<1e-10
         for party in ("alice","bob"):
             assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
-        page.locator("#chsh-lesson-measure").tap()
+        align_experiment(page)
+        before_scroll=page.evaluate("scrollY")
+        tap_measure(page)
         page.locator("#chsh[data-lesson-step=alice-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
+        assert abs(page.evaluate("scrollY")-before_scroll)<=1
         assert page.locator("#chsh-lesson-measure").inner_text()=="Watch Bob measure"
         assert page.locator("#chsh-lesson-angle").is_disabled()
         assert page.locator("#chsh-journey-a").text_content()==str(index%2)
@@ -449,10 +463,14 @@ with sync_playwright() as pw:
             fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
             snap(page,"320-conditional-state")
             page.set_viewport_size({"width":390,"height":844})
+            align_experiment(page)
             assert page.locator("#chsh-journey-a").text_content()=="1"
             assert page.locator("#chsh-journey-b").text_content()=="?"
             assert len(page.evaluate("window.lessonDraws"))==2
-        page.locator("#chsh-lesson-measure").tap()
+        before_scroll=page.evaluate("scrollY")
+        tap_measure(page)
+        page.locator("#chsh[data-lesson-step=pair-result][data-journey-phase=lesson-practice]").wait_for(state="attached")
+        assert abs(page.evaluate("scrollY")-before_scroll)<=1
         page.locator("#chsh-lesson-results").wait_for(state="visible")
         assert len(page.evaluate("window.lessonDraws"))==index+1
         assert "1 of 1" in page.locator("#chsh-lesson-observed").inner_text() or "0 of 1" in page.locator("#chsh-lesson-observed").inner_text()
