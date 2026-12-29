@@ -20,6 +20,45 @@ function settingLabel(question,angle){
  const q=question===0||question===1?"Question "+question+" · ":"";
  return q+(Number.isFinite(angle)?angle+"° setting":"Select a setting");
 }
+function publicProbability(value){
+ return typeof value==="number"&&Number.isFinite(value)?clampProbability(value):null;
+}
+function addChannelGeometry(parent,p,bit,animateOutcome=true){
+ const channels=add(parent,"div","chsh-qvis-channels");
+ channels.setAttribute("aria-hidden","true");
+ [p,1-p].forEach((prob,n)=>{
+  const channel=add(channels,"span","chsh-qvis-channel");
+  const lit=bit===n;
+  channel.dataset.bit=String(n);
+  channel.dataset.lit=String(lit);
+  channel.dataset.zero=String(prob===0);
+  channel.style.setProperty("--channel-thickness",(12*prob)+"px");
+  channel.style.setProperty("--channel-opacity",String(prob===0?0:.4+.6*prob));
+  if(lit&&animateOutcome)add(channel,"span","chsh-qvis-pulse");
+ });
+ return channels;
+}
+function addChannelLabels(parent,p,labels){
+ const group=add(parent,"div","chsh-qvis-channel-labels");
+ group.setAttribute("role","group");
+ group.setAttribute("aria-label","Expected probabilities");
+ [p,1-p].forEach((prob,n)=>{
+  const label=add(group,"span",null,labels[n]+": "+pct(prob));
+  label.dataset.bit=String(n);
+ });
+ return group;
+}
+function renderProbabilityChannels(panel,options){
+ if(!panel)return;
+ const o=options||{};
+ const p=publicProbability(o.probability0);
+ if(p===null){panel.replaceChildren();return;}
+ const view=node("div","chsh-qvis-probability-view");
+ const labels=Array.isArray(o.labels)&&o.labels.length===2?o.labels:["Match","Differ"];
+ addChannelGeometry(view,p,null);
+ addChannelLabels(view,p,labels);
+ panel.replaceChildren(view);
+}
 function renderInstrument(panel,options){
  if(!panel)return;
  const o=options||{};
@@ -30,6 +69,7 @@ function renderInstrument(panel,options){
  station.dataset.private=String(isPrivate);
  const angle=isPrivate?null:(typeof o.angle==="number"?o.angle:null);
  const bit=isPrivate?null:((o.bit===0||o.bit===1)?o.bit:null);
+ const probability0=isPrivate?null:publicProbability(o.probability0);
  station.setAttribute("aria-label",party+"'s measurement instrument");
  if(!o.compact)add(station,"header",null,party+(party==="Alice"?" (you)":""));
  add(station,"p","chsh-qvis-setting",isPrivate?(o.compact?"Setting private":"Question & setting private"):settingLabel(o.compact?null:o.question,angle));
@@ -54,12 +94,14 @@ function renderInstrument(panel,options){
   orthogonal.style.setProperty("--qvis-angle",(90-angle)+"deg");
   add(dial,"span","chsh-qvis-hub");
  }
- add(device,"div","chsh-qvis-output-line");
+ if(probability0===null)add(device,"div","chsh-qvis-output-line");
+ else addChannelGeometry(device,probability0,bit,o.animateOutcome!==false);
  const detectors=add(device,"div","chsh-qvis-detectors");
  [0,1].forEach(n=>{
   const detector=add(detectors,"span","chsh-qvis-detector",n);
   detector.dataset.lit=String(bit===n);
  });
+ if(probability0!==null)addChannelLabels(station,probability0,["0","1"]);
  if(!o.compact)add(station,"p","chsh-qvis-readout",isPrivate?"Result private":bit===null?"Ready to measure":"Measured answer: "+bit);
  panel.replaceChildren(station);
 }
@@ -117,5 +159,5 @@ function renderCorrelation(panel,options){
  add(card,"p","chsh-qvis-note","Neither player can choose their 0 or 1. They can only see the correlation when they compare their results later.");
  panel.replaceChildren(card);
 }
-window.ChshQvis={renderInstrument,renderCorrelation};
+window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels};
 })();
