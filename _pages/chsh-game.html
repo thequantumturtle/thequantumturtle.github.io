@@ -1620,7 +1620,7 @@ function showSinglePractice(focus=true,animateOutcome=false){
  el("chsh-single-prep-label").hidden=!singlePrepOpen;
  el("chsh-single-prep").value=singlePrepared;el("chsh-single-prep").disabled=!singlePrepOpen;
  el("chsh-single-prep-value").textContent=singlePrepared+"°";
- el("chsh-single-prompt").textContent=singlePrepOpen?"Change either angle. Can you make 0 certain, 1 certain, or both equally likely?":"Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.";
+ el("chsh-single-prompt").textContent=singlePrepOpen?"The tool sets the measurement basis. Can you make 0 or 1 certain, or both equally likely?":"Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.";
  renderSingleTool(singleLast,animateOutcome);
  const measure=el("chsh-single-measure");measure.disabled=false;measure.textContent="Measure a fresh qubit";
  const result=el("chsh-single-result"),counts=singleSamples[singleSettingsKey()]||[0,0],total=counts[0]+counts[1];
