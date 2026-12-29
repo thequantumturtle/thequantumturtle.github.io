@@ -104,6 +104,13 @@ with sync_playwright() as pw:
         assert flow.is_visible()
         assert flow.locator(".chsh-single-flow-state-vector").count()==1
         assert flow.locator(".chsh-single-flow-percent").all_text_contents()==["100%","0%"]
+        # Number colors are distinct from the players and remain consistent on paths, axes and labels.
+        assert flow.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).stroke)")==["rgb(23, 111, 113)","rgb(135, 67, 109)"]
+        assert flow.locator(".chsh-single-flow-axis").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).stroke)")==["rgb(23, 111, 113)","rgb(135, 67, 109)"]
+        assert flow.locator(".chsh-single-flow-percent").evaluate_all("(els)=>els.map(el=>getComputedStyle(el).fill)")==["rgb(18, 86, 88)","rgb(108, 49, 86)"]
+        assert page.locator("#chsh-journey-pair .chsh-story-alice").count()==1
+        assert page.locator("#chsh-journey-pair .chsh-story-alice").evaluate("(el)=>getComputedStyle(el,'::before').backgroundImage.includes('radial-gradient')")
+
         assert flow.locator(".chsh-single-flow-percent").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a")>=12
         assert flow.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator("#chsh-single-prep-label").is_hidden()
