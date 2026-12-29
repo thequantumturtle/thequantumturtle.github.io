@@ -303,6 +303,7 @@ with sync_playwright() as pw:
     assert float(page.locator("#chsh-lesson-plan-expected").inner_text().split("%")[0])>75
     snap(page,"390-custom-question-settings")
     page.locator("#chsh-lesson-plan-optimal").tap()
+    assert "best possible quantum" in page.locator("#chsh-lesson-plan-note").inner_text()
     for index,angles in enumerate(((0,22.5),(0,-22.5),(45,22.5),(45,-22.5))):
         button=page.locator(f'[data-lesson-pair="{index}"]')
         button.tap()

@@ -1029,7 +1029,7 @@ author_profile: false
  <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a shared quantum state: an entangled pair. Test your tools together.</p>
  <section id="chsh-quantum-lesson" hidden aria-label="Explore measurement and entanglement">
   <div id="chsh-lesson-single" hidden>
-   <p>Turn the basis. The wider channel is the more likely result. The solid direction is 0; the dashed direction is 1.</p>
+   <p>Try 45°. Wider channels mean higher chances, not a qubit splitting in two. Solid = 0; dashed = 1.</p>
    <label class="chsh-lesson-slider" for="chsh-single-angle">My measurement angle: <output id="chsh-single-angle-value">0°</output><input id="chsh-single-angle" type="range" min="0" max="90" step="2.5" value="0"></label>
    <p id="chsh-single-result" class="chsh-lesson-insight" role="status" hidden></p>
    <button type="button" id="chsh-single-next" class="chsh-journey-action" hidden>Try two entangled qubits</button>
@@ -1485,7 +1485,7 @@ function showSinglePractice(focus=true,animateOutcome=false){
  const measure=el("chsh-single-measure");measure.disabled=false;measure.textContent=singleLast===null?"Measure my qubit":"Measure a fresh qubit";
  measure.classList.toggle("secondary",singleMeasured);
  const result=el("chsh-single-result");result.hidden=singleLast===null;
- if(singleLast!==null)result.textContent="Detector "+singleLast+" lit up. You got one result, not a fraction.";
+ if(singleLast!==null)result.textContent="Detector "+singleLast+" lit up. "+(singleAngle===0||singleAngle===90?"Try 45° for two possible results.":"Each measurement gives one bit.");
  el("chsh-single-next").hidden=!singleMeasured;
  journeyPhase("lesson-single");
  if(focus)stageFocus(singleMeasured?"chsh-single-next":"chsh-single-angle");
@@ -1617,7 +1617,7 @@ function showLessonPlan(focus=true){
  });
  const expected=QTMeasurement.expectedWinRate(lessonSettings);
  el("chsh-lesson-plan-expected").textContent=pct(expected,2)+" expected wins";
- el("chsh-lesson-plan-note").textContent=expected>.75+1e-8?"Above the 75% classical ceiling. Can you improve it?":"Classical ceiling: 75%. Try changing one setting.";
+ el("chsh-lesson-plan-note").textContent=expected>=QTMeasurement.QUANTUM_MAX-1e-8?"You reached the best possible quantum expected win rate.":expected>.75+1e-8?"Above the 75% classical ceiling. Can you improve it?":"Classical ceiling: 75%. Try pair (1,1): turn Alice positive and Bob negative.";
  journeyPhase("lesson-plan");
  if(focus)stageFocus("chsh-plan-alice");
 }
