@@ -100,6 +100,10 @@ with sync_playwright() as pw:
         page.locator("#chsh-finale-quantum").click()
         fit(page,"#chsh-single-angle",rule=False,scene="#chsh-journey-pair")
         fit(page,"#chsh-single-measure",rule=False,scene="#chsh-journey-pair")
+        labels=page.locator("#chsh-journey-alice-tool .chsh-qvis-channel-labels")
+        assert labels.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)") >= 12
+        assert labels.evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        assert page.locator(".chsh-single-state-dial").is_visible()
         snap(page,f"{width}-single-qubit-lesson")
         page.locator("#chsh-lesson-skip").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
@@ -249,11 +253,36 @@ with sync_playwright() as pw:
         page.locator("#chsh-single-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
         assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel-labels span").all_inner_texts()==labels
         snap(page,f"390-single-basis-{angle}")
-    page.locator("#chsh-single-measure").tap()
-    page.locator("#chsh-single-result").wait_for(state="visible")
-    assert "Detector 1" in page.locator("#chsh-single-result").inner_text()
-    assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel[data-bit='1'][data-lit='true']").count()==1
+    # The input state is visual, and predicted probabilities are readable.
+    assert page.locator(".chsh-single-state-dial").is_visible()
+    assert "Same starting state" in page.locator(".chsh-single-source").inner_text()
+    assert page.locator(".chsh-single-chance-label").inner_text()=="Expected chances"
+    measure=page.locator("#chsh-single-measure")
+    result=page.locator("#chsh-single-result")
+    button_y=measure.bounding_box()["y"]
+    for count in range(1,4):
+        measure.tap()
+        page.wait_for_function("(n)=>document.querySelector('#chsh-single-result').dataset.count===String(n)",arg=count)
+        assert "Detector 1" in result.inner_text()
+        assert result.get_attribute("data-zero")=="0"
+        assert result.get_attribute("data-one")==str(count)
+        assert measure.inner_text()=="Measure a fresh qubit"
+        assert measure.is_enabled()
+        assert abs(measure.bounding_box()["y"]-button_y)<=2, "Repeat action moved after measurement"
+        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel[data-bit='1'][data-lit='true']").count()==1
     assert page.locator("#chsh-journey-alice-tool .chsh-qvis-pulse").count()==1
+    assert "secondary" not in (measure.get_attribute("class") or "")
+    snap(page,"390-repeated-single-measurements")
+    # Samples are grouped by angle and retained when revisiting that angle.
+    page.locator("#chsh-single-angle").evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert result.is_hidden()
+    assert result.get_attribute("data-count")=="0"
+    measure.tap()
+    page.wait_for_function("document.querySelector('#chsh-single-result').dataset.count==='1'")
+    assert result.get_attribute("data-zero")=="1"
+    page.locator("#chsh-single-angle").evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert result.get_attribute("data-count")=="3"
+    assert result.get_attribute("data-one")=="3"
     page.locator("#chsh-single-next").tap()
     assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
     fit(page,"#chsh-lesson-start",rule=False)
