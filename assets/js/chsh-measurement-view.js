@@ -61,7 +61,7 @@ function renderProbabilityChannels(panel,options){
 }
 const singleFlows=new WeakMap();
 const svgNamespace="http://www.w3.org/2000/svg";
-const singlePaths=["M141 66 C175 66 177 39 215 39 H247","M141 66 C175 66 177 96 215 96 H247"];
+const singlePaths=["M141 66 C175 66 177 39 211 39 H234","M141 66 C175 66 177 96 211 96 H234"];
 function svgNode(parent,tag,className,attrs,text){
  const result=document.createElementNS(svgNamespace,tag);
  if(className)result.setAttribute("class",className);
