@@ -5,7 +5,11 @@ permalink: /learn/chsh-game/
 author_profile: false
 ---
 <style>
-.chsh{max-width:1040px;margin:0 auto;color:#443829;font-family:system-ui,-apple-system,sans-serif}
+.chsh{
+ --outcome-0:#176f71;--outcome-1:#87436d;
+ --outcome-0-dark:#125658;--outcome-1-dark:#6c3156;
+ --outcome-0-light:#e1f2ef;--outcome-1-light:#f3e6ef;
+ max-width:1040px;margin:0 auto;color:#443829;font-family:system-ui,-apple-system,sans-serif}
 .chsh *{box-sizing:border-box}
 .chsh h1{margin:.35rem 0;color:#30493d;font-size:clamp(2rem,5vw,3rem)}
 .chsh-intro{max-width:780px;line-height:1.6}
@@ -436,8 +440,8 @@ author_profile: false
 .chsh-qvis-dial{position:relative;width:100%;aspect-ratio:1;border:1.5px solid #668378;border-radius:50%;background:#fcfdf9;box-shadow:inset 0 0 6px #253d3530;display:grid;place-items:center;overflow:hidden}
 .chsh-qvis-dial::before{content:"";position:absolute;width:84%;height:1px;background:#a6b8ad;top:50%;left:8%}
 .chsh-qvis-dial::after{content:"";position:absolute;width:1px;height:84%;background:#a6b8ad;left:50%;top:8%}
-.chsh-qvis-axis{position:absolute;z-index:1;width:79%;height:5px;border-radius:4px;background:#305f50;transform:rotate(var(--qvis-angle,0deg));transition:transform .18s ease-out}
-.chsh-qvis-axis::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#365d49;border:1px solid #f8fff8}
+.chsh-qvis-axis{position:absolute;z-index:1;width:79%;height:5px;border-radius:4px;background:var(--outcome-0);transform:rotate(var(--qvis-angle,0deg));transition:transform .18s ease-out}
+.chsh-qvis-axis::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:var(--outcome-0-dark);border:1px solid #f8fff8}
 .chsh-qvis-hub{z-index:2;width:9px;height:9px;border-radius:50%;border:2px solid #fcfdf9;background:#456456}
 .chsh-qvis-station[data-private="true"] .chsh-qvis-dial{background:#d4dfdf}
 .chsh-qvis-station[data-private="true"] .chsh-qvis-dial::before,.chsh-qvis-station[data-private="true"] .chsh-qvis-dial::after{display:none}
@@ -445,7 +449,7 @@ author_profile: false
 .chsh-qvis-output-line{width:46px;height:12px;border:2px solid #6b8176;border-top:0;border-radius:0 0 5px 5px}
 .chsh-qvis-detectors{display:flex;gap:5px;justify-content:center;width:100%;margin-top:0}
 .chsh-qvis-detector{width:44px;max-width:47%;min-height:35px;display:grid;place-items:center;background:#f6f9f5;color:#435950;border:1.5px solid #a3b6ad;border-radius:7px;font-size:1.15rem;line-height:1.1;font-weight:850}
-.chsh-qvis-detector[data-lit="true"]{background:#285b45;color:white;border-color:#193d2e;box-shadow:0 0 0 2px #74a689}
+.chsh-qvis-detector[data-lit="true"]{background:var(--bit-dark);color:white;border-color:var(--bit-dark);box-shadow:0 0 0 2px var(--bit-color)}
 .chsh-qvis-readout{font-size:.76rem;font-weight:800;line-height:1.35;margin:3px 0 0;min-height:1.35em}
 .chsh-qvis-correlation{background:#fffdf7;border:1.5px solid #c9b48e;border-radius:13px;padding:12px;margin:12px 0;color:#493a2a;text-align:left}
 .chsh-qvis-correlation h3{font-size:1.05rem;color:#30493d;margin:0 0 6px;line-height:1.35}
@@ -474,8 +478,8 @@ author_profile: false
 
 .chsh-qcard>div[id$="-tool"]{width:100%}
 .chsh-qcard>div[id$="-tool"] .chsh-qvis-station{border:0;background:transparent;padding:0}
-.chsh-qvis-orthogonal{position:absolute;width:70%;height:0;border-top:2px dashed #6a887e;transform:rotate(var(--qvis-angle,90deg))}
-.chsh-qvis-orthogonal::after{content:"";position:absolute;right:-2px;top:-4px;width:5px;height:5px;border:1px solid #49665b;border-radius:50%;background:white}
+.chsh-qvis-orthogonal{position:absolute;width:70%;height:0;border-top:2px dashed var(--outcome-1);transform:rotate(var(--qvis-angle,90deg))}
+.chsh-qvis-orthogonal::after{content:"";position:absolute;right:-2px;top:-4px;width:5px;height:5px;border:1px solid var(--outcome-1);border-radius:50%;background:white}
 .chsh-qcard output{line-height:1.15}
 #chsh-discovery-next[hidden],#chsh-quantum-replay-match[hidden],#chsh-quantum-long-sample[hidden]{display:none}
 
@@ -636,7 +640,35 @@ author_profile: false
 .chsh-story-body{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:43px;height:20px;border:1.5px solid #365743;background:#61916e;border-radius:14px 14px 6px 6px;box-shadow:0 3px #0001}
 .chsh-story-bob .chsh-story-head{background:#c88965;box-shadow:inset 0 5px #392e27}
 .chsh-story-bob .chsh-story-body{background:#7897bd;border-color:#4d688a}
-.chsh-story-alice .chsh-story-head:before{box-shadow:11px 0 #45372e, -8px 4px 0 2px #49392c,19px 4px 0 2px #49392c}
+/* Alice keeps her green character role. Curly honey-brown hair, loose fringe,
+   and a smiling face distinguish her within the existing storybook cast. */
+.chsh-story-alice::before{
+ content:"";position:absolute;z-index:1;left:0;top:0;width:51px;height:42px;
+ border-radius:46% 46% 34% 36%;background:
+ radial-gradient(circle at 20% 22%,#b18a53 0 3px, #795635 3.5px 5px,transparent 5.5px),
+ radial-gradient(circle at 7% 50%,#936b43 0 3px,#6b482f 3.5px 5px,transparent 5.5px),
+ radial-gradient(circle at 14% 77%,#b18a53 0 3px,#795635 3.5px 5px,transparent 5.5px),
+ radial-gradient(circle at 88% 26%,#ad8452 0 3px,#795635 3.5px 5px,transparent 5.5px),
+ radial-gradient(circle at 95% 53%,#936b43 0 3px,#6b482f 3.5px 5px,transparent 5.5px),
+ radial-gradient(circle at 88% 82%,#b18a53 0 3px,#795635 3.5px 5px,transparent 5.5px),
+ #906941;
+ box-shadow:inset 0 0 0 1px #715035;
+}
+.chsh-story-alice .chsh-story-head{
+ z-index:2;top:4px;width:31px;height:32px;border-color:#986c50;box-shadow:none;
+ background:
+ radial-gradient(circle at 14% 5%,#ad8452 0 4px,#825c3a 4.5px 6px,transparent 6.5px),
+ radial-gradient(circle at 38% 1%,#bd9660 0 4px,#865e3a 4.5px 6.5px,transparent 7px),
+ radial-gradient(circle at 64% 6%,#ad8452 0 4px,#795635 4.5px 6px,transparent 6.5px),
+ radial-gradient(circle at 88% 8%,#bd9660 0 3.5px,#825c3a 4px 5px,transparent 5.5px),
+ radial-gradient(circle at 14% 68%,#df9e89 0 2.6px,transparent 3px),
+ radial-gradient(circle at 86% 68%,#df9e89 0 2.6px,transparent 3px),#efc5a7;
+}
+.chsh-story-alice .chsh-story-head:before{left:6px;top:13px;background:#45392f;box-shadow:11px 0 #45392f}
+.chsh-story-alice .chsh-story-head:after{left:8px;top:20px;width:12px;height:6px;background:#fff8eb;border:1px solid #8d5747;border-radius:2px 2px 8px 8px}
+.chsh-story-alice .chsh-story-body{z-index:0;background:#61916e}
+.chsh-story-alice .chsh-story-body::after{content:"";position:absolute;left:50%;top:5px;width:12px;height:6px;transform:translateX(-50%);border-bottom:2px solid #f7efdf;border-radius:0 0 50% 50%}
+
 .chsh-story-ref .chsh-story-body{background:#59685c;border-color:#394a40}
 .chsh-story-ref .chsh-story-body:after{content:"";position:absolute;top:4px;left:50%;width:5px;height:11px;transform:translateX(-50%);background:#e7ce80;clip-path:polygon(50% 0,100% 25%,85% 85%,50% 100%,15% 85%,0 25%)}
 .chsh-story-referee{position:absolute;left:50%;top:4px;transform:translateX(-50%);transition:opacity .3s ease;z-index:2}
@@ -790,7 +822,7 @@ author_profile: false
 .chsh-lesson-sample-label{font-size:.65rem;font-weight:750;line-height:1.4;display:grid;gap:1px}
 .chsh-lesson-sample{display:grid;gap:1px;text-align:center;border:1px solid #98b49c;background:#e4eee2;border-radius:5px;padding:2px;font-size:.77rem;font-weight:850;line-height:1.1}
 .chsh-lesson-sample[data-match="false"]{background:#f6eee0;border-color:#b9a17d}
-.chsh-lesson-sample span:last-child{color:#365777}
+.chsh-lesson-sample span[data-bit]{color:var(--bit-dark)}
 .chsh-lesson-sample,.chsh-comparison-track span{animation:chsh-sample-appear .23s ease-out both;animation-delay:calc(var(--sample-index,0)*35ms)}
 @keyframes chsh-sample-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .chsh-lesson-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
@@ -810,18 +842,18 @@ author_profile: false
 
 /* Branch thickness depicts an expected probability, not a physical split of the qubit. */
 .chsh-qvis-channels{position:relative;height:27px;width:min(100%,86px);margin:0 auto;flex:none}
-.chsh-qvis-channel{position:absolute;left:50%;top:0;width:var(--channel-thickness);height:34px;transform-origin:top center;transform:translateX(-50%) rotate(39deg);color:#50896f}
-.chsh-qvis-channel[data-bit="1"]{transform:translateX(-50%) rotate(-39deg);color:#6c86ac}
+.chsh-qvis-channel{position:absolute;left:50%;top:0;width:var(--channel-thickness);height:34px;transform-origin:top center;transform:translateX(-50%) rotate(39deg);color:var(--outcome-0)}
+.chsh-qvis-channel[data-bit="1"]{transform:translateX(-50%) rotate(-39deg);color:var(--outcome-1)}
 .chsh-qvis-channel::before{content:"";position:absolute;inset:0;border-radius:10px;background:currentColor;opacity:var(--channel-opacity)}
 .chsh-qvis-channel[data-zero="true"]::before{display:none}
 .chsh-qvis-pulse{position:absolute;z-index:3;left:50%;top:0;width:9px;height:9px;border-radius:50%;background:#a58ac9;border:1px solid #6d568e;box-shadow:0 0 4px #9073ba;animation:chsh-channel-travel .38s ease-in both}
 @keyframes chsh-channel-travel{0%{transform:translate(-50%,-50%);opacity:1}85%{transform:translate(-50%,29px);opacity:1}100%{transform:translate(-50%,32px);opacity:0}}
 .chsh-qvis-channel-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:min(100%,148px);margin:0 auto;font-size:.67rem;font-weight:800;line-height:1.15;text-align:center}
-.chsh-qvis-channel-labels span:first-child{color:#2e654b}.chsh-qvis-channel-labels span:last-child{color:#365777}
+.chsh-qvis-channel-labels span:first-child{color:var(--outcome-0-dark)}.chsh-qvis-channel-labels span:last-child{color:var(--outcome-1-dark)}
 #chsh-journey-pair .chsh-qvis-station{gap:3px}
 #chsh-journey-pair .chsh-qvis-device{max-width:120px}
 #chsh-journey-pair .chsh-qcard:has(.chsh-qvis-pulse) .chsh-qvis-detector[data-lit="true"]{animation:chsh-detector-land .45s ease-out both}
-@keyframes chsh-detector-land{0%,72%{background:#f6f9f5;color:#435950;border-color:#a3b6ad;box-shadow:none}100%{background:#285b45;color:white;border-color:#193d2e;box-shadow:0 0 0 2px #74a689}}
+@keyframes chsh-detector-land{0%,72%{background:#f6f9f5;color:#435950;border-color:#a3b6ad;box-shadow:none}100%{background:var(--bit-dark);color:white;border-color:var(--bit-dark);box-shadow:0 0 0 2px var(--bit-color)}}
 #chsh-journey-pair .chsh-qvis-station[data-private="true"] .chsh-qvis-output-line{height:27px}
 .chsh-qvis-probability-view{display:grid;grid-template-columns:minmax(60px,86px) minmax(0,1fr);align-items:center;gap:4px}
 .chsh-qvis-probability-view .chsh-qvis-channel-labels{width:100%;font-size:.79rem;gap:5px}
@@ -842,14 +874,14 @@ author_profile: false
 .chsh-single-flow-branch{stroke-width:var(--flow-width);transition:stroke-width .18s ease-out}
 .chsh-single-flow-state-vector,.chsh-single-flow-basis{transform-box:view-box;transform-origin:0 0;transform:rotate(var(--flow-angle));transition:transform .18s ease-out}
 /* The sampled pulse follows only one curve; the detector lights when it arrives. */
-.chsh-single-flow-detector{--flow-lit:#285b45}
-.chsh-single-flow-detector[data-bit="1"]{--flow-lit:#365777}
+.chsh-single-flow-detector{--flow-lit:var(--outcome-0-dark)}
+.chsh-single-flow-detector[data-bit="1"]{--flow-lit:var(--outcome-1-dark)}
 .chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-box{fill:var(--flow-lit);stroke:var(--flow-lit)}
 .chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-bit{fill:white}
 .chsh-single-flow:has(.chsh-single-flow-pulse) .chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-box{animation:chsh-flow-box-land .8s ease-out both}
 .chsh-single-flow:has(.chsh-single-flow-pulse) .chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-bit{animation:chsh-flow-bit-land .8s ease-out both}
-@keyframes chsh-flow-box-land{0%,79%{fill:#fffcf0;stroke:#6f9581}100%{fill:var(--flow-lit);stroke:var(--flow-lit)}}
-@keyframes chsh-flow-bit-land{0%,79%{fill:#294b3b}100%{fill:white}}
+@keyframes chsh-flow-box-land{0%,79%{fill:var(--bit-light);stroke:var(--bit-color)}100%{fill:var(--flow-lit);stroke:var(--flow-lit)}}
+@keyframes chsh-flow-bit-land{0%,79%{fill:var(--bit-dark)}100%{fill:white}}
 .chsh-single-flow[data-measuring="true"] .chsh-single-flow-input{stroke-dasharray:8 6;animation:chsh-flow-input .48s linear both}
 @keyframes chsh-flow-input{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 .chsh-single-flow[data-measuring="true"] .chsh-single-flow-casing{animation:chsh-flow-tool .48s ease-out both}
@@ -887,15 +919,15 @@ author_profile: false
 .chsh-qvis-conditional h3{font-size:.91rem;line-height:1.2;color:#4c3c66;margin:0 0 4px}
 .chsh-qvis-conditional-body{display:grid;grid-template-columns:minmax(60px,86px) minmax(0,1fr);align-items:center;gap:8px}
 .chsh-qvis-conditional-plot{position:relative;width:100%;aspect-ratio:1;border:1px solid #b0a4c3;border-radius:50%;background:#fffdf9}
-.chsh-qvis-conditional-axis{position:absolute;left:50%;top:50%;width:85%;height:0;border-top:2px solid #52779d;transform:translate(-50%,-50%) rotate(var(--qvis-angle))}
-.chsh-qvis-conditional-axis[data-bit="1"]{border-top:2px dashed #52779d}
+.chsh-qvis-conditional-axis{position:absolute;left:50%;top:50%;width:85%;height:0;border-top:2px solid var(--outcome-0);transform:translate(-50%,-50%) rotate(var(--qvis-angle))}
+.chsh-qvis-conditional-axis[data-bit="1"]{border-top:2px dashed var(--outcome-1)}
 .chsh-qvis-conditional-vector{position:absolute;left:50%;top:50%;width:42%;height:0;border-top:4px solid #a55e24;transform-origin:left center;transform:rotate(var(--qvis-angle));z-index:2}
 .chsh-qvis-conditional-vector::after{content:"";position:absolute;right:-2px;top:-6px;border:4px solid transparent;border-right:0;border-left:7px solid #a55e24}
 .chsh-qvis-conditional-hub{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#5b4b6b;border-radius:50%;transform:translate(-50%,-50%);z-index:3}
 .chsh-qvis-conditional-legend{font-size:.76rem;line-height:1.25;font-weight:650}
 .chsh-qvis-conditional-key{display:flex;align-items:center;gap:4px;margin:2px 0}
-.chsh-qvis-conditional-key::before{content:"";width:15px;flex:none;border-top:2px solid #52779d}
-.chsh-qvis-conditional-key[data-kind="axis1"]::before{border-top-style:dashed}
+.chsh-qvis-conditional-key::before{content:"";width:15px;flex:none;border-top:2px solid var(--outcome-0)}
+.chsh-qvis-conditional-key[data-kind="axis1"]::before{border-top-style:dashed;border-color:var(--outcome-1)}
 .chsh-qvis-conditional-key[data-kind="state"]::before{border-color:#a55e24;border-width:3px}
 .chsh-qvis-conditional-legend .chsh-qvis-conditional-context{font-size:.75rem;margin:2px 0}
 .chsh-qvis-conditional-probabilities{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:2px 5px;margin:3px 0}
@@ -918,6 +950,20 @@ author_profile: false
  .chsh[data-journey-phase="lesson-practice-measuring"] .chsh-journey-input,
  .chsh[data-journey-phase="lesson-practice-measuring"] .chsh-qvis-port{animation:none!important}
 }
+
+/* Outcome colors are identities, not player colors or win/loss colors. */
+.chsh [data-bit="0"]{--bit-color:var(--outcome-0);--bit-dark:var(--outcome-0-dark);--bit-light:var(--outcome-0-light)}
+.chsh [data-bit="1"]{--bit-color:var(--outcome-1);--bit-dark:var(--outcome-1-dark);--bit-light:var(--outcome-1-light)}
+.chsh-single-flow-branch,.chsh-single-flow-axis{stroke:var(--bit-color)}
+.chsh-single-flow-percent,.chsh-single-flow-detector-bit{fill:var(--bit-dark)}
+.chsh-single-flow-detector-box{fill:var(--bit-light);stroke:var(--bit-color)}
+.chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-bit{fill:white}
+.chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-box{fill:var(--flow-lit);stroke:var(--flow-lit)}
+.chsh-qvis-detector{background:var(--bit-light);color:var(--bit-dark);border-color:var(--bit-color)}
+.chsh-qvis-probability-view .chsh-qvis-channel[data-bit="0"]{color:#6a7954}
+.chsh-qvis-probability-view .chsh-qvis-channel[data-bit="1"]{color:#a17b48}
+.chsh-qvis-probability-view .chsh-qvis-channel-labels span:first-child{color:#4d603d}
+.chsh-qvis-probability-view .chsh-qvis-channel-labels span:last-child{color:#745426}
 
 </style>
 <div class="chsh" id="chsh" data-intro-step="0" data-active-mode="classical">
@@ -1099,7 +1145,7 @@ author_profile: false
  <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a shared quantum state: an entangled pair. Test your tools together.</p>
  <section id="chsh-quantum-lesson" hidden aria-label="Explore measurement and entanglement">
   <div id="chsh-lesson-single" hidden>
-   <p id="chsh-single-prompt">Measure, then turn the tool. Wider paths show chances, not a split qubit.</p>
+   <p id="chsh-single-prompt">Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.</p>
    <div class="chsh-single-controls">
     <label class="chsh-lesson-slider" id="chsh-single-prep-label" for="chsh-single-prep" hidden>Starting state: <output id="chsh-single-prep-value">0°</output><input id="chsh-single-prep" type="range" min="0" max="90" step="2.5" value="0"></label>
     <label class="chsh-lesson-slider" for="chsh-single-angle">Measurement angle: <output id="chsh-single-angle-value">0°</output><input id="chsh-single-angle" type="range" min="0" max="90" step="2.5" value="0"></label>
@@ -1574,7 +1620,7 @@ function showSinglePractice(focus=true,animateOutcome=false){
  el("chsh-single-prep-label").hidden=!singlePrepOpen;
  el("chsh-single-prep").value=singlePrepared;el("chsh-single-prep").disabled=!singlePrepOpen;
  el("chsh-single-prep-value").textContent=singlePrepared+"°";
- el("chsh-single-prompt").textContent=singlePrepOpen?"The tool sets the measurement basis. Move either angle; see what happens.":"Measure, then turn the tool. Wider paths show chances, not a split qubit.";
+ el("chsh-single-prompt").textContent=singlePrepOpen?"Change either angle. Can you make 0 certain, 1 certain, or both equally likely?":"Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.";
  renderSingleTool(singleLast,animateOutcome);
  const measure=el("chsh-single-measure");measure.disabled=false;measure.textContent="Measure a fresh qubit";
  const result=el("chsh-single-result"),counts=singleSamples[singleSettingsKey()]||[0,0],total=counts[0]+counts[1];
@@ -1650,7 +1696,7 @@ function renderLessonSamples(samples){
  const labels=document.createElement("span");labels.className="chsh-lesson-sample-label";for(const party of ["Alice","Bob"]){const label=document.createElement("span");label.textContent=party;labels.append(label);}grid.append(labels);
  recent.forEach((row,i)=>{
   const tile=document.createElement("span");tile.className="chsh-lesson-sample";tile.dataset.match=String(row.a===row.b);tile.style.setProperty("--sample-index",i);
-  for(const bit of [row.a,row.b]){const value=document.createElement("span");value.textContent=bit;tile.append(value);}
+  for(const bit of [row.a,row.b]){const value=document.createElement("span");value.textContent=bit;value.dataset.bit=String(bit);tile.append(value);}
   grid.append(tile);
  });
  const insight=lessonAngle===0?"Same basis: always match. A shared coin can do that too.":lessonAngle===90?"Opposite labels: always differ.":lessonAngle===45?"45° apart: match or differ equally often.":"Changing the relative angle changes the chance of matching.";
