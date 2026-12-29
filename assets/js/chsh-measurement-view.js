@@ -207,6 +207,69 @@ function renderConditionalState(panel,options){
  }
  panel.replaceChildren(card);
 }
+// Show the publicly known joint distribution, without sampling or revealing a private bit.
+const jointSystems=new WeakMap(),jointKeys=["00","01","10","11"];
+function buildJointSystem(panel){
+ const svg=svgNode(null,"svg","chsh-system-flow",{viewBox:"0 0 340 159",width:"100%",height:"auto",role:"img",focusable:"false"});
+ const rows=jointKeys.map((key,i)=>{
+  const y=33+36*i,d="M56 87 C96 87 120 "+y+" 161 "+y+" H188";
+  svgNode(svg,"path","chsh-system-guide",{d,fill:"none",stroke:"#b3a8c1","stroke-width":1.2,"stroke-dasharray":"3 3"});
+  return {key,y,d};
+ });
+ rows.forEach(row=>{
+  row.path=svgNode(svg,"path","chsh-system-branch",{d:row.d,fill:"none",stroke:"#80659e","stroke-width":0});
+  row.path.dataset.pair=row.key;
+ });
+ const source=svgNode(svg,"g",null);
+ svgNode(source,"circle",null,{cx:33,cy:87,r:24,fill:"#f7f3fc",stroke:"#aa97bf","stroke-width":2});
+ for(const cx of [27,39])svgNode(source,"circle",null,{cx,cy:87,r:10,fill:"none",stroke:"#80659e","stroke-width":3});
+ svgText(svg,"chsh-system-heading",33,120,"Pair",13,750);
+ for(const [x,label] of [[210,"Alice"],[251,"Bob"]])svgText(svg,"chsh-system-heading",x,13,label,13.5,750);
+ svgText(svg,"chsh-system-heading",334,13,"Chance",13.5,750,"end");
+ rows.forEach(row=>{
+  const group=svgNode(svg,"g","chsh-system-row");
+  group.dataset.pair=row.key;row.group=group;
+  row.bits=[0,1].map((j)=>{
+   const bit=Number(row.key[j]),x=210+41*j;
+   const badge=svgNode(group,"g","chsh-system-bit");
+   badge.dataset.bit=String(bit);
+   svgNode(badge,"rect","chsh-system-bit-box",{x:x-14,y:row.y-14,width:28,height:28,rx:6,fill:bit?"#f4e6ee":"#e4f3f0",stroke:bit?"#87436d":"#176f71","stroke-width":1.8});
+   svgText(badge,"chsh-system-bit-label",x,row.y+6,bit,19,850);
+   return badge;
+  });
+  row.percent=svgText(group,"chsh-system-percent",334,row.y+6,"",19,850,"end");
+ });
+ panel.replaceChildren(svg);
+ return {svg,rows};
+}
+function renderJointSystem(panel,options){
+ if(!panel)return;
+ const o=options||{},alice=o.aliceBit===0||o.aliceBit===1?o.aliceBit:null;
+ const bob=alice!==null&&(o.bobBit===0||o.bobBit===1)?o.bobBit:null;
+ const stage=bob!==null?"complete":alice!==null?"alice":"ready";
+ const raw=jointKeys.map(key=>publicProbability(o.probabilities?.["p"+key]));
+ if(raw.some(p=>p===null)||raw.reduce((a,b)=>a+b,0)<=0){panel.replaceChildren();jointSystems.delete(panel);return;}
+ const compatible=jointKeys.map(key=>(alice===null||Number(key[0])===alice)&&(bob===null||Number(key[1])===bob));
+ const weights=raw.map((p,i)=>compatible[i]?p:0);
+ const total=weights.reduce((a,b)=>a+b,0);
+ if(total<=0){panel.replaceChildren();jointSystems.delete(panel);return;}
+ const chances=weights.map(p=>p/total);
+ let view=jointSystems.get(panel);
+ if(!view||panel.firstChild!==view.svg){view=buildJointSystem(panel);jointSystems.set(panel,view);}
+ view.svg.dataset.stage=stage;
+ view.rows.forEach((row,i)=>{
+  const probability=chances[i],selected=stage==="complete"&&compatible[i];
+  row.path.dataset.probability=String(probability);
+  row.path.dataset.zero=String(probability===0);
+  row.path.dataset.selected=String(selected);
+  row.path.setAttribute("stroke-width",String(28*probability));
+  row.path.setAttribute("stroke",selected?"#57446f":"#80659e");
+  row.group.dataset.selected=String(selected);
+  row.bits.forEach((badge,j)=>{badge.dataset.lit=String(compatible[i]&&(j===0?alice!==null:bob!==null));});
+  row.percent.textContent=pct(probability);
+ });
+ view.svg.setAttribute("aria-label",(stage==="ready"?"Joint outcome probabilities":stage==="alice"?"Joint probabilities given Alice's "+alice:"Measured pair "+alice+bob)+": "+jointKeys.map((key,i)=>key+", "+pct(chances[i])).join("; ")+".");
+}
 function renderPairFlow(panel,probability0){
  if(!panel)return;
  const p=publicProbability(probability0);
@@ -323,5 +386,5 @@ function renderCorrelation(panel,options){
  add(card,"p","chsh-qvis-note","Neither player can choose their 0 or 1. They can only see the correlation when they compare their results later.");
  panel.replaceChildren(card);
 }
-window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState,renderSingleExperiment,renderPairFlow};
+window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState,renderSingleExperiment,renderPairFlow,renderJointSystem};
 })();
