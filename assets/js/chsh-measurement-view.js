@@ -175,6 +175,14 @@ function renderSingleExperiment(panel,options){
  view.svg.setAttribute("aria-label",context+"Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. "+(local?"Local chances":kind==="conditional"?"Conditional chances":"Expected chances")+": 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(kind==="conditional"?"Shared prediction, not Bob's measurement result.":bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
  view.pulseLayer.replaceChildren();
  const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(local&&o.measuring&&bit===null&&!reduced){
+  // A small marker travels from the pair-qubit icon into the same measuring tool.
+  const inlet=svgNode(view.pulseLayer,"circle","chsh-single-flow-inlet-pulse",{r:5.5,fill:"#fff9dd",stroke:"#80659e","stroke-width":1.5,opacity:0});
+  const move=svgNode(inlet,"animateMotion",null,{path:"M34 66 H113",dur:".48s",begin:"indefinite",fill:"freeze"});
+  const fade=svgNode(inlet,"animate",null,{attributeName:"opacity",values:"1;1;0",keyTimes:"0;.84;1",dur:".48s",begin:"indefinite",fill:"freeze"});
+  if(typeof move.beginElement==="function")move.beginElement();
+  if(typeof fade.beginElement==="function")fade.beginElement();
+ }
  if(bit!==null&&o.animateOutcome!==false&&!reduced){
   const pulse=svgNode(view.pulseLayer,"circle","chsh-single-flow-pulse",{r:5.5,fill:"#fff9dd",stroke:"#365d49","stroke-width":1.5,opacity:0});
   pulse.dataset.bit=String(bit);
