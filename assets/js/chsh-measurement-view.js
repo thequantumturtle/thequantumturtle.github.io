@@ -59,6 +59,54 @@ function renderProbabilityChannels(panel,options){
  addChannelLabels(view,p,labels);
  panel.replaceChildren(view);
 }
+function renderConditionalState(panel,options){
+ if(!panel)return;
+ const o=options||{};
+ const basis=o.basisAngle;
+ if(!Number.isFinite(basis)){panel.replaceChildren();return;}
+ const hasState=Number.isFinite(o.stateAngle)&&(o.aliceBit===0||o.aliceBit===1);
+ const p=hasState?publicProbability(o.probability0):null;
+ const orthogonal=basis+90;
+ const card=node("section","chsh-qvis-conditional");
+ card.dataset.conditioned=String(hasState);
+ card.setAttribute("aria-label",hasState?"Bob's state conditioned on Alice's measured result":"Bob's measurement basis before conditioning");
+ add(card,"h3",null,hasState?"Bob's conditional state":"Bob's measurement basis");
+ const body=add(card,"div","chsh-qvis-conditional-body");
+ const plot=add(body,"div","chsh-qvis-conditional-plot");
+ plot.setAttribute("role","img");
+ const axisDescription="Bob's measurement basis: 0-axis "+basis+"°, 1-axis "+orthogonal+"°.";
+ plot.setAttribute("aria-label",axisDescription+(hasState?" Conditional state direction "+o.stateAngle+"°, given Alice's result "+o.aliceBit+".":" No single state direction yet."));
+ [basis,orthogonal].forEach((angle,bit)=>{
+  const axis=add(plot,"span","chsh-qvis-conditional-axis");
+  axis.dataset.bit=String(bit);
+  axis.style.setProperty("--qvis-angle",(-angle)+"deg");
+ });
+ if(hasState){
+  const vector=add(plot,"span","chsh-qvis-conditional-vector");
+  vector.style.setProperty("--qvis-angle",(-o.stateAngle)+"deg");
+ }
+ add(plot,"span","chsh-qvis-conditional-hub");
+ const legend=add(body,"div","chsh-qvis-conditional-legend");
+ if(hasState){
+  const key=add(legend,"div","chsh-qvis-conditional-key","Conditional state: "+o.stateAngle+"°");
+  key.dataset.kind="state";
+  add(legend,"p","chsh-qvis-conditional-context","Given Alice's result "+o.aliceBit+".");
+ }else{
+  add(legend,"p","chsh-qvis-conditional-context","No single state direction yet");
+ }
+ [[basis,"axis0","Bob's 0-axis"],[orthogonal,"axis1","Bob's 1-axis"]].forEach(([angle,kind,label])=>{
+  const key=add(legend,"div","chsh-qvis-conditional-key",label+": "+angle+"°");
+  key.dataset.kind=kind;
+ });
+ if(p!==null){
+  const probs=add(card,"div","chsh-qvis-conditional-probabilities");
+  add(probs,"p","chsh-qvis-caption","Chances given Alice's result");
+  addChannelGeometry(probs,p,null,false);
+  const labels=addChannelLabels(probs,p,["Bob 0","Bob 1"]);
+  labels.setAttribute("aria-label","Bob's conditional probabilities given Alice's measured result "+o.aliceBit);
+ }
+ panel.replaceChildren(card);
+}
 function renderInstrument(panel,options){
  if(!panel)return;
  const o=options||{};
@@ -159,5 +207,5 @@ function renderCorrelation(panel,options){
  add(card,"p","chsh-qvis-note","Neither player can choose their 0 or 1. They can only see the correlation when they compare their results later.");
  panel.replaceChildren(card);
 }
-window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels};
+window.ChshQvis={renderInstrument,renderCorrelation,renderProbabilityChannels,renderConditionalState};
 })();

@@ -83,6 +83,29 @@ test("known pure qubit probabilities and single fresh draw agree with the Born r
   assert.throws(()=>q.sampleSingle(0,0,()=>1),RangeError);
 });
 
+test("conditional Bob state reproduces every Bell joint probability and the 50/50 local marginal", () => {
+  for (let alpha = -90; alpha <= 90; alpha += 2.5) {
+    for (let beta = -90; beta <= 90; beta += 2.5) {
+      const joint = q.jointProbabilities(alpha, beta);
+      const a0 = q.conditionalBobState(alpha, beta, 0);
+      const a1 = q.conditionalBobState(alpha, beta, 1);
+      for (const [a, conditional] of [[0,a0],[1,a1]]) {
+        assert.ok(conditional.stateAngle >= 0 && conditional.stateAngle < 180);
+        close(q.correlation(alpha+90*a,conditional.stateAngle),1);
+        close(conditional.p0,2*joint["p"+a+"0"]);
+        close(conditional.p1,2*joint["p"+a+"1"]);
+      }
+      close((a0.p0+a1.p0)/2,.5);
+      close((a0.p1+a1.p1)/2,.5);
+    }
+  }
+  assert.deepEqual(q.conditionalBobState(0,0,0),{stateAngle:0,p0:1,p1:0});
+  assert.deepEqual(q.conditionalBobState(0,0,1),{stateAngle:90,p0:0,p1:1});
+  assert.throws(()=>q.conditionalBobState(0,0,2),RangeError);
+  assert.throws(()=>q.conditionalBobState(NaN,0,0),TypeError);
+  assert.throws(()=>q.conditionalBobState(0,NaN,0),TypeError);
+});
+
 test("joint distribution matches Born probabilities for the real-basis |Φ+> state", () => {
   // Exhaustive grid through all available 2.5-degree slider values.
   for (let alpha = -90; alpha <= 90; alpha += 2.5) {

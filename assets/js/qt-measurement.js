@@ -71,6 +71,16 @@
     return draw(rng) < singleProbabilities(preparedAngle, measurementAngle).p0 ? 0 : 1;
   }
 
+  // In the real-basis |Φ+> model, conditioning on Alice's known outcome
+  // gives Bob the corresponding basis vector (up to an irrelevant sign).
+  // Bob's unconditioned reduced state remains I/2 for either measurement.
+  function conditionalBobState(alphaDegrees, betaDegrees, aliceBit) {
+    bit(aliceBit, "aliceBit");
+    const alpha = basisAngle(alphaDegrees, "alphaDegrees") % 180;
+    const stateAngle = ((alpha + 90 * aliceBit) % 180 + 180) % 180;
+    return { stateAngle, ...singleProbabilities(stateAngle, betaDegrees) };
+  }
+
   function jointProbabilities(alphaDegrees, betaDegrees) {
     // E = P(same) - P(different). The two outcomes of each parity are
     // equally likely because each reduced quantum state is maximally mixed.
@@ -131,7 +141,7 @@
 
   const api = Object.freeze({
     OPTIMAL_SETTINGS, CLASSICAL_MAX, QUANTUM_MAX,
-    basisVectors, correlation, singleProbabilities, sampleSingle, jointProbabilities, sampleMeasurement,
+    basisVectors, correlation, singleProbabilities, sampleSingle, conditionalBobState, jointProbabilities, sampleMeasurement,
     pairCorrelation, pairWinProbability, expectedWinRate, sampleRound,
     randomQuestionPair
   });
