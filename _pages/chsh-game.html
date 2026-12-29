@@ -825,7 +825,14 @@ author_profile: false
 .chsh-joint-preview>strong{font-size:.76rem;line-height:1.2;max-width:82px}
 .chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-single"] #chsh-goal-ribbon{display:none}
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair{display:flex;justify-content:center}
-.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:first-child{width:min(100%,210px)}
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:first-child{
+ width:min(100%,340px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto;
+ align-content:center;align-items:center;justify-items:center;gap:3px 6px;padding:6px
+}
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-journey-person{grid-column:1;grid-row:1;align-self:end}
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-alice-tool{grid-column:2;grid-row:1 / 3}
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-single-source{grid-column:1;grid-row:2;align-self:start}
+.chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard>span:last-of-type{display:none}
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair #chsh-journey-divider,
 .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:last-child,
 .chsh[data-journey-phase^="lesson-single"] .chsh-journey-question{display:none}
@@ -1029,7 +1036,7 @@ author_profile: false
  <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a shared quantum state: an entangled pair. Test your tools together.</p>
  <section id="chsh-quantum-lesson" hidden aria-label="Explore measurement and entanglement">
   <div id="chsh-lesson-single" hidden>
-   <p>Try 45°. Wider channels mean higher chances, not a qubit splitting in two. Solid = 0; dashed = 1.</p>
+   <p>Try 45°. Wider paths show higher chances, not a split qubit. Solid = 0, dashed = 1.</p>
    <label class="chsh-lesson-slider" for="chsh-single-angle">My measurement angle: <output id="chsh-single-angle-value">0°</output><input id="chsh-single-angle" type="range" min="0" max="90" step="2.5" value="0"></label>
    <p id="chsh-single-result" class="chsh-lesson-insight" role="status" hidden></p>
    <button type="button" id="chsh-single-next" class="chsh-journey-action" hidden>Try two entangled qubits</button>

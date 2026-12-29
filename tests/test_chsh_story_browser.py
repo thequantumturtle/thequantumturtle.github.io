@@ -99,6 +99,7 @@ with sync_playwright() as pw:
         }""")
         page.locator("#chsh-finale-quantum").click()
         fit(page,"#chsh-single-angle",rule=False,scene="#chsh-journey-pair")
+        fit(page,"#chsh-single-measure",rule=False,scene="#chsh-journey-pair")
         snap(page,f"{width}-single-qubit-lesson")
         page.locator("#chsh-lesson-skip").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
