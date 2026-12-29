@@ -255,6 +255,7 @@ function renderInstrument(panel,options){
  const detectors=add(device,"div","chsh-qvis-detectors");
  [0,1].forEach(n=>{
   const detector=add(detectors,"span","chsh-qvis-detector",n);
+  detector.dataset.bit=String(n);
   detector.dataset.lit=String(bit===n);
  });
  if(probability0!==null)addChannelLabels(station,probability0,["0","1"]);
