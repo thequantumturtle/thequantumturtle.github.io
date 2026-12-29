@@ -862,7 +862,7 @@ author_profile: false
 #chsh-single-result{margin:6px 0;padding:5px 8px;font-size:.83rem;line-height:1.25}
 #chsh-single-next{margin-top:2px}
 @media(max-width:430px){
- .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-channel-labels{font-size:.77rem}
+ .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-channel-labels{font-size:max(12px,.77rem)}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-single-source{font-size:.76rem}
 }
 
@@ -875,7 +875,8 @@ author_profile: false
 #chsh-lesson-plan-optimal{min-height:44px}
 @media(max-width:360px){
  .chsh-qvis-channel-labels{font-size:.60rem}
- .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair{margin:4px auto 5px;padding:4px}
+ .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair{margin:3px auto 3px;padding:4px}
+ .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-station{gap:0}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-casing{width:min(100%,65px);padding:5px}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qcard:first-child{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
  .chsh-single-state-dial{width:48px}
@@ -885,7 +886,7 @@ author_profile: false
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-pulse{animation-name:chsh-channel-travel}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-detectors{gap:5px}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-detector{width:47px;min-height:26px}
- .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-channel-labels{width:min(100%,114px);font-size:.74rem}
+ .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-qvis-channel-labels{width:min(100%,114px);font-size:max(12px,.74rem)}
  .chsh-single-chance-label{font-size:.68rem}
 
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair .chsh-journey-input-slot{height:23px}
@@ -1590,7 +1591,7 @@ function showSinglePractice(focus=true,animateOutcome=false){
  else result.textContent="";
  const next=el("chsh-single-next");next.hidden=!singleMeasured;next.disabled=false;
  journeyPhase("lesson-single");
- if(focus)stageFocus("chsh-single-angle");
+ if(focus)stageFocus("chsh-single-measure");
 }
 el("chsh-single-angle").addEventListener("input",()=>{
  if(root.dataset.journeyPhase!=="lesson-single")return;
@@ -1599,9 +1600,10 @@ el("chsh-single-angle").addEventListener("input",()=>{
 });
 el("chsh-single-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="lesson-single")return;
+ const measure=el("chsh-single-measure"),hadFocus=document.activeElement===measure;
  renderSingleTool(null,true);
- el("chsh-single-angle").disabled=true;el("chsh-single-measure").disabled=true;
- el("chsh-single-measure").textContent="Measuring…";
+ el("chsh-single-angle").disabled=true;measure.disabled=true;
+ measure.textContent="Measuring…";
  el("chsh-single-next").disabled=true;
  journeyPhase("lesson-single-measuring");
  const angle=singleAngle,bit=QTMeasurement.sampleSingle(0,angle);
@@ -1610,6 +1612,7 @@ el("chsh-single-measure").addEventListener("click",()=>{
   singleLast=bit;singleMeasured=true;
   /* Keep the repeat measurement button in place; do not scroll to Next. */
   showSinglePractice(false,true);
+  if(hadFocus&&(document.activeElement===document.body||document.activeElement===measure))measure.focus({preventScroll:true});
  },500);
 });
 el("chsh-single-next").addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-single"&&singleMeasured)showLessonIntro();});
@@ -1831,7 +1834,7 @@ function quantumJourneyStart(){
  el("chsh-finale").hidden=true;el("chsh-quantum-journey").hidden=false;
  if(root.dataset.journeyPhase){
   syncStory();
-  const focus={"lesson-single":"chsh-single-angle","lesson-receive":"chsh-lesson-start","lesson-practice":"chsh-lesson-measure","lesson-plan":"chsh-lesson-agree",receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
+  const focus={"lesson-single":"chsh-single-measure","lesson-receive":"chsh-lesson-start","lesson-practice":"chsh-lesson-measure","lesson-plan":"chsh-lesson-agree",receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
   if(root.dataset.journeyPhase==="lesson-practice")focusLessonExperiment();else if(focus)stageFocus(focus);
  }else if(lessonCompleted)prepareJourneyPair();else showSinglePractice();
 }

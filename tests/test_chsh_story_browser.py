@@ -261,13 +261,19 @@ with sync_playwright() as pw:
     result=page.locator("#chsh-single-result")
     button_y=measure.bounding_box()["y"]
     for count in range(1,4):
-        measure.tap()
+        if count==2:
+            measure.focus()
+            measure.press("Enter")
+        else:
+            measure.tap()
         page.wait_for_function("(n)=>document.querySelector('#chsh-single-result').dataset.count===String(n)",arg=count)
         assert "Detector 1" in result.inner_text()
         assert result.get_attribute("data-zero")=="0"
         assert result.get_attribute("data-one")==str(count)
         assert measure.inner_text()=="Measure a fresh qubit"
         assert measure.is_enabled()
+        if count==2:
+            assert measure.evaluate("(el)=>document.activeElement===el")
         assert abs(measure.bounding_box()["y"]-button_y)<=2, "Repeat action moved after measurement"
         assert page.locator("#chsh-journey-alice-tool .chsh-qvis-channel[data-bit='1'][data-lit='true']").count()==1
     assert page.locator("#chsh-journey-alice-tool .chsh-qvis-pulse").count()==1
