@@ -61,7 +61,7 @@ function renderProbabilityChannels(panel,options){
 }
 const singleFlows=new WeakMap();
 const svgNamespace="http://www.w3.org/2000/svg";
-const singlePaths=["M141 66 C175 66 177 39 211 39 H234","M141 66 C175 66 177 96 211 96 H234"];
+const singlePaths=["M141 66 C175 66 177 39 207 39 H230","M141 66 C175 66 177 96 207 96 H230"];
 function svgNode(parent,tag,className,attrs,text){
  const result=document.createElementNS(svgNamespace,tag);
  if(className)result.setAttribute("class",className);
@@ -107,7 +107,7 @@ function buildSingleFlow(panel){
  const basisAngle=svgText(svg,"chsh-single-flow-angle",113,112,"",17,800);
  const pulseLayer=svgNode(svg,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
  const detectors=[39,96].map((y,bit)=>{
-  const detector=svgNode(svg,"g","chsh-single-flow-detector",{transform:"translate(259 "+y+")"});
+  const detector=svgNode(svg,"g","chsh-single-flow-detector",{transform:"translate(245 "+y+")"});
   detector.dataset.bit=String(bit);
   svgNode(detector,"rect","chsh-single-flow-detector-box",{x:-15,y:-17,width:30,height:34,rx:7,fill:"#fffcf0",stroke:"#6f9581","stroke-width":2});
   svgText(detector,"chsh-single-flow-detector-bit",0,7,bit,21,900);
