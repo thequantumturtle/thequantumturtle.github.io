@@ -98,10 +98,10 @@ function buildSingleFlow(panel){
  const axis1=svgNode(basis,"path","chsh-single-flow-axis",{d:"M0 -17 V17",stroke:"#567ba4","stroke-width":3,"stroke-dasharray":"3 2","stroke-linecap":"round",fill:"none"});
  axis1.dataset.bit="1";
  svgNode(instrument,"circle",null,{r:3,fill:"#3e6054",stroke:"#fff","stroke-width":1});
- svgText(svg,"chsh-single-flow-title",34,14,"Starting",15,750);
- svgText(svg,"chsh-single-flow-title",34,30,"state",15,750);
- svgText(svg,"chsh-single-flow-title",113,14,"Measurement",15,750);
- svgText(svg,"chsh-single-flow-title",113,30,"tool",15,750);
+ svgText(svg,"chsh-single-flow-title",34,14,"Starting",13.5,750);
+ svgText(svg,"chsh-single-flow-title",34,29,"state",13.5,750);
+ svgText(svg,"chsh-single-flow-title",116,14,"Measurement",13.5,750);
+ svgText(svg,"chsh-single-flow-title",116,29,"tool",13.5,750);
  svgText(svg,"chsh-single-flow-title",261,14,"Expected chances",15,750);
  const stateAngle=svgText(svg,"chsh-single-flow-angle",34,112,"",17,800);
  const basisAngle=svgText(svg,"chsh-single-flow-angle",113,112,"",17,800);
