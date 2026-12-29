@@ -182,7 +182,7 @@ function renderConditionalState(panel,options){
  const card=node("section","chsh-qvis-conditional");
  card.dataset.conditioned=String(hasState);
  card.setAttribute("aria-label",hasState?"Bob's state conditioned on Alice's measured result":"Bob's measurement basis before conditioning");
- add(card,"h3",null,hasState?"Bob's conditional state":"Bob's measurement basis");
+ add(card,"h3",null,hasState?"Bob's conditional state":"No single state direction yet");
  const body=add(card,"div","chsh-qvis-conditional-body");
  const plot=add(body,"div","chsh-qvis-conditional-plot");
  plot.setAttribute("role","img");
