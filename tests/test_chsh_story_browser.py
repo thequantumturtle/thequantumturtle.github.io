@@ -373,6 +373,10 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==2
     assert page.locator("#chsh-journey-pair .chsh-single-flow").count()==0
     assert page.locator("#chsh-lesson-next").is_hidden()
+    assert page.locator("#chsh-journey-divider").is_hidden()
+    assert page.locator("#chsh-lesson-angle").is_hidden()
+    assert page.locator("#chsh-lesson-bob-angle").is_hidden()
+    assert page.locator("#chsh-lesson-bob-unlock").is_hidden()
     assert page.locator("#chsh-lesson-conditional [data-conditioned='false']").is_visible()
     fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-conditional")
     snap(page,"390-before-conditioning")
@@ -421,6 +425,9 @@ with sync_playwright() as pw:
         if angle==0: assert page.locator("#chsh-lesson-samples [data-match='true']").count()==1
         if angle==90: assert page.locator("#chsh-lesson-samples [data-match='false']").count()==1
         assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        assert page.locator("#chsh-lesson-angle").is_visible()
+        assert page.locator("#chsh-lesson-bob-angle").is_hidden()
+        assert page.locator("#chsh-lesson-bob-unlock").is_hidden()==(angle==0)
         snap(page,f"390-lesson-{angle}")
         page.set_viewport_size({"width":320,"height":568})
         assert page.locator("#chsh-lesson-samples").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
@@ -432,6 +439,45 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-lesson-samples .chsh-lesson-sample").count()==8
     assert page.evaluate("window.lessonDraws.slice(5)")==[[90,0]]*8
     assert "0.0% expected to match" in page.locator("#chsh-lesson-observed").inner_text()
+    # Unlock Bob only after measuring at a different angle. Equal nonzero angles
+    # match just like the first aligned pair; counts are keyed by both settings.
+    page.locator("#chsh-lesson-bob-unlock").tap()
+    bob_angle=page.locator("#chsh-lesson-bob-angle")
+    assert bob_angle.is_visible()
+    assert page.locator("#chsh-lesson-bob-unlock").is_hidden()
+    bob_angle.evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert page.locator("#chsh-lesson-angle").input_value()=="90"
+    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()=="90° setting"
+    assert page.locator("#chsh-lesson-results").is_hidden()
+    assert page.locator("#chsh-lesson-joint .chsh-qvis-channel-labels span").first.inner_text()=="Match: 100%"
+    for party in ("alice","bob"):
+        assert page.locator(f"#chsh-journey-{party}-tool .chsh-qvis-channel-labels span").all_inner_texts()==["0: 50%","1: 50%"]
+    page.locator("#chsh-lesson-measure").tap()
+    page.locator("#chsh-lesson-conditional [data-conditioned='true']").wait_for(state="visible")
+    assert bob_angle.is_disabled()
+    assert page.locator("#chsh-lesson-angle").is_disabled()
+    assert page.locator("#chsh-journey-b").text_content()=="?"
+    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count()==0
+    assert page.locator("#chsh-lesson-conditional .chsh-qvis-channel-labels span").all_inner_texts()==["Bob 0: 0%","Bob 1: 100%"]
+    snap(page,"390-entangled-both-angles-conditional")
+    page.locator("#chsh-lesson-measure").tap()
+    page.locator("#chsh-lesson-results").wait_for(state="visible")
+    assert page.evaluate("window.lessonDraws.at(-1)")==[90,90]
+    assert "1 of 1" in page.locator("#chsh-lesson-observed").inner_text()
+    assert page.locator("#chsh-lesson-samples [data-match='true']").count()==1
+    snap(page,"390-entangled-both-angles-matched")
+    # Revisit each pair of settings and keep their distinct samples.
+    bob_angle.evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert "0 of 9" in page.locator("#chsh-lesson-observed").inner_text()
+    bob_angle.evaluate("(el)=>{el.value=90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert "1 of 1" in page.locator("#chsh-lesson-observed").inner_text()
+    page.locator('[data-chapter="intro"]').tap()
+    page.locator('[data-chapter="quantum"]').tap()
+    assert bob_angle.input_value()=="90" and bob_angle.is_visible()
+    assert "1 of 1" in page.locator("#chsh-lesson-observed").inner_text()
+    page.set_viewport_size({"width":320,"height":568})
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-lesson-next").tap()
     assert page.locator("#chsh-lesson-conditional .chsh-qvis-conditional-vector").count()==0
     assert page.locator("#chsh-lesson-pairs button").count()==4
