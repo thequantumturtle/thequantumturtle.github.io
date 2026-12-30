@@ -155,7 +155,13 @@ function buildCompactLocalFlow(panel){
  svgNode(body,"path","chsh-single-flow-input",{d:"M28 37 H38",fill:"none",stroke:"#81988b","stroke-width":3,"stroke-linecap":"round"});
  const state=svgNode(body,"g","chsh-single-flow-state",{transform:"translate(15 37)"});
  svgNode(state,"circle","chsh-single-flow-state-circle",{r:13,fill:"#f1f8ee",stroke:"#628775","stroke-width":1.6});
- for(const cx of [-3,3])svgNode(state,"circle","chsh-single-flow-pair-ring",{cx,cy:0,r:5.5,fill:"none",stroke:"#80659e","stroke-width":1.6});
+ const rings=svgNode(state,"g","chsh-local-pair-source");
+ for(const cx of [-3,3])svgNode(rings,"circle","chsh-single-flow-pair-ring",{cx,cy:0,r:5.5,fill:"none",stroke:"#80659e","stroke-width":1.6});
+ const conditionalState=svgNode(state,"g","chsh-local-predicted-state");
+ svgNode(conditionalState,"path","chsh-single-flow-state-grid",{d:"M-10 0 H10 M0 -10 V10",stroke:"#a8c0b0","stroke-width":.8,"stroke-dasharray":"1.5 1.5",fill:"none"});
+ const stateVector=svgNode(conditionalState,"g","chsh-single-flow-state-vector");
+ svgNode(stateVector,"path","chsh-single-flow-state-arrow",{d:"M0 0 H9 M6 -3 L10 0 L6 3",fill:"none",stroke:"#a86027","stroke-width":2.2,"stroke-linecap":"round","stroke-linejoin":"round"});
+ svgNode(conditionalState,"circle",null,{r:1.5,fill:"#a86027"});
  const instrument=svgNode(body,"g","chsh-single-flow-instrument",{transform:"translate(51 37)"});
  svgNode(instrument,"rect","chsh-single-flow-casing",{x:-16,y:-17,width:32,height:34,rx:6,fill:"#d9e7dd",stroke:"#597b6a","stroke-width":1.7});
  svgNode(instrument,"circle","chsh-single-flow-dial",{r:12,fill:"#fcfdf9",stroke:"#819b8c","stroke-width":1});
@@ -166,7 +172,7 @@ function buildCompactLocalFlow(panel){
  axis1.dataset.bit="1";
  svgNode(instrument,"circle",null,{r:1.7,fill:"#3e6054",stroke:"#fff","stroke-width":.6});
  const basisAngle=svgText(body,"chsh-single-flow-angle",51,75,"",16,800);
- const stateAngle=svgText(body,"chsh-single-flow-angle",15,75,"",12,800);
+ const stateAngle=svgText(body,"chsh-local-state-angle",15,75,"",10.5,800);
  const pulseLayer=svgNode(body,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
  const detectors=[15,59].map((y,bit)=>{
   const detector=svgNode(body,"g","chsh-single-flow-detector",{transform:"translate(104 "+y+")"});
@@ -180,7 +186,7 @@ function buildCompactLocalFlow(panel){
   const label=svgText(body,"chsh-single-flow-percent",174,y+5,"",17.5,850,"end");label.dataset.bit=String(bit);return label;
  });
  panel.replaceChildren(svg);
- return {svg,status,stateVector:null,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind:"local",compact:true,paths,inletPath:"M15 37 H51",maxWidth:14,pulseRadius:3.5};
+ return {svg,status,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind:"local",compact:true,paths,inletPath:"M15 37 H51",maxWidth:14,pulseRadius:3.5};
 }
 function rotateSingleFlow(part,angle){
  part.dataset.angle=String(angle);
@@ -202,16 +208,18 @@ function renderSingleExperiment(panel,options){
  const bit=(o.bit===0||o.bit===1)?o.bit:null;
  view.svg.dataset.measuring=String(Boolean(o.measuring));
  view.svg.dataset.outcome=bit===null?"none":String(bit);
+ const predicted=compact&&o.party==="Bob"&&(o.givenAliceBit===0||o.givenAliceBit===1)&&Number.isFinite(o.predictedAngle);
  const conditioned=compact&&o.party==="Bob"&&bit===null&&(o.givenAliceBit===0||o.givenAliceBit===1);
+ if(compact)view.svg.dataset.source=predicted?"conditional":"pair";
  if(compact){
   const status=bit!==null?"measured":conditioned?"conditional":o.measuring?"measuring":"ready";
   view.svg.dataset.status=status;
   view.status.textContent=bit!==null?"✓ Measured: "+bit:conditioned?"Given Alice’s "+o.givenAliceBit:o.measuring?"Measuring…":"Not measured";
  }
 
- if(view.stateVector)rotateSingleFlow(view.stateVector,o.preparedAngle);
+ if(view.stateVector&&(!compact||predicted))rotateSingleFlow(view.stateVector,compact?o.predictedAngle:o.preparedAngle);
  rotateSingleFlow(view.basis,o.measurementAngle);
- view.stateAngle.textContent=local?"":o.preparedAngle+"°";
+ view.stateAngle.textContent=predicted?o.predictedAngle+"°":local?"":o.preparedAngle+"°";
  view.basisAngle.textContent=o.measurementAngle+"°";
  const chances=[p,1-p];
  chances.forEach((prob,n)=>{
@@ -228,7 +236,7 @@ function renderSingleExperiment(panel,options){
   if(compact)view.percents[n].setAttribute("lengthAdjust","spacingAndGlyphs");
 
  });
- const context=conditioned?"Bob's predicted chances given Alice's measured "+o.givenAliceBit+". Bob alone still sees 50/50. ":local?(o.party==="Bob"?"Bob":"Alice")+"'s local qubit from the entangled pair. "+(bit===null?"No single state direction. ":""):kind==="conditional"?"Bob's conditional state "+o.preparedAngle+" degrees, given Alice's result "+o.aliceBit+". ":"Starting state "+o.preparedAngle+" degrees. ";
+ const context=conditioned?"Bob's predicted chances given Alice's measured "+o.givenAliceBit+". "+(predicted?"Predicted input state "+o.predictedAngle+" degrees. ":"")+"Bob alone still sees 50/50. ":predicted?"Bob's prior predicted input state "+o.predictedAngle+" degrees, given Alice's "+o.givenAliceBit+". ":local?(o.party==="Bob"?"Bob":"Alice")+"'s local qubit from the entangled pair. "+(bit===null?"No single state direction. ":""):kind==="conditional"?"Bob's conditional state "+o.preparedAngle+" degrees, given Alice's result "+o.aliceBit+". ":"Starting state "+o.preparedAngle+" degrees. ";
  const chanceLabel=compact&&bit!==null?"Known result":conditioned||kind==="conditional"?"Conditional chances":local?"Local chances":"Expected chances";
  view.svg.setAttribute("aria-label",context+"Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. "+chanceLabel+": 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(kind==="conditional"||conditioned?"Shared prediction, not Bob's measurement result.":bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
  view.pulseLayer.replaceChildren();
@@ -281,9 +289,9 @@ function buildJointSystem(panel){
  const source=svgNode(svg,"g",null);
  svgNode(source,"circle",null,{cx:33,cy:87,r:24,fill:"#f7f3fc",stroke:"#aa97bf","stroke-width":2});
  for(const cx of [27,39])svgNode(source,"circle",null,{cx,cy:87,r:10,fill:"none",stroke:"#80659e","stroke-width":3});
- svgText(svg,"chsh-system-heading",33,120,"Pair",13,750);
+ svgText(svg,"chsh-system-heading",33,120,"Source",13,750);
  for(const [x,label] of [[210,"Alice"],[251,"Bob"]])svgText(svg,"chsh-system-heading",x,13,label,13.5,750);
- svgText(svg,"chsh-system-heading",334,13,"Chance",13.5,750,"end");
+ const chanceHeading=svgText(svg,"chsh-system-heading chsh-system-chance-heading",334,13,"Chance",13.5,750,"end");
  rows.forEach(row=>{
   const group=svgNode(svg,"g","chsh-system-row");
   group.dataset.pair=row.key;row.group=group;
@@ -302,7 +310,7 @@ function buildJointSystem(panel){
  });
  panel.replaceChildren(svg);
  const pulseLayer=svgNode(svg,"g","chsh-system-pulses",{"aria-hidden":"true"});
- return {svg,rows,pulseLayer};
+ return {svg,rows,pulseLayer,chanceHeading};
 }
 function renderJointSystem(panel,options){
  if(!panel)return;
@@ -319,6 +327,7 @@ function renderJointSystem(panel,options){
  let view=jointSystems.get(panel);
  if(!view||panel.firstChild!==view.svg){view=buildJointSystem(panel);jointSystems.set(panel,view);}
  view.svg.dataset.stage=stage;
+ view.chanceHeading.textContent=stage==="complete"?"Known":"Chance";
  view.rows.forEach((row,i)=>{
   const probability=chances[i],selected=stage==="complete"&&compatible[i];
   row.path.dataset.probability=String(probability);
