@@ -47,6 +47,15 @@ Next, run the container:
 docker run -p 4000:4000 --rm -v $(pwd):/usr/src/app jekyll-site
 ```
 
+# The Quantum Turtle learning tools
+
+The [Learn](https://thequantumturtle.github.io/learn/) area contains interactive quantum education activities. For development of these tools, start with [AGENTS.md](AGENTS.md) and the [contributor guide](CONTRIBUTING.md).
+
+- [Interaction and visual design](.github/QUANTUM_TURTLE_DESIGN.md)
+- [Engineering and release playbook](.github/QUANTUM_TURTLE_ENGINEERING.md)
+- [CHSH architecture and scientific contract](.github/CHSH_ARCHITECTURE.md)
+- [CHSH instructor guide](.github/CHSH_INSTRUCTOR_GUIDE.md)
+
 # Maintenance
 
 Bug reports and feature requests to the template should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
