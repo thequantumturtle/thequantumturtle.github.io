@@ -281,10 +281,13 @@ function renderConditionalState(panel,options){
 }
 // Show the publicly known joint distribution, without sampling or revealing a private bit.
 const jointSystems=new WeakMap(),jointKeys=["00","01","10","11"];
-function buildJointSystem(panel){
+function buildJointSystem(panel,winMode=false){
  const svg=svgNode(null,"svg","chsh-system-flow",{viewBox:"0 0 340 159",width:"100%",height:"auto",role:"img",focusable:"false"});
+ /* The open planner reserves one column for winning-path labels. The
+    practice display retains its original geometry and measured-state styling. */
+ const aliceX=winMode?158:210,bobX=winMode?195:251,chanceX=winMode?282:334;
  const rows=jointKeys.map((key,i)=>{
-  const y=33+36*i,d="M56 87 C96 87 120 "+y+" 161 "+y+" H188";
+  const y=33+36*i,d=winMode?"M56 87 C83 87 106 "+y+" 121 "+y+" H136":"M56 87 C96 87 120 "+y+" 161 "+y+" H188";
   svgNode(svg,"path","chsh-system-guide",{d,fill:"none",stroke:"#b3a8c1","stroke-width":1.2,"stroke-dasharray":"3 3"});
   return {key,y,d};
  });
@@ -296,15 +299,16 @@ function buildJointSystem(panel){
  svgNode(source,"circle",null,{cx:33,cy:87,r:24,fill:"#f7f3fc",stroke:"#aa97bf","stroke-width":2});
  for(const cx of [27,39])svgNode(source,"circle",null,{cx,cy:87,r:10,fill:"none",stroke:"#80659e","stroke-width":3});
  svgText(svg,"chsh-system-heading",33,120,"Source",13,750);
- for(const [x,label] of [[210,"Alice"],[251,"Bob"]])svgText(svg,"chsh-system-heading",x,13,label,13.5,750);
- const chanceHeading=svgText(svg,"chsh-system-heading chsh-system-chance-heading",334,13,"Chance",13.5,750,"end");
+ for(const [x,label] of [[aliceX,"Alice"],[bobX,"Bob"]])svgText(svg,"chsh-system-heading",x,13,label,13.5,750);
+ const chanceHeading=svgText(svg,"chsh-system-heading chsh-system-chance-heading",chanceX,13,"Chance",13.5,750,"end");
+ if(winMode)svgText(svg,"chsh-system-heading",316,13,"Win?",13.5,750);
  rows.forEach(row=>{
   const group=svgNode(svg,"g","chsh-system-row");
   group.dataset.pair=row.key;row.group=group;
   svgNode(group,"rect","chsh-system-row-highlight",{x:193,y:row.y-16,width:145,height:32,rx:6,fill:"#e8def2",stroke:"#57446f","stroke-width":1.4,"aria-hidden":"true"});
 
   row.bits=[0,1].map((j)=>{
-   const bit=Number(row.key[j]),x=210+41*j;
+   const bit=Number(row.key[j]),x=j?bobX:aliceX;
    const badge=svgNode(group,"g","chsh-system-bit");
    badge.dataset.bit=String(bit);
    svgNode(badge,"rect","chsh-system-bit-box",{x:x-14,y:row.y-14,width:28,height:28,rx:6,fill:bit?"#f4e6ee":"#e4f3f0",stroke:bit?"#87436d":"#176f71","stroke-width":1.8});
@@ -312,11 +316,12 @@ function buildJointSystem(panel){
    addMeasuredCheck(badge,x+12,row.y-12,5.2);
    return badge;
   });
-  row.percent=svgText(group,"chsh-system-percent",334,row.y+6,"",19,850,"end");
+  row.percent=svgText(group,"chsh-system-percent",chanceX,row.y+6,"",19,850,"end");
+  if(winMode)row.winTag=svgText(group,"chsh-system-win-tag",316,row.y+6,"",17,850);
  });
  panel.replaceChildren(svg);
  const pulseLayer=svgNode(svg,"g","chsh-system-pulses",{"aria-hidden":"true"});
- return {svg,rows,pulseLayer,chanceHeading};
+ return {svg,rows,pulseLayer,chanceHeading,winMode};
 }
 function renderJointSystem(panel,options){
  if(!panel)return;
@@ -330,10 +335,15 @@ function renderJointSystem(panel,options){
  const total=weights.reduce((a,b)=>a+b,0);
  if(total<=0){panel.replaceChildren();jointSystems.delete(panel);return;}
  const chances=weights.map(p=>p/total);
+ /* Winning-path labels are predictions for open planning only. A known
+    measurement always renders with the original joint-system view. */
+ const winMode=stage==="ready"&&(o.winParity===0||o.winParity===1);
+ const winning=key=>(Number(key[0])^Number(key[1]))===o.winParity;
  let view=jointSystems.get(panel);
- if(!view||panel.firstChild!==view.svg){view=buildJointSystem(panel);jointSystems.set(panel,view);}
+ if(!view||panel.firstChild!==view.svg||view.winMode!==winMode){view=buildJointSystem(panel,winMode);jointSystems.set(panel,view);}
  view.svg.dataset.stage=stage;
  view.chanceHeading.textContent=stage==="complete"?"Known":"Chance";
+ if(winMode)view.svg.dataset.winParity=o.winParity===0?"match":"differ";
  view.rows.forEach((row,i)=>{
   const probability=chances[i],selected=stage==="complete"&&compatible[i];
   row.path.dataset.probability=String(probability);
@@ -344,7 +354,14 @@ function renderJointSystem(panel,options){
   row.group.dataset.selected=String(selected);
   row.group.dataset.compatible=String(compatible[i]);
   row.bits.forEach((badge,j)=>{badge.dataset.lit=String(compatible[i]&&(j===0?alice!==null:bob!==null));});
-  row.percent.textContent=pct(probability);
+  row.percent.textContent=winMode?(100*probability).toFixed(2)+"%":pct(probability);
+  if(winMode){
+   const wins=winning(row.key);
+   row.group.dataset.win=String(wins);
+   row.path.dataset.win=String(wins);
+   row.winTag.textContent=wins?"WIN":"—";
+   row.winTag.setAttribute("fill",wins?"#365d49":"#796e87");
+  }
  });
  view.pulseLayer.replaceChildren();
  const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -357,7 +374,7 @@ function renderJointSystem(panel,options){
   if(typeof motion.beginElement==="function")motion.beginElement();
   if(typeof fade.beginElement==="function")fade.beginElement();
  }
- view.svg.setAttribute("aria-label",(stage==="ready"?"Joint outcome probabilities":stage==="alice"?"Joint probabilities given Alice's "+alice:"Measured pair "+alice+bob)+": "+jointKeys.map((key,i)=>key+", "+pct(chances[i])).join("; ")+".");
+ view.svg.setAttribute("aria-label",(stage==="ready"?"Joint outcome probabilities":stage==="alice"?"Joint probabilities given Alice's "+alice:"Measured pair "+alice+bob)+": "+jointKeys.map((key,i)=>key+", "+(winMode?(100*chances[i]).toFixed(2)+"%"+(winning(key)?", winning path":", not a winning path"):pct(chances[i]))).join("; ")+".");
 }
 function renderPairFlow(panel,probability0){
  if(!panel)return;

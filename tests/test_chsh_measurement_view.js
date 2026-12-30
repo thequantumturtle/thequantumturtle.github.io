@@ -317,6 +317,58 @@ assert.equal(jointSvg.dataset.stage,"alice");
 assert.equal(jointBranches().filter(n=>n.dataset.selected==="true").length,0);
 jointRender({probabilities:{p00:NaN}});
 assert.equal(shared.children.length,0);
+// The planner highlights rule-satisfying *possibilities*, never measured
+// results. In particular, a zero-chance winning row is still a winning row.
+// Changing the active question pair updates the persistent joint SVG in place.
+const planJoint=new Node("div");
+const planRows=()=>byClass(planJoint,"chsh-system-row");
+const planBranches=()=>byClass(planJoint,"chsh-system-branch");
+const planRun=opts=>api.renderJointSystem(planJoint,{probabilities,...opts});
+const assertPlanJoint=(parity,predicted)=>{
+ assert.equal(planJoint.firstChild.dataset.stage,"ready");
+ assert.deepEqual(planRows().map(n=>n.dataset.pair),["00","01","10","11"]);
+ assert.deepEqual(planRows().map(n=>n.dataset.win),parity?["false","true","true","false"]:["true","false","false","true"]);
+ assert.deepEqual(planRows().filter(n=>n.dataset.win==="true").map(n=>byClass(n,"chsh-system-win-tag")[0].textContent),["WIN","WIN"]);
+ assert(planRows().every(n=>n.dataset.selected==="false"&&n.dataset.compatible==="true"));
+ assert(byClass(planJoint,"chsh-system-bit").every(n=>n.dataset.lit==="false"));
+ assert.equal(byClass(planJoint,"chsh-system-pulse").length,0);
+ assert.deepEqual(byClass(planJoint,"chsh-system-percent").map(n=>n.textContent),predicted.map(p=>(100*p).toFixed(2)+"%"));
+ const branches=planBranches();
+ assert(branches.every((n,i)=>Math.abs(Number(n.dataset.probability)-predicted[i])<1e-10));
+ assert.deepEqual(branches.map(n=>n.dataset.zero),predicted.map(p=>String(p===0)));
+ assert(branches.every((n,i)=>predicted[i]===0?Number(n.attrs["stroke-width"])===0:Number(n.attrs["stroke-width"])>0));
+ assert.equal(branches.filter(n=>n.dataset.selected==="true").length,0);
+ const totalWidth=branches.reduce((sum,n)=>sum+Number(n.attrs["stroke-width"]),0);
+ assert(totalWidth>0);
+ assert(branches.every((n,i)=>Math.abs(Number(n.attrs["stroke-width"])/totalWidth-predicted[i])<1e-10));
+ const label=planJoint.firstChild.attrs["aria-label"];
+ assert.match(label,/Joint outcome probabilities/);
+ assert.match(label,/win/i);
+ assert(!/Measured pair/.test(label));
+};
+planRun({winParity:0});
+const planSvg=planJoint.firstChild,planInitialBranches=planBranches();
+assertPlanJoint(0,Object.values(probabilities));
+planRun({winParity:1,animateOutcome:true});
+assert.equal(planJoint.firstChild,planSvg);
+assert(planBranches().every((branch,i)=>branch===planInitialBranches[i]));
+assertPlanJoint(1,Object.values(probabilities));
+planRun({winParity:1,probabilities:{p00:.5,p01:0,p10:0,p11:.5}});
+assertPlanJoint(1,[.5,0,0,.5]);
+planRun({winParity:0,probabilities:{p00:0,p01:.5,p10:.5,p11:0}});
+assertPlanJoint(0,[0,.5,.5,0]);
+planRun({winParity:1,probabilities:{p00:.25,p01:.25,p10:.25,p11:.25}});
+assertPlanJoint(1,[.25,.25,.25,.25]);
+// Shared practice keeps its established prediction/known-state display;
+// the optional planner annotation never turns a known row into a win marker.
+planRun({winParity:1,aliceBit:1,bobBit:0});
+assert.equal(planJoint.firstChild.dataset.stage,"complete");
+assert(!planRows().some(n=>n.dataset.win==="true"));
+assert.deepEqual(planRows().filter(n=>n.dataset.selected==="true").map(n=>n.dataset.pair),["10"]);
+assert.deepEqual(byClass(planJoint,"chsh-system-percent").map(n=>n.textContent),["0%","0%","100%","0%"]);
+planRun({});
+assert(!planRows().some(n=>n.dataset.win==="true"));
+assert.deepEqual(byClass(planJoint,"chsh-system-percent").map(n=>n.textContent),["42.7%","7.3%","7.3%","42.7%"]);
 api.renderCorrelation(corr,{pMatch:.5,needDifferent:true,counts:{"00":28,"01":22,"10":23,"11":27}});
 const sample=text(corr);
 assert(sample.includes("Match 55"));
