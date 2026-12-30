@@ -2060,7 +2060,18 @@ function showLessonPlan(focus=true){
  el("chsh-journey-a").textContent="?";el("chsh-journey-b").textContent="?";
  renderLessonPlan();
  journeyPhase("lesson-plan");
- if(focus)stageFocus("chsh-plan-setting-"+lessonPlanSetting);
+ if(focus){
+  // On entry, keep the matrix, slider and expected rate below the fixed
+  // masthead together. Do not move the viewport on later edits or selection.
+  el("chsh-plan-setting-"+lessonPlanSetting).focus({preventScroll:true});
+  const title=el("chsh-quantum-journey-title").getBoundingClientRect();
+  const masthead=document.querySelector(".masthead");
+  const safeTop=(masthead?Math.max(0,masthead.getBoundingClientRect().bottom):0)+8;
+  const summary=el("chsh-plan-expected-bar").closest(".chsh-plan-summary").getBoundingClientRect();
+  if(title.top<safeTop||summary.bottom>window.innerHeight-8){
+   window.scrollBy({top:title.top-safeTop,behavior:"instant"});
+  }
+ }
 }
 root.querySelectorAll("[data-plan-setting]").forEach(button=>button.addEventListener("click",()=>{
  if(!isLessonPlanning())return;

@@ -9,8 +9,16 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(headless=True)
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     errors = []
-    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.on("pageerror", lambda err: errors.append(err.stack or str(err)))
     page.goto(page_path.resolve().as_uri())
+    if errors:
+        # Preserve diagnostics only on failure, without relaxing the guard.
+        print("PAGE ERRORS", errors)
+        print("SCRIPTS", page.evaluate("""() => [...document.scripts].map(s=>({src:s.src,length:s.textContent.length,tail:s.src?"":s.textContent.slice(-180)}))"""))
+        if any("Unexpected end of input" in error for error in errors):
+            artifacts = Path("test-artifacts")
+            artifacts.mkdir(exist_ok=True)
+            (artifacts / "chsh-build-failure.html").write_bytes(page_path.read_bytes())
     assert not errors, repr(errors)
     # First-time visitor sees a single guided call to action.
     assert page.locator("#chsh-welcome").is_visible()

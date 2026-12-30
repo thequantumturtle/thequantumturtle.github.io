@@ -1,10 +1,34 @@
 """Rendered story, viewport fit, privacy and optional simulation regression."""
 from pathlib import Path
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from playwright.sync_api import sync_playwright
 
 url = Path("_site/learn/chsh-game/index.html").resolve().as_uri()
 out = Path("test-artifacts")
 out.mkdir(exist_ok=True)
+
+@contextmanager
+def served_site():
+    # Keep the established file:// walkthroughs unchanged. The new visual
+    # checks use an HTTP origin so absolute Jekyll asset URLs (notably main.css)
+    # resolve correctly and the real fixed masthead and typography participate.
+    class QuietHandler(SimpleHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+    handler = partial(QuietHandler, directory=str(Path("_site").resolve()))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/learn/chsh-game/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
 
 def snap(page, name):
     page.screenshot(path=str(out / f"{name}.png"))
@@ -962,59 +986,75 @@ with sync_playwright() as pw:
     # A focused planner walkthrough at the five target CSS-pixel viewports.
     # Test geometry by manipulating only the persistent native slider, not
     # Playwright's locator clicks which may scroll the viewport on our behalf.
-    for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
-        page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
-        page.goto(url)
-        page.locator('[data-chapter="quantum"]').click()
-        page.locator("#chsh-single-measure").click()
-        page.locator("#chsh-single-next").click()
-        page.locator("#chsh-lesson-start").click()
-        page.locator("#chsh-lesson-measure").click()
-        page.locator("#chsh[data-lesson-step=alice-result]").wait_for(state="attached")
-        page.locator("#chsh-lesson-measure").click()
-        page.locator("#chsh[data-lesson-step=pair-result]").wait_for(state="attached")
-        page.locator("#chsh-lesson-next").click()
-        planner=page.locator("#chsh-lesson-plan")
-        assert planner.is_visible()
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-        # Align the beginning of the planner as a learner would on entry.
-        page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-quantum-journey-title').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-8,behavior:'instant'})""")
-        page.wait_for_timeout(80)
-        snap(page,f"{width}-strategy-planner")
-        for selector in ("#chsh-lesson-pairs button","#chsh-plan-angle","#chsh-lesson-agree"):
-            for control in page.locator(selector).all():
-                rect=control.bounding_box()
-                assert rect["height"]>=44 and rect["width"]>=44,(width,selector,rect)
-                assert rect["x"]>=-1 and rect["x"]+rect["width"]<=width+1,(width,selector,rect)
-        assert page.locator(".chsh-plan-pair-win").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=12
-        # At 320px, one manual scroll for Agree is allowed. The matrix and
-        # the active control should still be together, and larger screens
-        # should fit the entire primary decision.
-        fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
-        if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
-        page.evaluate("""() => {
-            window.plannerNodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
-            window.plannerBounds=window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]);
-            window.plannerScroll=scrollY;
-        }""")
-        for angle in (2.5,45,-90,90,0):
-            page.locator("#chsh-plan-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
-            page.wait_for_timeout(30)
-            assert page.evaluate("""() => {
-                const nodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
-                return nodes.every((node,i)=>node===window.plannerNodes[i]&&[node.getBoundingClientRect().top,node.getBoundingClientRect().left,node.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerScroll)<=1;
-            }"""),(width,angle)
-        # Capture the optional preview when explicitly requested; no stale
-        # outcome indicators or movement of the slider during angle changes.
-        page.locator('[data-lesson-pair="3"]').click()
-        joint=page.locator("#chsh-plan-joint .chsh-system-flow")
-        assert joint.is_visible()
-        page.evaluate("window.plannerJoint=document.querySelector('#chsh-plan-joint svg')")
-        page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=67.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-        assert page.evaluate("window.plannerJoint===document.querySelector('#chsh-plan-joint svg')")
-        assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
-        joint.scroll_into_view_if_needed()
-        snap(page,f"{width}-strategy-pair-preview")
-        page.close()
+    with served_site() as styled_url:
+        for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
+            page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
+            page.goto(styled_url)
+            assert page.locator("link[href='/assets/css/main.css']").evaluate("(el)=>Boolean(el.sheet?.cssRules.length)"),"Jekyll site CSS did not load"
+            page.locator('[data-chapter="quantum"]').click()
+            page.locator("#chsh-single-measure").click()
+            page.locator("#chsh-single-next").click()
+            page.locator("#chsh-lesson-start").click()
+            page.locator("#chsh-lesson-measure").click()
+            page.locator("#chsh[data-lesson-step=alice-result]").wait_for(state="attached")
+            page.locator("#chsh-lesson-measure").click()
+            page.locator("#chsh[data-lesson-step=pair-result]").wait_for(state="attached")
+            page.locator("#chsh-lesson-next").click()
+            planner=page.locator("#chsh-lesson-plan")
+            assert planner.is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            page.wait_for_timeout(80)
+            snap(page,f"{width}-strategy-planner-entry")
+            # The matrix, slider and prediction should fit on natural entry.
+            # At the narrowest viewport the learner may scroll once for Agree.
+            fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
+            summary=page.locator(".chsh-plan-summary").bounding_box()
+            assert summary["y"]+summary["height"]<=height+2,(width,summary)
+            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            # Capture an intentional manually aligned view too.
+            page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-quantum-journey-title').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-8,behavior:'instant'})""")
+            page.wait_for_timeout(80)
+            snap(page,f"{width}-strategy-planner")
+            for selector in ("#chsh-lesson-pairs button","#chsh-plan-angle","#chsh-lesson-agree"):
+                for control in page.locator(selector).all():
+                    rect=control.bounding_box()
+                    assert rect["height"]>=44 and rect["width"]>=44,(width,selector,rect)
+                    assert rect["x"]>=-1 and rect["x"]+rect["width"]<=width+1,(width,selector,rect)
+            assert page.locator(".chsh-plan-pair-win").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=12
+            # At 320px, one manual scroll for Agree is allowed. The matrix and
+            # the active control should still be together, and larger screens
+            # should fit the entire primary decision.
+            fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
+            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            page.evaluate("""() => {
+                window.plannerNodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
+                window.plannerBounds=window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]);
+                window.plannerScroll=scrollY;
+            }""")
+            for angle in (2.5,45,-90,90,0):
+                page.locator("#chsh-plan-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
+                page.wait_for_timeout(30)
+                assert page.evaluate("""() => {
+                    const nodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
+                    return nodes.every((node,i)=>node===window.plannerNodes[i]&&[node.getBoundingClientRect().top,node.getBoundingClientRect().left,node.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerScroll)<=1;
+                }"""),(width,angle)
+            # Capture the optional preview when explicitly requested; no stale
+            # outcome indicators or movement of the slider during angle changes.
+            page.locator('[data-lesson-pair="3"]').click()
+            joint=page.locator("#chsh-plan-joint .chsh-system-flow")
+            assert joint.is_visible()
+            page.evaluate("window.plannerJoint=document.querySelector('#chsh-plan-joint svg')")
+            page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=67.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            assert page.evaluate("window.plannerJoint===document.querySelector('#chsh-plan-joint svg')")
+            assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
+            joint.scroll_into_view_if_needed()
+            snap(page,f"{width}-strategy-pair-preview")
+            page.locator("#chsh-lesson-agree").click()
+            assert page.locator("#chsh-journey-agreement").is_visible()
+            assert page.locator("#chsh-agreed-alice").inner_text()=="Q0 0° · Q1 67.5°"
+            assert page.locator("#chsh-plan-angle").is_disabled()
+            fit(page,"#chsh-journey-prepare")
+            snap(page,f"{width}-strategy-agreement")
+            page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
