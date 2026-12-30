@@ -2055,14 +2055,14 @@ function renderLessonPlan(){
 function showLessonPlan(focus=true){
  lessonScreen("plan");
  el("chsh-quantum-journey-title").textContent="Discover a quantum strategy";
- // Practice never enters the competition as a sampled result.
+ /* Practice never enters the competition as a sampled result. */
  el("chsh-journey-x").textContent="?";el("chsh-journey-y").textContent="?";
  el("chsh-journey-a").textContent="?";el("chsh-journey-b").textContent="?";
  renderLessonPlan();
  journeyPhase("lesson-plan");
  if(focus){
-  // On entry, keep the matrix, slider and expected rate below the fixed
-  // masthead together. Do not move the viewport on later edits or selection.
+  /* On entry, keep the matrix, slider and expected rate below the fixed
+     masthead together. Do not move the viewport on later edits or selection. */
   el("chsh-plan-setting-"+lessonPlanSetting).focus({preventScroll:true});
   const title=el("chsh-quantum-journey-title").getBoundingClientRect();
   const masthead=document.querySelector(".masthead");

@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from urllib.parse import unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 url = Path("_site/learn/chsh-game/index.html").resolve().as_uri()
@@ -29,6 +30,22 @@ def served_site():
         server.shutdown()
         server.server_close()
         thread.join()
+
+def route_built_assets(page):
+    # Production Pages can emit fully qualified site asset URLs; the local
+    # build can emit root-relative URLs instead. In either case use bytes from
+    # this candidate's _site, never the currently deployed version.
+    asset_root = (Path("_site") / "assets").resolve()
+
+    def serve(route):
+        path = unquote(urlsplit(route.request.url).path).removeprefix("/assets/")
+        asset = (asset_root / path).resolve()
+        if asset.is_relative_to(asset_root) and asset.is_file():
+            route.fulfill(path=str(asset))
+        else:
+            route.abort()
+
+    page.route("https://thequantumturtle.github.io/assets/**", serve)
 
 def snap(page, name):
     page.screenshot(path=str(out / f"{name}.png"))
@@ -989,8 +1006,13 @@ with sync_playwright() as pw:
     with served_site() as styled_url:
         for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
             page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
+            route_built_assets(page)
+            styles=[]
+            page.on("response",lambda r:styles.append(r.status) if urlsplit(r.url).path=="/assets/css/main.css" else None)
             page.goto(styled_url)
-            assert page.locator("link[href='/assets/css/main.css']").evaluate("(el)=>Boolean(el.sheet?.cssRules.length)"),"Jekyll site CSS did not load"
+            assert styles==[200],("Built site CSS request failed",styles)
+            assert page.locator("link[href$='/assets/css/main.css']").evaluate("(el)=>Boolean(el.sheet)"),"Jekyll site CSS did not load"
+            assert page.locator(".masthead").evaluate("(el)=>getComputedStyle(el).position")=="fixed","Styled masthead must participate in viewport fit"
             page.locator('[data-chapter="quantum"]').click()
             page.locator("#chsh-single-measure").click()
             page.locator("#chsh-single-next").click()

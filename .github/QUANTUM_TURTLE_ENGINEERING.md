@@ -11,11 +11,13 @@ Apply this workflow to interactive learning tools. [AGENTS.md](../AGENTS.md) is 
 5. Implement and test incrementally. Preserve the API and DOM structure where possible; move reusable pure physics or view logic into modules when it reduces coupling. Let each visual state derive from actual committed state rather than a timer or CSS trick.
 6. Review the rendered experience and science; obtain an independent review appropriate to the risk before merging. Test deployment and solicit targeted human/phone feedback.
 
+For substantial changes, checkpoint the scoped candidate in a draft PR early enough to recover work if the local environment is interrupted. A checkpoint is not a release; update it with the reviewed, tested head before merging.
+
 Use the smallest team for the task: one implementer for a contained fix, an independent domain/UX reviewer with implementer and QA for targeted experiences, and a coordinated swarm only for substantial work and when authorized. Reviewers should receive the scope, base, diff and evidence, not the intended verdict. Never have multiple agents edit the same files concurrently without coordination. Keep one integration owner. A passing CI run is not independent code review.
 
 ## 2. Structure and state
 
-The website uses static Jekyll/GitHub Pages; respect the existing permalink and relative asset conventions. Do not test only a raw source HTML file: Liquid/layout processing and the site header can affect script behavior, sizing and focus. The existing [README](../README.md) describes local Jekyll and Docker setup.
+The website uses static Jekyll/GitHub Pages; respect the existing permalink and relative asset conventions. Do not test only a raw source HTML file: Liquid/layout processing and the site header can affect script behavior, sizing and focus. The existing [README](../README.md) describes local Jekyll and Docker setup. GitHub Pages’ compressed production HTML can collapse inline JavaScript to a single line. Use block comments in inline scripts (or external script files), and verify syntax and browser behavior with the compressed production build.
 
 - Pure model: inputs, probability distributions, validation and deterministic RNG injection. No DOM, animations, timers or presentation in the model.
 - State/controller: capture settings at the moment they become locked; reveal a sample only when measured; commit once; cancel stale callbacks by token/phase guard. Separate historical samples from forthcoming settings and keep counts keyed to actual settings.
@@ -47,7 +49,7 @@ python tests/test_chsh_game.py
 python tests/test_chsh_story_browser.py
 ```
 
-CI uses [`.github/workflows/chsh-browser-tests.yml`](workflows/chsh-browser-tests.yml), the GitHub Pages Jekyll build action and Chromium; its artifact `chsh-story-screenshots` contains the rendered viewports. Use the workflow result for the exact PR head. Tests also exist for the other learning tools (see [tests](../tests/) and [.github/workflows](workflows/)); run appropriate suites if modifying shared code. If the local environment lacks the needed runtime, use the existing CI and state the limitation. Do not claim a test ran unless it actually completed.
+CI uses [`.github/workflows/chsh-browser-tests.yml`](workflows/chsh-browser-tests.yml), the GitHub Pages Jekyll build action and Chromium; its artifact `chsh-story-screenshots` contains the rendered viewports. Use the workflow result for the exact PR head. The focused planner viewport test serves the built site over local HTTP and maps any fully qualified site asset URLs to the same local build; this verifies the styled masthead without loading deployed assets. Tests also exist for the other learning tools (see [tests](../tests/) and [.github/workflows](workflows/)); run appropriate suites if modifying shared code. If the local environment lacks the needed runtime, use the existing CI and state the limitation. Do not claim a test ran unless it actually completed.
 
 Docs-only PRs need link/path validation, content review, and unchanged runtime diff; the CHSH workflow uses path filters, so it may not trigger. Do not present a previous CI run as a new one. Developer guides in `.github/` are excluded by the current Jekyll config; root Markdown files (including AGENTS.md) may be copied as static files, so keep all public-repository documentation suitable for public viewing. If a doc change also alters a workflow, config, executable or a published lesson, validate the affected paths.
 
