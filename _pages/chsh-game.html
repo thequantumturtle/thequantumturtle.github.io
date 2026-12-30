@@ -930,6 +930,17 @@ author_profile: false
 .chsh-system-bit[data-lit="true"] .chsh-system-bit-box{fill:var(--bit-dark);stroke:var(--bit-dark)}
 .chsh-system-bit[data-lit="true"] .chsh-system-bit-label{fill:white}
 .chsh-system-row[data-selected="true"] .chsh-system-percent{fill:#443357}
+.chsh-system-row-highlight,.chsh-measured-check{display:none}
+.chsh-system-row[data-selected="true"] .chsh-system-row-highlight,
+.chsh-system-bit[data-lit="true"] .chsh-measured-check,
+.chsh-compact-local-flow .chsh-single-flow-detector[data-lit="true"] .chsh-measured-check{display:block}
+.chsh-system-row[data-compatible="false"] .chsh-system-bit{opacity:.48}
+.chsh-system-row[data-compatible="false"] .chsh-system-percent{fill:#796e87}
+.chsh-local-status{fill:#53685c}
+.chsh-compact-local-flow[data-status="conditional"] .chsh-local-status{fill:#57446f}
+.chsh-compact-local-flow[data-status="measured"] .chsh-local-status{fill:#234d38}
+.chsh-compact-local-flow .chsh-single-flow-detector[data-lit="true"] .chsh-single-flow-detector-box{stroke-width:2.1}
+
 #chsh-lesson-actions .chsh-journey-action{margin:4px 0;min-height:46px;padding:8px}
 #chsh-lesson-actions .chsh-journey-action.secondary{background:transparent;border:0;color:#365d49;text-decoration:underline;font-size:.83rem}
 #chsh-lesson-observed{margin:3px 0 0;line-height:1.2}
@@ -1736,8 +1747,13 @@ function renderLessonTools(angleA,angleB,questionA,questionB,last=null,ready=tru
  el("chsh-journey-divider").textContent=questionA===null?(last?.b!==null&&last?"Alice "+last.a+" · Bob "+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Alice "+last.a+" · Bob next":"One entangled pair"):"Agree on settings";
  el("chsh-journey-pair").setAttribute("aria-label",questionA===null?"Shared quantum system and local measurement tools":"Open practice, both local measurement settings visible");
  if(questionA===null&&questionB===null){
-  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",compact:true,party:"Alice",measurementAngle:angleA,probability0:.5,bit:last?.a??null,animateOutcome:animateOutcome===true||animateOutcome==="alice",measuring:measuringParty==="alice"});
-  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",compact:true,party:"Bob",measurementAngle:angleB,probability0:.5,bit:last?.b??null,animateOutcome:animateOutcome===true||animateOutcome==="bob",measuring:measuringParty==="bob"});
+  const a=last?.a??null,b=last?.b??null;
+  /* These are the marginals of the shared public prediction, not a signal
+     or information available on Bob's own screen. A revealed bit is known. */
+  const alice0=a===null?.5:1-a;
+  const bob0=b!==null?1-b:a!==null?QTMeasurement.conditionalBobState(angleA,angleB,a).p0:.5;
+  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",compact:true,party:"Alice",measurementAngle:angleA,probability0:alice0,bit:a,animateOutcome:animateOutcome===true||animateOutcome==="alice",measuring:measuringParty==="alice"});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",compact:true,party:"Bob",measurementAngle:angleB,probability0:bob0,bit:b,givenAliceBit:a,animateOutcome:animateOutcome===true||animateOutcome==="bob",measuring:measuringParty==="bob"});
   return;
  }
  ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",angle:angleA,bit:last?.a??null,compact:true,inputQubit:ready,probability0:.5,animateOutcome:animateOutcome===true||animateOutcome==="alice"});
@@ -1789,10 +1805,10 @@ function renderLessonSystem(last=null,promptOverride=null,animateOutcome=false){
  const prob=QTMeasurement.jointProbabilities(lessonAngle,lessonBobAngle);
  const complete=last?.b===0||last?.b===1;
  ChshQvis.renderJointSystem(el("chsh-lesson-joint"),{probabilities:prob,aliceBit:last?.a,bobBit:last?.b,animateOutcome});
- el("chsh-lesson-state-label").textContent=complete?"Measured pair: "+last.a+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Given Alice’s "+last.a:"One entangled pair";
+ el("chsh-lesson-state-label").textContent=complete?"Measured pair: "+last.a+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Alice measured "+last.a:"One entangled pair";
  const match=prob.p00+prob.p11;
  el("chsh-lesson-expectation").textContent="Fresh pairs: "+pct(match,1).replace(/\.0%$/,"%")+" match · "+pct(1-match,1).replace(/\.0%$/,"%")+" differ";
- el("chsh-lesson-practice-prompt").textContent=promptOverride??(complete?"Pair measured. Try again or change a setting.":last?"Alice’s bit is known. Bob alone still sees 50/50.":"Each local chance is 50/50. Measure yours first.");
+ el("chsh-lesson-practice-prompt").textContent=promptOverride??(complete?"Pair measured. Try again or change a setting.":last?"Bob’s chances use Alice’s bit. Bob alone: 50/50.":"Each local chance is 50/50. Measure yours first.");
 }
 function showLessonPractice(focus=true,animateOutcome=false){
  lessonScreen("practice");

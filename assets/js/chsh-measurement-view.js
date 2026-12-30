@@ -73,6 +73,12 @@ function svgNode(parent,tag,className,attrs,text){
 function svgText(parent,className,x,y,text,size,weight=650,anchor="middle"){
  return svgNode(parent,"text",className,{x,y,"font-size":size,"font-weight":weight,"text-anchor":anchor,fill:"#294b3b"},text);
 }
+function addMeasuredCheck(parent,x,y,r){
+ const marker=svgNode(parent,"g","chsh-measured-check",{transform:"translate("+x+" "+y+")","aria-hidden":"true"});
+ svgNode(marker,"circle",null,{r,fill:"#fffdf5",stroke:"#365d49","stroke-width":1});
+ svgNode(marker,"path",null,{d:"M"+(-r*.48)+" 0 L"+(-r*.12)+" "+(r*.36)+" L"+(r*.52)+" "+(-r*.43),fill:"none",stroke:"#365d49","stroke-width":1.3,"stroke-linecap":"round","stroke-linejoin":"round"});
+ return marker;
+}
 function buildSingleFlow(panel,kind){
  const local=kind==="local",conditional=kind==="conditional";
  const svg=svgNode(null,"svg","chsh-single-flow",{viewBox:"0 0 340 132",width:"100%",height:"auto",role:"img",focusable:"false"});
@@ -136,18 +142,21 @@ function buildSingleFlow(panel,kind){
  return {svg,stateVector,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind};
 }
 function buildCompactLocalFlow(panel){
- const svg=svgNode(null,"svg","chsh-single-flow chsh-compact-local-flow",{viewBox:"0 0 176 80",width:"100%",height:"auto",role:"img",focusable:"false"});
+ const svg=svgNode(null,"svg","chsh-single-flow chsh-compact-local-flow",{viewBox:"0 0 176 94",width:"100%",height:"auto",role:"img",focusable:"false"});
  svg.dataset.kind="local";svg.dataset.compact="true";
- const paths=["M67 37 C82 37 88 15 102 15 H111","M67 37 C82 37 88 59 102 59 H111"];
+ const status=svgText(svg,"chsh-local-status",4,11,"",14,800,"start");
+ const body=svgNode(svg,"g",null,{transform:"translate(0 14)"});
+ const paths=["M67 37 C80 37 79 15 91 15 H97","M67 37 C80 37 79 59 91 59 H97"];
  const branchPaths=paths.map((d,bit)=>{
-  const branch=svgNode(svg,"path","chsh-single-flow-branch",{d,fill:"none",stroke:bit?"#648fbd":"#529b7a","stroke-linecap":"round","stroke-width":0});
+  svgNode(body,"path","chsh-single-flow-guide",{d,fill:"none",stroke:"#9eaa9f","stroke-width":1.1,"stroke-dasharray":"2.5 2.5"});
+  const branch=svgNode(body,"path","chsh-single-flow-branch",{d,fill:"none",stroke:bit?"#648fbd":"#529b7a","stroke-linecap":"round","stroke-width":0});
   branch.dataset.bit=String(bit);return branch;
  });
- svgNode(svg,"path","chsh-single-flow-input",{d:"M28 37 H38",fill:"none",stroke:"#81988b","stroke-width":3,"stroke-linecap":"round"});
- const state=svgNode(svg,"g","chsh-single-flow-state",{transform:"translate(15 37)"});
+ svgNode(body,"path","chsh-single-flow-input",{d:"M28 37 H38",fill:"none",stroke:"#81988b","stroke-width":3,"stroke-linecap":"round"});
+ const state=svgNode(body,"g","chsh-single-flow-state",{transform:"translate(15 37)"});
  svgNode(state,"circle","chsh-single-flow-state-circle",{r:13,fill:"#f1f8ee",stroke:"#628775","stroke-width":1.6});
  for(const cx of [-3,3])svgNode(state,"circle","chsh-single-flow-pair-ring",{cx,cy:0,r:5.5,fill:"none",stroke:"#80659e","stroke-width":1.6});
- const instrument=svgNode(svg,"g","chsh-single-flow-instrument",{transform:"translate(51 37)"});
+ const instrument=svgNode(body,"g","chsh-single-flow-instrument",{transform:"translate(51 37)"});
  svgNode(instrument,"rect","chsh-single-flow-casing",{x:-16,y:-17,width:32,height:34,rx:6,fill:"#d9e7dd",stroke:"#597b6a","stroke-width":1.7});
  svgNode(instrument,"circle","chsh-single-flow-dial",{r:12,fill:"#fcfdf9",stroke:"#819b8c","stroke-width":1});
  const basis=svgNode(instrument,"g","chsh-single-flow-basis");
@@ -156,21 +165,22 @@ function buildCompactLocalFlow(panel){
  const axis1=svgNode(basis,"path","chsh-single-flow-axis",{d:"M0 -9 V9",stroke:"#567ba4","stroke-width":2.2,"stroke-dasharray":"2 1.5","stroke-linecap":"round",fill:"none"});
  axis1.dataset.bit="1";
  svgNode(instrument,"circle",null,{r:1.7,fill:"#3e6054",stroke:"#fff","stroke-width":.6});
- const basisAngle=svgText(svg,"chsh-single-flow-angle",51,75,"",16,800);
- const stateAngle=svgText(svg,"chsh-single-flow-angle",15,75,"",12,800);
- const pulseLayer=svgNode(svg,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
+ const basisAngle=svgText(body,"chsh-single-flow-angle",51,75,"",16,800);
+ const stateAngle=svgText(body,"chsh-single-flow-angle",15,75,"",12,800);
+ const pulseLayer=svgNode(body,"g","chsh-single-flow-pulses",{"aria-hidden":"true"});
  const detectors=[15,59].map((y,bit)=>{
-  const detector=svgNode(svg,"g","chsh-single-flow-detector",{transform:"translate(118 "+y+")"});
+  const detector=svgNode(body,"g","chsh-single-flow-detector",{transform:"translate(104 "+y+")"});
   detector.dataset.bit=String(bit);
   svgNode(detector,"rect","chsh-single-flow-detector-box",{x:-10,y:-11,width:20,height:22,rx:4,fill:"#fffcf0",stroke:"#6f9581","stroke-width":1.5});
   svgText(detector,"chsh-single-flow-detector-bit",0,5,bit,16,900);
+  addMeasuredCheck(detector,9,-10,4.6);
   return detector;
  });
  const percents=[15,59].map((y,bit)=>{
-  const label=svgText(svg,"chsh-single-flow-percent",174,y+5,"",17.5,850,"end");label.dataset.bit=String(bit);return label;
+  const label=svgText(body,"chsh-single-flow-percent",174,y+5,"",17.5,850,"end");label.dataset.bit=String(bit);return label;
  });
  panel.replaceChildren(svg);
- return {svg,stateVector:null,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind:"local",compact:true,paths,inletPath:"M15 37 H51",maxWidth:14,pulseRadius:3.5};
+ return {svg,status,stateVector:null,basis,stateAngle,basisAngle,branchPaths,detectors,percents,pulseLayer,kind:"local",compact:true,paths,inletPath:"M15 37 H51",maxWidth:14,pulseRadius:3.5};
 }
 function rotateSingleFlow(part,angle){
  part.dataset.angle=String(angle);
@@ -192,6 +202,13 @@ function renderSingleExperiment(panel,options){
  const bit=(o.bit===0||o.bit===1)?o.bit:null;
  view.svg.dataset.measuring=String(Boolean(o.measuring));
  view.svg.dataset.outcome=bit===null?"none":String(bit);
+ const conditioned=compact&&o.party==="Bob"&&bit===null&&(o.givenAliceBit===0||o.givenAliceBit===1);
+ if(compact){
+  const status=bit!==null?"measured":conditioned?"conditional":o.measuring?"measuring":"ready";
+  view.svg.dataset.status=status;
+  view.status.textContent=bit!==null?"✓ Measured: "+bit:conditioned?"Given Alice’s "+o.givenAliceBit:o.measuring?"Measuring…":"Not measured";
+ }
+
  if(view.stateVector)rotateSingleFlow(view.stateVector,o.preparedAngle);
  rotateSingleFlow(view.basis,o.measurementAngle);
  view.stateAngle.textContent=local?"":o.preparedAngle+"°";
@@ -207,9 +224,13 @@ function renderSingleExperiment(panel,options){
   branch.setAttribute("stroke-width",String(width));
   view.detectors[n].dataset.lit=String(bit===n);
   view.percents[n].textContent=pct(prob);
+  if(compact)view.percents[n].setAttribute("textLength",String(view.percents[n].textContent.length>=5?55:view.percents[n].textContent.length===4?43:view.percents[n].textContent.length===3?34:24));
+  if(compact)view.percents[n].setAttribute("lengthAdjust","spacingAndGlyphs");
+
  });
- const context=local?(o.party==="Bob"?"Bob":"Alice")+"'s local qubit from the entangled pair. No single state direction. ":kind==="conditional"?"Bob's conditional state "+o.preparedAngle+" degrees, given Alice's result "+o.aliceBit+". ":"Starting state "+o.preparedAngle+" degrees. ";
- view.svg.setAttribute("aria-label",context+"Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. "+(local?"Local chances":kind==="conditional"?"Conditional chances":"Expected chances")+": 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(kind==="conditional"?"Shared prediction, not Bob's measurement result.":bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
+ const context=conditioned?"Bob's predicted chances given Alice's measured "+o.givenAliceBit+". Bob alone still sees 50/50. ":local?(o.party==="Bob"?"Bob":"Alice")+"'s local qubit from the entangled pair. "+(bit===null?"No single state direction. ":""):kind==="conditional"?"Bob's conditional state "+o.preparedAngle+" degrees, given Alice's result "+o.aliceBit+". ":"Starting state "+o.preparedAngle+" degrees. ";
+ const chanceLabel=compact&&bit!==null?"Known result":conditioned||kind==="conditional"?"Conditional chances":local?"Local chances":"Expected chances";
+ view.svg.setAttribute("aria-label",context+"Measurement basis "+o.measurementAngle+" degrees, with a solid 0-axis and dashed 1-axis. "+chanceLabel+": 0, "+pct(p)+"; 1, "+pct(1-p)+". "+(kind==="conditional"||conditioned?"Shared prediction, not Bob's measurement result.":bit===null?(o.measuring?"Measuring.":"Ready to measure."):"Measured answer "+bit+"."));
  view.pulseLayer.replaceChildren();
  const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(local&&o.measuring&&bit===null&&!reduced){
@@ -266,12 +287,15 @@ function buildJointSystem(panel){
  rows.forEach(row=>{
   const group=svgNode(svg,"g","chsh-system-row");
   group.dataset.pair=row.key;row.group=group;
+  svgNode(group,"rect","chsh-system-row-highlight",{x:193,y:row.y-16,width:145,height:32,rx:6,fill:"#e8def2",stroke:"#57446f","stroke-width":1.4,"aria-hidden":"true"});
+
   row.bits=[0,1].map((j)=>{
    const bit=Number(row.key[j]),x=210+41*j;
    const badge=svgNode(group,"g","chsh-system-bit");
    badge.dataset.bit=String(bit);
    svgNode(badge,"rect","chsh-system-bit-box",{x:x-14,y:row.y-14,width:28,height:28,rx:6,fill:bit?"#f4e6ee":"#e4f3f0",stroke:bit?"#87436d":"#176f71","stroke-width":1.8});
    svgText(badge,"chsh-system-bit-label",x,row.y+6,bit,19,850);
+   addMeasuredCheck(badge,x+12,row.y-12,5.2);
    return badge;
   });
   row.percent=svgText(group,"chsh-system-percent",334,row.y+6,"",19,850,"end");
@@ -303,6 +327,7 @@ function renderJointSystem(panel,options){
   row.path.setAttribute("stroke-width",String(28*probability));
   row.path.setAttribute("stroke",selected?"#57446f":"#80659e");
   row.group.dataset.selected=String(selected);
+  row.group.dataset.compatible=String(compatible[i]);
   row.bits.forEach((badge,j)=>{badge.dataset.lit=String(compatible[i]&&(j===0?alice!==null:bob!==null));});
   row.percent.textContent=pct(probability);
  });

@@ -433,7 +433,11 @@ with sync_playwright() as pw:
         assert abs(initial[0]+initial[1]-.5)<1e-10 and abs(initial[0]+initial[2]-.5)<1e-10
         assert abs(initial[0]-initial[3])<1e-10 and abs(initial[1]-initial[2])<1e-10
         for party in ("alice","bob"):
-            assert page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
+            local=page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow")
+            assert local.locator(".chsh-single-flow-percent").all_text_contents()==["50%","50%"]
+            assert local.get_attribute("data-status")=="ready"
+            assert local.locator(".chsh-local-status").text_content()=="Not measured"
+            assert local.locator(".chsh-measured-check:visible").count()==0
         align_experiment(page)
         before_scroll=page.evaluate("scrollY")
         tap_measure(page)
@@ -444,8 +448,26 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-journey-a").text_content()==str(index%2)
         assert page.locator("#chsh-journey-b").text_content()=="?"
         assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count()==0
-        assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-percent").all_text_contents()==["50%","50%"]
         conditioned=[value.split(": ")[1] for value in conditional]
+        alice_local=page.locator("#chsh-journey-alice-tool .chsh-single-flow")
+        bob_local=page.locator("#chsh-journey-bob-tool .chsh-single-flow")
+        assert alice_local.get_attribute("data-status")=="measured"
+        assert alice_local.locator(".chsh-local-status").text_content()==f"✓ Measured: {index%2}"
+        assert alice_local.locator(".chsh-single-flow-percent").all_text_contents()==(["100%","0%"] if index%2==0 else ["0%","100%"])
+        assert alice_local.locator(".chsh-measured-check:visible").count()==1
+        assert bob_local.get_attribute("data-status")=="conditional"
+        assert bob_local.locator(".chsh-local-status").text_content()==f"Given Alice’s {index%2}"
+        assert bob_local.locator(".chsh-single-flow-percent").all_text_contents()==conditioned
+        assert bob_local.locator(".chsh-measured-check:visible").count()==0
+        assert "Bob alone still sees 50/50" in bob_local.get_attribute("aria-label")
+        for local in (alice_local,bob_local):
+            widths=local.locator(".chsh-single-flow-branch").evaluate_all("(els)=>els.map(el=>Number(el.getAttribute('stroke-width')))")
+            displayed=[float(t.rstrip("%"))/100 for t in local.locator(".chsh-single-flow-percent").all_text_contents()]
+            assert all(abs(w-14*p)<.008 for w,p in zip(widths,displayed)),(widths,displayed)
+            assert local.locator(".chsh-single-flow-percent").evaluate_all("(els)=>els.every(e=>e.getBoundingClientRect().left>=e.closest('svg').querySelector('.chsh-single-flow-detector-box').getBoundingClientRect().right+1)")
+        assert page.locator("#chsh-lesson-joint .chsh-system-row[data-compatible=false]").count()==2
+        assert page.locator("#chsh-lesson-joint .chsh-measured-check:visible").count()==2
+        assert page.locator("#chsh-lesson-joint .chsh-system-row-highlight:visible").count()==0
         labels=conditioned+["0%","0%"] if index%2==0 else ["0%","0%"]+conditioned
         assert page.locator("#chsh-lesson-joint .chsh-system-percent").all_text_contents()==labels
         assert page.locator("#chsh-lesson-joint .chsh-system-branch[data-selected=true]").count()==0
@@ -486,6 +508,15 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-lesson-joint .chsh-system-branch[data-selected=true]").get_attribute("data-pair")==pair
         assert page.locator("#chsh-lesson-joint .chsh-system-percent").all_text_contents()==["100%" if p==pair else "0%" for p in ("00","01","10","11")]
         assert pair in page.locator("#chsh-lesson-state-label").inner_text()
+        assert page.locator("#chsh-lesson-joint .chsh-system-row-highlight:visible").count()==1
+        assert page.locator("#chsh-lesson-joint .chsh-measured-check:visible").count()==2
+        assert page.locator("#chsh-lesson-joint .chsh-system-row[data-compatible=false]").count()==3
+        for party,bit in zip(("alice","bob"),pair):
+            local=page.locator(f"#chsh-journey-{party}-tool .chsh-single-flow")
+            assert local.get_attribute("data-status")=="measured"
+            assert local.locator(".chsh-local-status").text_content()==f"✓ Measured: {bit}"
+            assert local.locator(".chsh-single-flow-percent").all_text_contents()==(["100%","0%"] if bit=="0" else ["0%","100%"])
+            assert local.locator(".chsh-measured-check:visible").count()==1
         fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
         assert page.locator("#chsh-lesson-bob-angle").is_hidden()
         assert page.locator("#chsh-lesson-bob-unlock").is_hidden()==(angle==0)
@@ -520,6 +551,9 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-b").text_content()=="?"
     assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count()==0
     assert page.locator("#chsh-lesson-joint .chsh-system-percent").all_text_contents()==["0%","0%","0%","100%"]
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-percent").all_text_contents()==["0%","100%"]
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow").get_attribute("data-status")=="conditional"
+    assert page.locator("#chsh-journey-bob-tool .chsh-measured-check:visible").count()==0
     snap(page,"390-entangled-both-angles-conditional")
     page.locator("#chsh-lesson-measure").tap()
     page.locator("#chsh-lesson-results").wait_for(state="visible")
