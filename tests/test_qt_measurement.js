@@ -254,3 +254,27 @@ test("invalid angles, question bits, settings and random draws fail explicitly",
   assert.throws(() => q.randomQuestionPair(null), TypeError);
   assert.throws(() => q.sampleMeasurement(0, 0, () => 1), RangeError);
 });
+
+test("guided measurements defer Bob's outcome until his final setting", () => {
+  assert.equal(q.sampleAlice(() => 0), 0);
+  assert.equal(q.sampleAlice(() => .4999), 0);
+  assert.equal(q.sampleAlice(() => .5), 1);
+  assert.equal(q.sampleAlice(() => .9999), 1);
+  for (const a of [0, 22.5, 45, 90, -45]) {
+    for (const bit of [0, 1]) {
+      assert.equal(q.sampleBob(a, a, bit, () => .9999), bit);
+      assert.equal(q.sampleBob(a, a + 90, bit, () => 0), 1 - bit);
+      for (const b of [0, 17.5, 32.5, 45, 90, -45]) {
+        const p = q.conditionalBobState(a, b, bit).p0;
+        let count = 0;
+        for (let i = 0; i < 1000; i++) {
+          count += Number(q.sampleBob(a, b, bit, () => (i + .5) / 1000) === 0);
+        }
+        close(count/1000, p, .001);
+      }
+    }
+  }
+  assert.throws(() => q.sampleAlice(() => 1), RangeError);
+  assert.throws(() => q.sampleBob(0, 0, 2), RangeError);
+  assert.throws(() => q.sampleBob(0, NaN, 0), TypeError);
+});

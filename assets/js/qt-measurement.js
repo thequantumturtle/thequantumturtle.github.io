@@ -90,6 +90,19 @@
     return { p00: same, p01: different, p10: different, p11: same };
   }
 
+  // For the guided exploration only: first reveal one unbiased bit, then
+  // apply the final Bob setting to the conditional distribution. No Bob
+  // outcome is sampled until his own measurement.
+  function sampleAlice(rng = Math.random) {
+    return draw(rng) < 0.5 ? 0 : 1;
+  }
+
+  function sampleBob(alphaDegrees, betaDegrees, aliceBit, rng = Math.random) {
+    bit(aliceBit, "aliceBit");
+    const pSame = (1 + correlation(alphaDegrees, betaDegrees)) / 2;
+    return draw(rng) < pSame ? aliceBit : 1 - aliceBit;
+  }
+
   function sampleMeasurement(alphaDegrees, betaDegrees, rng = Math.random) {
     const pSame = (1 + correlation(alphaDegrees, betaDegrees)) / 2;
 
@@ -141,7 +154,7 @@
 
   const api = Object.freeze({
     OPTIMAL_SETTINGS, CLASSICAL_MAX, QUANTUM_MAX,
-    basisVectors, correlation, singleProbabilities, sampleSingle, conditionalBobState, jointProbabilities, sampleMeasurement,
+    basisVectors, correlation, singleProbabilities, sampleSingle, conditionalBobState, jointProbabilities, sampleAlice, sampleBob, sampleMeasurement,
     pairCorrelation, pairWinProbability, expectedWinRate, sampleRound,
     randomQuestionPair
   });
