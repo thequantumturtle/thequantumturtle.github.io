@@ -1,6 +1,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const stage=require('../assets/js/chsh-story.js');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
 const makeNode=()=>({dataset:{},textContent:"",hidden:false,parentElement:{dataset:{}},attrs:{},style:{setProperty(name,val){this[name]=val;}},setAttribute(k,v){this.attrs[k]=v;}});
 const nodes=new Map();
 global.document={getElementById(id){if(!nodes.has(id))nodes.set(id,makeNode());return nodes.get(id);}};
@@ -11,6 +14,14 @@ function phase(){return el('chsh-story').dataset.phase;}
 function show(scene){state.dataset.scene=scene;stage.sync(state);}
 function bit(key){return el('chsh-story-'+key).textContent;}
 function publicly(values){Object.keys(values).forEach(k=>display[k].textContent=String(values[k]));}
+test('inline CHSH controller parses after the production Jekyll layout collapses newlines',()=>{
+ // GitHub Pages' compressed HTML can put the whole inline script on one line.
+ // JavaScript line comments would then consume the rest of the controller.
+ const source=fs.readFileSync(path.join(__dirname,'../_pages/chsh-game.html'),'utf8');
+ const script=source.match(/<script>([\s\S]*?)<\/script>/);
+ assert.ok(script,'CHSH inline controller missing');
+ assert.doesNotThrow(()=>new vm.Script(script[1].replace(/\r?\n\s*/g,' '),{filename:'chsh-game.compressed.js'}));
+});
 test('privacy filter ignores all supplied private values in any state',()=>{
  const allowed={alone:[],meet:[],referee:[],plan:[],separate:[],"quantum-receive":[],"quantum-separate":[],"quantum-dealing":[],dealing:[],answer:['x'],judging:['x','a'],reveal:['x','y','a','b'],result:['x','y','a','b']};
  for(const [state,keys] of Object.entries(allowed)){

@@ -812,8 +812,8 @@ author_profile: false
 .chsh[data-journey-phase="lesson-practice-measuring"][data-lesson-step="bob-measuring"] #chsh-journey-bob-tool .chsh-qvis-port,
 .chsh[data-journey-phase="lesson-practice-measuring"][data-lesson-step="batch-measuring"] .chsh-qvis-port{animation:chsh-input-pulse .48s ease-in-out both}
 .chsh-lesson-angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
-.chsh-lesson-angles button,.chsh-lesson-pairs button{min-height:44px;min-width:0;border:1.5px solid #b7a88b;border-radius:9px;background:#fffaf0;color:#3c463c;padding:6px;font-weight:750;font-size:.83rem;line-height:1.2}
-.chsh-lesson-angles button[aria-pressed="true"],.chsh-lesson-pairs button[aria-pressed="true"]{border-color:#365d49;background:#dfeee1;box-shadow:inset 0 0 0 1px #365d49}
+.chsh-lesson-angles button{min-height:44px;min-width:0;border:1.5px solid #b7a88b;border-radius:9px;background:#fffaf0;color:#3c463c;padding:6px;font-weight:750;font-size:.83rem;line-height:1.2}
+.chsh-lesson-angles button[aria-pressed="true"]{border-color:#365d49;background:#dfeee1;box-shadow:inset 0 0 0 1px #365d49}
 .chsh-lesson-angles button[data-tested="true"]::after{content:" ✓";color:#365d49}
 .chsh-lesson-angles button:disabled{opacity:.6}
 .chsh-lesson-samples{display:grid;grid-template-columns:auto repeat(8,minmax(0,1fr));gap:3px;align-items:center;margin:4px 0}
@@ -823,10 +823,6 @@ author_profile: false
 .chsh-lesson-sample span[data-bit]{color:var(--bit-dark)}
 .chsh-lesson-sample,.chsh-comparison-track span{animation:chsh-sample-appear .23s ease-out both;animation-delay:calc(var(--sample-index,0)*35ms)}
 @keyframes chsh-sample-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-.chsh-lesson-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0}
-.chsh-lesson-pairs button{text-align:left;display:grid;gap:2px;min-height:66px}
-.chsh-lesson-pairs button strong,.chsh-lesson-pairs button small{display:block}
-.chsh-lesson-pairs button small{font-size:.72rem;font-weight:650}
 .chsh-lesson-insight{background:#e6eee3;padding:6px 8px;border-radius:8px;font-size:.83rem}
 #chsh-lesson-observed{font-weight:800;font-size:.83rem}
 .chsh-comparison-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0}
@@ -897,9 +893,61 @@ author_profile: false
 .chsh-single-followup button{flex:1;min-width:125px}
 .chsh-lesson-slider{display:block;min-width:0;font-size:.83rem;font-weight:700}
 .chsh-lesson-slider input{display:block;width:100%;height:44px;margin:0;accent-color:#365d49}
-.chsh-plan-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#chsh-lesson-plan-expected{display:block;text-align:center;font-weight:850;color:#305e49;font-size:1.15rem}
-#chsh-lesson-plan-optimal{min-height:44px}
+/* Four settings are the row and column headers of the same four question pairs.
+   Fixed geometry and in-place updates keep the slider and matrix together. */
+.chsh[data-journey-phase="lesson-plan"] #chsh-goal-ribbon{display:none}
+#chsh-lesson-plan{overflow-anchor:none;font-size:.83rem;font-variant-numeric:tabular-nums}
+#chsh-lesson-plan>p{margin:3px 0;line-height:1.25}
+.chsh-plan-matrix{display:grid;grid-template-columns:minmax(0,.95fr) repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(58px,auto));gap:4px;margin:5px 0;align-items:stretch}
+.chsh-plan-corner{display:grid;align-content:center;text-align:center;font-size:.76rem;line-height:1.2;color:#4d6255;font-weight:750}
+.chsh-plan-matrix button{min-width:0;min-height:44px;padding:3px 2px;border:2px solid #b7a88b;border-radius:8px;background:#fffaf0;color:#3c463c;text-align:center;line-height:1.2;font-weight:750;font-size:.8rem}
+.chsh-plan-matrix button:focus-visible{outline:2px solid #1a4b79;outline-offset:1px}
+.chsh-plan-matrix [data-plan-setting]{background:#e0f1e6;border-color:#77a087;display:grid;place-content:center;gap:3px}
+.chsh-plan-matrix [data-plan-setting^="b"]{background:#e3ebf2;border-color:#8c9eae}
+.chsh-plan-matrix [data-plan-setting][aria-pressed="true"]{border-color:#365d49;box-shadow:inset 0 0 0 1px #365d49}
+.chsh-plan-setting-angle{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:1rem}
+.chsh-plan-setting-angle .chsh-qvis-dial{width:25px;height:25px;flex:none}
+.chsh-plan-setting-angle .chsh-qvis-axis{height:2px}
+.chsh-plan-setting-angle .chsh-qvis-axis::after{width:4px;height:4px;right:-1px;border:0}
+.chsh-plan-setting-angle .chsh-qvis-orthogonal{border-top-width:1px}
+.chsh-plan-setting-angle .chsh-qvis-orthogonal::after{width:3px;height:3px;right:-1px;top:-2px}
+.chsh-plan-setting-angle .chsh-qvis-hub{width:4px;height:4px;border-width:1px}
+.chsh-plan-matrix [data-lesson-pair]{display:grid;place-content:center;gap:3px;font-weight:700}
+.chsh-plan-matrix [data-lesson-pair][data-linked="true"]{border-color:#365d49;box-shadow:inset 0 0 0 1px #365d49;background:#e9f0e4}
+.chsh-plan-matrix [data-lesson-pair][aria-pressed="true"] .chsh-plan-pair-label{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.chsh-plan-pair-win{display:block;font-size:1.05rem;font-weight:850;white-space:nowrap;color:#305e49}
+.chsh-plan-controls{padding:4px 7px 0;background:#fffaf0;border:1px solid #b7a88b;border-radius:8px}
+.chsh-plan-control-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#chsh-plan-angle-value{font-size:1rem;font-weight:850;white-space:nowrap}
+#chsh-plan-linked{display:block;font-size:.76rem;color:#4d6255;line-height:1.2}
+.chsh-plan-controls input{min-height:44px}
+.chsh-plan-summary{padding:5px 7px;margin:5px 0 0;border:1px solid #b7a88b;border-radius:8px;background:#fffaf0}
+.chsh-plan-summary-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:.76rem;font-weight:700;line-height:1.2}
+#chsh-lesson-plan-expected{display:block;font-weight:850;color:#305e49;font-size:1.04rem;white-space:nowrap}
+.chsh-plan-summary .chsh-track{height:10px;position:relative;overflow:visible;margin:6px 0 5px}
+.chsh-plan-summary .chsh-track::after{content:"";position:absolute;left:75%;top:-3px;bottom:-3px;border-left:3px solid #60472d}
+#chsh-lesson-plan-note{font-size:.76rem;line-height:1.2;margin:3px 0;min-height:3.6em;color:#3b5546}
+#chsh-lesson-plan .chsh-journey-action{margin:4px 0;min-height:44px}
+#chsh-lesson-plan-optimal{width:auto;flex:1;min-height:44px}
+.chsh-plan-details{font-size:.78rem;line-height:1.3;margin:3px 0}
+.chsh-plan-details summary{min-height:44px;padding:10px 3px;cursor:pointer;font-weight:750;color:#365d49}
+.chsh-plan-details summary:focus-visible{outline:2px solid #1a4b79;outline-offset:1px}
+.chsh-plan-preview{padding:6px 8px;background:#f7f3fc;border:1px solid #b4a5cf;border-radius:10px;color:#4c3c66}
+.chsh-plan-preview p{font-size:.78rem;margin:3px 0;line-height:1.3}
+.chsh-plan-preview .chsh-system-branch{transition:none}
+.chsh-agreement{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}
+.chsh-agreement>div{background:#e0f1e6;border:1px solid #77a087;border-radius:8px;padding:5px;text-align:center;font-size:.82rem;line-height:1.25}
+.chsh-agreement>div:last-child{background:#e3ebf2;border-color:#8c9eae}
+.chsh-agreement strong,.chsh-agreement span{display:block}
+@media(max-width:360px){
+ .chsh-plan-matrix{gap:3px;grid-template-rows:repeat(3,minmax(54px,auto))}
+ .chsh-plan-matrix button{font-size:.74rem}
+ .chsh-plan-setting-angle .chsh-qvis-dial{width:22px;height:22px}
+ .chsh-plan-setting-angle{font-size:.9rem}
+ .chsh-plan-pair-win{font-size:.93rem}
+ .chsh-plan-summary-heading{font-size:.72rem}
+ #chsh-lesson-plan-expected{font-size:.93rem}
+}
 @media(max-width:360px){
  .chsh-qvis-channel-labels{font-size:.60rem}
  .chsh[data-journey-phase^="lesson-single"] #chsh-journey-pair{margin:3px auto 3px;padding:3px}
@@ -1246,20 +1294,50 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
    <details class="chsh-lesson-order"><summary>Can Alice send Bob a message?</summary><p>No. The shared display uses both players' information. Once you know Alice's result, the orange arrow shows Bob's predicted input state. Without Alice's result, Bob's chances are 50/50 at any fixed angle. Either player can measure first. In the game they cannot use each other's results to choose a setting.</p></details>
   </div>
   <div id="chsh-lesson-plan" hidden>
-   <p>Tap a question pair, then turn either tool. Each angle is shared by two question pairs.</p>
-   <div class="chsh-lesson-pairs" id="chsh-lesson-pairs" role="group" aria-label="Explore the four question pairs"></div>
-   <div class="chsh-plan-controls">
-    <label class="chsh-lesson-slider" for="chsh-plan-alice">Alice · question <b id="chsh-plan-x">0</b>: <output id="chsh-plan-alice-value">0°</output><input id="chsh-plan-alice" type="range" min="-90" max="90" step="2.5" value="0"></label>
-    <label class="chsh-lesson-slider" for="chsh-plan-bob">Bob · question <b id="chsh-plan-y">0</b>: <output id="chsh-plan-bob-value">0°</output><input id="chsh-plan-bob" type="range" min="-90" max="90" step="2.5" value="0"></label>
+   <p>Tap an angle to turn a tool. Tap a win chance to inspect the pair below.</p>
+   <div class="chsh-plan-matrix" id="chsh-lesson-pairs" role="group" aria-label="Four shared settings and predicted wins for question pairs">
+    <span class="chsh-plan-corner">Each question<br>picks a tool</span>
+    <button type="button" id="chsh-plan-setting-b0" data-plan-setting="b0" aria-pressed="false"><span>Bob · Q0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span></button>
+    <button type="button" id="chsh-plan-setting-b1" data-plan-setting="b1" aria-pressed="false"><span>Bob · Q1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span></button>
+    <button type="button" id="chsh-plan-setting-a0" data-plan-setting="a0" aria-pressed="false"><span>Alice · Q0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span></button>
+    <button type="button" data-lesson-pair="0" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong></button>
+    <button type="button" data-lesson-pair="1" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,1 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong></button>
+    <button type="button" id="chsh-plan-setting-a1" data-plan-setting="a1" aria-pressed="true"><span>Alice · Q1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span></button>
+    <button type="button" data-lesson-pair="2" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong></button>
+    <button type="button" data-lesson-pair="3" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,1 · Differ</span><strong class="chsh-plan-pair-win">0.00%</strong></button>
    </div>
-   <output id="chsh-lesson-plan-expected" aria-live="polite">75.00% expected wins</output>
-   <p id="chsh-lesson-plan-note" class="chsh-lesson-insight">Classical ceiling: 75%. Can you beat it?</p>
-   <button type="button" id="chsh-lesson-plan-optimal" class="chsh-journey-action secondary">Try best-known angles</button>
+   <div class="chsh-plan-controls">
+    <label class="chsh-lesson-slider" for="chsh-plan-angle"><span class="chsh-plan-control-heading"><span id="chsh-plan-angle-label">Alice · question 1</span><output id="chsh-plan-angle-value">0°</output></span><span id="chsh-plan-linked">Changes pairs 1,0 and 1,1</span><input id="chsh-plan-angle" type="range" min="-90" max="90" step="2.5" value="0" aria-labelledby="chsh-plan-angle-label" aria-describedby="chsh-plan-linked" aria-valuetext="0 degrees"></label>
+   </div>
+   <div class="chsh-plan-summary">
+    <div class="chsh-plan-summary-heading"><span>75% classical ceiling</span><output id="chsh-lesson-plan-expected" aria-live="polite">75.00% expected wins</output></div>
+    <div class="chsh-track" aria-hidden="true"><div class="chsh-fill" id="chsh-plan-expected-bar" style="width:75%"></div></div>
+    <p id="chsh-lesson-plan-note">Average of 4 equally likely pairs. Raise 1,1 without losing too many matches.</p>
+   </div>
    <button type="button" id="chsh-lesson-agree" class="chsh-journey-action">Agree on these settings</button>
+   <details class="chsh-plan-details" id="chsh-plan-hint">
+    <summary>Need a hint?</summary>
+    <p>Try turning Alice’s question 1 tool. Raising the chance to differ in 1,1 may lower the chance to match in 1,0. Then try turning Bob’s two tools in different directions.</p>
+    <button type="button" id="chsh-lesson-plan-optimal" class="chsh-journey-action secondary">Try best-known angles</button>
+    <p id="chsh-plan-optimal-insight" hidden>At the best-known angles, the three match pairs have gaps of 22.5° and the differ pair has a gap of 67.5°. All four win chances are 85.36%.</p>
+   </details>
+   <details class="chsh-plan-details" id="chsh-plan-preview-details">
+    <summary id="chsh-plan-preview-title">Inspect pair 1,1 · shared state</summary>
+    <div class="chsh-plan-preview">
+     <p id="chsh-plan-preview-settings"></p>
+     <div id="chsh-plan-joint"></div>
+     <p id="chsh-plan-preview-note"></p>
+     <p>These are chances for a fresh entangled pair. No measurements have been made.</p>
+    </div>
+   </details>
   </div>
   <button type="button" id="chsh-lesson-skip" class="chsh-journey-action secondary">Skip to a round with best settings</button>
  </section>
 
+ <div id="chsh-journey-agreement" class="chsh-agreement" aria-label="Agreed and locked measurement settings" hidden>
+  <div><strong>Alice · locked</strong><span id="chsh-agreed-alice"></span></div>
+  <div><strong>Bob · locked</strong><span id="chsh-agreed-bob"></span></div>
+ </div>
  <p id="chsh-journey-prompt" aria-live="polite"></p>
  <button type="button" id="chsh-journey-prepare" class="chsh-journey-action">Separate &amp; receive questions</button>
  <button type="button" id="chsh-journey-measure" class="chsh-journey-action" hidden>Measure my qubit</button>
@@ -1370,7 +1448,7 @@ function syncNavigation(){
 }
 function syncStory(){
  ChshStage.sync(root);
- el("chsh-journey-pair").hidden=!(Number(root.dataset.introStep)>=3&&root.dataset.matchView==="quantum-journey"&&["lesson-single","lesson-single-measuring","lesson-practice","lesson-practice-measuring","lesson-plan","answer","measuring","result"].includes(root.dataset.journeyPhase));
+ el("chsh-journey-pair").hidden=!(Number(root.dataset.introStep)>=3&&root.dataset.matchView==="quantum-journey"&&["lesson-single","lesson-single-measuring","lesson-practice","lesson-practice-measuring","answer","measuring","result"].includes(root.dataset.journeyPhase));
  syncNavigation();
 }
 const reducedMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1604,7 +1682,7 @@ el("chsh-finale-strategy").addEventListener("click",()=>{
  stageFocus("chsh-setup","start");
 });
 let journeyQuestion=null,journeyTimer=null,journeyToken=0;
-let lessonAngle=0,lessonBobAngle=0,lessonPair=0,lessonSamples={},lessonCompleted=false;
+let lessonAngle=0,lessonBobAngle=0,lessonPair=3,lessonPlanSetting="a1",lessonSamples={},lessonCompleted=false;
 let lessonPending=null,lessonLast=null;
 let singleAngle=0,singlePrepared=0,singlePrepOpen=false,singleLast=null,singleMeasured=false,singleSamples={};
 let lessonSettings={a0:0,a1:0,b0:0,b1:0},journeySettings={...optimum};
@@ -1615,13 +1693,15 @@ function stopJourneyTimer(){
  journeyTimer=null;
 }
 function cancelJourney(keepLesson=false){
+ clearJourneyAgreement();setPlanControlsEnabled(false);
  stopJourneyTimer();journeyQuestion=null;
  lessonPending=null;lessonLast=null;delete root.dataset.lessonStep;
  journeyLastRound=null;journeyTen=null;journeyComparisonSize=0;
  if(!keepLesson){
-  lessonAngle=0;lessonBobAngle=0;lessonPair=0;lessonSamples={};lessonCompleted=false;
+  lessonAngle=0;lessonBobAngle=0;lessonPair=3;lessonPlanSetting="a1";lessonSamples={};lessonCompleted=false;
   singleAngle=0;singlePrepared=0;singlePrepOpen=false;singleLast=null;singleMeasured=false;singleSamples={};
   lessonSettings={a0:0,a1:0,b0:0,b1:0};journeySettings={...optimum};
+  el("chsh-plan-hint").open=false;el("chsh-plan-preview-details").open=false;
  }
  delete root.dataset.journeyPhase;delete root.dataset.journeyFast;
  ["chsh-journey-x","chsh-journey-y","chsh-journey-a","chsh-journey-b"].forEach(id=>el(id).textContent="?");
@@ -1651,6 +1731,7 @@ function renderJourneyInstruments(x,y,a,b){
 }
 /* A fixed-setting calibration before questions arrive. These samples never count toward a CHSH match. */
 function lessonScreen(screen){
+ clearJourneyAgreement();setPlanControlsEnabled(screen==="plan");
  el("chsh-quantum-lesson").hidden=false;
  el("chsh-lesson-intro").hidden=screen!=="intro";
  el("chsh-lesson-single").hidden=screen!=="single";
@@ -1925,57 +2006,108 @@ function basisGap(a,b){
  const d=Math.abs(a-b)%180;
  return Math.min(d,180-d);
 }
-function showLessonPlan(focus=true){
- lessonScreen("plan");
- el("chsh-quantum-journey-title").textContent="Choose your four settings";
- const x=lessonPair>>1,y=lessonPair&1;
- renderLessonTools(lessonSettings["a"+x],lessonSettings["b"+y],x,y,null,false);
- el("chsh-plan-x").textContent=x;el("chsh-plan-y").textContent=y;
- for(const [party,key] of [["alice","a"+x],["bob","b"+y]]){
-  el("chsh-plan-"+party).value=lessonSettings[key];
-  el("chsh-plan-"+party+"-value").textContent=lessonSettings[key]+"°";
- }
- const grid=el("chsh-lesson-pairs");
- if(!grid.children.length){
-  for(let index=0;index<4;index++){
-   const a=index>>1,b=index&1,need=a&&b?"Differ":"Match";
-   const button=document.createElement("button");button.type="button";button.dataset.lessonPair=index;
-   for(const [tag,label] of [["strong","Questions "+a+", "+b+" · "+need],["small",""],["span",""]]){
-    const line=document.createElement(tag);line.textContent=label;button.append(line);
-   }
-   button.addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-plan"){lessonPair=index;showLessonPlan(false);}});
-   grid.append(button);
-  }
- }
- grid.querySelectorAll("button").forEach(button=>{
-  const index=Number(button.dataset.lessonPair),a=index>>1,b=index&1;
-  const angleA=lessonSettings["a"+a],angleB=lessonSettings["b"+b];
-  button.children[1].textContent=angleA+"° / "+angleB+"° · "+basisGap(angleA,angleB)+"° gap";
-  button.children[2].textContent=pct(QTMeasurement.pairWinProbability(a,b,lessonSettings),2)+" expected wins";
-  button.setAttribute("aria-pressed",String(index===lessonPair));
+const planSettingPairs={a0:[0,1],a1:[2,3],b0:[0,2],b1:[1,3]};
+const planPairName=index=>(index>>1)+","+(index&1);
+const planSettingName=key=>(key[0]==="a"?"Alice":"Bob")+" · question "+key[1];
+const isLessonPlanning=()=>root.dataset.matchView==="quantum-journey"&&root.dataset.journeyPhase==="lesson-plan";
+function setPlanControlsEnabled(enabled){
+ el("chsh-lesson-plan").querySelectorAll("button,input").forEach(control=>control.disabled=!enabled);
+}
+function renderPlanPairPreview(){
+ const x=lessonPair>>1,y=lessonPair&1,angleA=lessonSettings["a"+x],angleB=lessonSettings["b"+y];
+ const need=x&&y?"differ":"match";
+ el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · shared state";
+ el("chsh-plan-preview-settings").textContent="Alice "+angleA+"° · Bob "+angleB+"° · "+basisGap(angleA,angleB)+"° apart";
+ ChshQvis.renderJointSystem(el("chsh-plan-joint"),{probabilities:QTMeasurement.jointProbabilities(angleA,angleB)});
+ el("chsh-plan-preview-note").textContent="Need answers to "+need+": "+pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2)+" expected wins.";
+}
+function renderLessonPlan(){
+ const linked=planSettingPairs[lessonPlanSetting];
+ root.querySelectorAll("[data-plan-setting]").forEach(button=>{
+  const key=button.dataset.planSetting,angle=lessonSettings[key];
+  button.querySelector("strong").textContent=angle+"°";
+  button.querySelector(".chsh-qvis-axis").style.setProperty("--qvis-angle",(-angle)+"deg");
+  button.querySelector(".chsh-qvis-orthogonal").style.setProperty("--qvis-angle",(90-angle)+"deg");
+  button.setAttribute("aria-label",planSettingName(key)+": "+angle+" degrees");
+  button.setAttribute("aria-pressed",String(key===lessonPlanSetting));
+ });
+ const angle=lessonSettings[lessonPlanSetting],slider=el("chsh-plan-angle");
+ el("chsh-plan-angle-label").textContent=planSettingName(lessonPlanSetting);
+ el("chsh-plan-linked").textContent="Changes pairs "+linked.map(planPairName).join(" and ");
+ slider.value=angle;slider.setAttribute("aria-valuetext",angle+" degrees");
+ el("chsh-plan-angle-value").textContent=angle+"°";
+ root.querySelectorAll("[data-lesson-pair]").forEach(button=>{
+  const index=Number(button.dataset.lessonPair),x=index>>1,y=index&1;
+  const win=pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2);
+  button.querySelector(".chsh-plan-pair-win").textContent=win;
+  button.dataset.linked=String(linked.includes(index));
+  button.setAttribute("aria-pressed",String(el("chsh-plan-preview-details").open&&index===lessonPair));
+  button.setAttribute("aria-label","Questions "+planPairName(index)+". Need "+(index===3?"different":"matching")+" answers. "+win+" expected wins. "+(linked.includes(index)?"Linked to selected setting. ":"")+"Inspect shared state.");
  });
  const expected=QTMeasurement.expectedWinRate(lessonSettings);
  el("chsh-lesson-plan-expected").textContent=pct(expected,2)+" expected wins";
- el("chsh-lesson-plan-note").textContent=expected>=QTMeasurement.QUANTUM_MAX-1e-8?"You reached the best possible quantum expected win rate.":expected>.75+1e-8?"Above the 75% classical ceiling. Can you improve it?":"Classical ceiling: 75%. Try pair (1,1): turn Alice positive and Bob negative.";
+ el("chsh-plan-expected-bar").style.width=(100*expected)+"%";
+ el("chsh-plan-optimal-insight").hidden=expected<QTMeasurement.QUANTUM_MAX-1e-8;
+ el("chsh-lesson-plan-note").textContent=expected>=QTMeasurement.QUANTUM_MAX-1e-8?"Average of 4 equally likely pairs. Best possible quantum plan!":expected>.75+1e-8?"Average of 4 equally likely pairs. Above the classical ceiling!":expected<.75-1e-8?"Average of 4 equally likely pairs. Below the classical ceiling.":"Average of 4 equally likely pairs. Raise 1,1 without losing too many matches.";
+ if(el("chsh-plan-preview-details").open)renderPlanPairPreview();
+ else el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · shared state";
+}
+function showLessonPlan(focus=true){
+ lessonScreen("plan");
+ el("chsh-quantum-journey-title").textContent="Discover a quantum strategy";
+ /* Practice never enters the competition as a sampled result. */
+ el("chsh-journey-x").textContent="?";el("chsh-journey-y").textContent="?";
+ el("chsh-journey-a").textContent="?";el("chsh-journey-b").textContent="?";
+ renderLessonPlan();
  journeyPhase("lesson-plan");
- if(focus)stageFocus("chsh-plan-alice");
+ if(focus){
+  /* On entry, keep the matrix, slider and expected rate below the fixed
+     masthead together. Do not move the viewport on later edits or selection. */
+  el("chsh-plan-setting-"+lessonPlanSetting).focus({preventScroll:true});
+  const title=el("chsh-quantum-journey-title").getBoundingClientRect();
+  const masthead=document.querySelector(".masthead");
+  const safeTop=(masthead?Math.max(0,masthead.getBoundingClientRect().bottom):0)+8;
+  const summary=el("chsh-plan-expected-bar").closest(".chsh-plan-summary").getBoundingClientRect();
+  if(title.top<safeTop||summary.bottom>window.innerHeight-8){
+   window.scrollBy({top:title.top-safeTop,behavior:"instant"});
+  }
+ }
 }
-for(const [party,prefix] of [["alice","a"],["bob","b"]]){
- el("chsh-plan-"+party).addEventListener("input",()=>{
-  if(root.dataset.journeyPhase!=="lesson-plan")return;
-  const q=prefix==="a"?lessonPair>>1:lessonPair&1;
-  lessonSettings[prefix+q]=Number(el("chsh-plan-"+party).value);showLessonPlan(false);
- });
-}
-el("chsh-lesson-plan-optimal").addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-plan"){lessonSettings={...optimum};showLessonPlan(false);}});
+root.querySelectorAll("[data-plan-setting]").forEach(button=>button.addEventListener("click",()=>{
+ if(!isLessonPlanning())return;
+ lessonPlanSetting=button.dataset.planSetting;
+ renderLessonPlan();
+}));
+root.querySelectorAll("[data-lesson-pair]").forEach(button=>button.addEventListener("click",()=>{
+ if(!isLessonPlanning())return;
+ lessonPair=Number(button.dataset.lessonPair);
+ el("chsh-plan-preview-details").open=true;
+ renderLessonPlan();
+}));
+el("chsh-plan-preview-details").addEventListener("toggle",()=>{if(isLessonPlanning())renderLessonPlan();});
+el("chsh-plan-angle").addEventListener("input",()=>{
+ if(!isLessonPlanning())return;
+ lessonSettings[lessonPlanSetting]=Number(el("chsh-plan-angle").value);
+ renderLessonPlan();
+});
+el("chsh-lesson-plan-optimal").addEventListener("click",()=>{if(isLessonPlanning()){lessonSettings={...optimum};renderLessonPlan();}});
 el("chsh-lesson-next").addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-practice"&&!lessonPending&&lessonHasMeasured())showLessonPlan();});
-el("chsh-lesson-agree").addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-plan"){journeySettings={...lessonSettings};prepareJourneyPair();}});
+el("chsh-lesson-agree").addEventListener("click",()=>{if(isLessonPlanning()){journeySettings={...lessonSettings};prepareJourneyPair();}});
 el("chsh-lesson-skip").addEventListener("click",()=>{if(root.dataset.matchView==="quantum-journey"&&root.dataset.journeyPhase.startsWith("lesson-")&&!el("chsh-lesson-skip").hidden){journeySettings={...optimum};prepareJourneyPair();}});
+function clearJourneyAgreement(){
+ el("chsh-journey-agreement").hidden=true;
+ el("chsh-agreed-alice").textContent="";el("chsh-agreed-bob").textContent="";
+}
 function prepareJourneyPair(fast=false){
  cancelJourney(true);lessonCompleted=true;
  el("chsh-lesson-system").hidden=true;el("chsh-lesson-actions").hidden=true;el("chsh-lesson-joint").replaceChildren();
  el("chsh-quantum-lesson").hidden=true;
- el("chsh-journey-intro").textContent="You and Bob each take one qubit. Each private question selects one of your agreed measurement settings.";
+ el("chsh-journey-intro").textContent="You each take a qubit. Each player’s private question picks their tool setting. No changes after separation.";
+ if(!fast){
+  el("chsh-agreed-alice").textContent="Q0 "+journeySettings.a0+"° · Q1 "+journeySettings.a1+"°";
+  el("chsh-agreed-bob").textContent="Q0 "+journeySettings.b0+"° · Q1 "+journeySettings.b1+"°";
+  el("chsh-journey-agreement").hidden=false;
+ }
  root.dataset.journeyFast=String(fast);
  el("chsh-journey-pair").hidden=true;el("chsh-journey-intro").hidden=false;
  el("chsh-quantum-outcome").hidden=true;el("chsh-journey-pair-chance").hidden=true;el("chsh-journey-repeat").hidden=true;
@@ -1983,7 +2115,7 @@ function prepareJourneyPair(fast=false){
  el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=true;
  const prepare=el("chsh-journey-prepare");prepare.hidden=false;prepare.disabled=false;
  el("chsh-journey-measure").disabled=false;el("chsh-journey-measure").textContent="Measure my qubit";
- el("chsh-quantum-journey-title").textContent="Ready for the referee?";
+ el("chsh-quantum-journey-title").textContent=fast?"Ready for the referee?":"Settings agreed and locked";
  prepare.textContent="Separate & receive questions";
  el("chsh-journey-prompt").textContent="";
  journeyPhase("receive");
@@ -2004,8 +2136,8 @@ el("chsh-journey-prepare").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="receive")return;
  const fast=root.dataset.journeyFast==="true",prepare=el("chsh-journey-prepare");
  prepare.disabled=true;prepare.textContent="Moving apart…";
- el("chsh-journey-intro").hidden=true;
- el("chsh-journey-prompt").textContent="You each keep your qubit. No messages now.";
+ el("chsh-journey-intro").hidden=true;clearJourneyAgreement();
+ el("chsh-journey-prompt").textContent="You each keep your qubit. Your agreed settings stay locked. No messages now.";
  journeyPhase("separate");
  journeyAfter(()=>{
   journeyQuestion=QTMeasurement.randomQuestionPair();
@@ -2022,8 +2154,9 @@ function quantumJourneyStart(){
  root.dataset.matchView="quantum-journey";el("chsh-mode-badge").textContent="Quantum challenge";
  el("chsh-finale").hidden=true;el("chsh-quantum-journey").hidden=false;
  if(root.dataset.journeyPhase){
+  if(root.dataset.journeyPhase==="lesson-plan"){showLessonPlan();return;}
   syncStory();
-  const focus={"lesson-single":"chsh-single-measure","lesson-receive":"chsh-lesson-start","lesson-practice":"chsh-lesson-measure","lesson-plan":"chsh-lesson-agree",receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
+  const focus={"lesson-single":"chsh-single-measure","lesson-receive":"chsh-lesson-start","lesson-practice":"chsh-lesson-measure","lesson-plan":"chsh-plan-setting-"+lessonPlanSetting,receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
   if(root.dataset.journeyPhase==="lesson-practice")focusLessonExperiment();else if(focus)stageFocus(focus);
  }else if(lessonCompleted)prepareJourneyPair();else showSinglePractice();
 }
@@ -2101,6 +2234,7 @@ function leaveQuantumJourney(){
  if(["separate","dealing","measuring"].includes(root.dataset.journeyPhase))cancelJourney(true);
  else if(root.dataset.journeyPhase==="lesson-practice-measuring"){stopJourneyTimer();showLessonPractice(false);}
  else if(root.dataset.journeyPhase==="lesson-single-measuring"){stopJourneyTimer();showSinglePractice(false);}
+ setPlanControlsEnabled(false);
  el("chsh-quantum-journey").hidden=true;
  root.dataset.matchView="";
 }

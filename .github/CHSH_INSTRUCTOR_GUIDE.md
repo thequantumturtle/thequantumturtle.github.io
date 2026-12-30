@@ -22,7 +22,7 @@ By the end, learners should be able to:
 | 5–7 min | **Classical plan.** Try to win all four question pairs by agreeing on two answers each. | “Can you make all four work at once? Why not?” Local predetermined answers can satisfy at most three of four uniformly likely pairs. |
 | 5–7 min | **Measure a qubit.** Begin at 0° and turn the tool to 45° and 90°. Repeat shots and unlock the prepared state after the first result. | “Can you make either bit certain? What controls the chance?” Only the relative basis-vector angle matters for this real-basis example. |
 | 7–10 min | **Share an entangled pair.** Examine the four joint branches, then measure Alice, adjust Bob and measure Bob. Sample more at fixed settings. | “Which result is known now? Which are still possible? What changes as Bob turns?” The shared prediction updates, while Bob’s own premeasurement probabilities remain 50/50 without Alice’s result. |
-| 5–7 min | **Plan four settings.** Explore each question pair, then compare against the best-known angles. | “Why can’t you choose an angle separately for every pair?” Each player has only two agreed settings, selected by their own private question. Same settings recur in multiple pairs. |
+| 5–7 min | **Plan four settings.** Select a setting in the row/column matrix, turn the shared tool, and notice the two outlined question pairs. Try to beat 75%; optional hints and best-known angles are below the agreement button. | “Why can’t you choose an angle separately for every pair?” Each player has only two agreed settings, selected by their own private question. Same settings recur in multiple pairs. |
 | 3–5 min | **Play the quantum game and compare samples.** Choose settings, agree before questions, play one trial, compare ten and 1,000 rounds. | “Does 10/10 prove the strategy is perfect? Does a loss disprove it?” Sample frequencies fluctuate around expectations; ideal quantum expected rate is about 85.36% versus classical 75%. |
 
 ## Hands-on investigation: fixed settings and conditional results
@@ -61,4 +61,12 @@ Optional: have students compute the CHSH correlation S = E00 + E01 + E10 − E11
 
 **Answer key:** 1. The parity constraints contradict each other. 2. 50%. 3. 100% conditioned on Alice's 0; 50% unconditioned. 4. The winning strategy must be local, not changed in response to the other player's private information. 5. Sampling variation.
 
-Keep the public tutorial and blog until the complete experience is polished. Revise this guide when the four-setting planning and competitive stage receive their next usability pass.
+Keep the public tutorial and blog until the complete experience is polished.
+
+## Hands-on investigation: discover four settings
+
+1. Begin with all four angles aligned at 0°. Explain why three pairs win with 100% chance, one with 0%, yielding a 75% expected average. Each player can choose only their own question’s preset tool setting.
+2. Select Alice’s question 1 setting and try 45°. Ask which two cells changed: 1,0 falls to 50%, while 1,1 rises to 50%. The average remains 75%.
+3. Try moving Bob’s question 0 and question 1 settings separately. Can you improve the average while sacrificing a little chance in the easy match pairs? Inspect an individual pair’s shared-state branches for the predicted chance to match or differ. Nothing is sampled while planning.
+4. If learners need guidance, open the hint. After experimentation, compare their plan with the best-known angles (or discover an equivalent rotated plan): three 22.5° gaps for the match pairs, one 67.5° gap for the differ pair. All four expected win chances are about 85.36%, not guaranteed wins.
+5. Agree on the selected settings before separating. Each player’s private question selects one locked setting; neither can choose their angle based on the other’s question or result. The next round measures a fresh pair.

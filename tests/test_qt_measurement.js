@@ -161,6 +161,26 @@ test("CHSH win rule and known setting strategies", () => {
   }
 });
 
+test("four shared settings affect only their own two CHSH question pairs", () => {
+  const zero = { a0: 0, a1: 0, b0: 0, b1: 0 };
+  const wins = settings => [0, 1, 2, 3].map(i => q.pairWinProbability(i >> 1, i & 1, settings));
+  assert.deepEqual(wins(zero), [1, 1, 1, 0]);
+  const dependencies = { a0: [0, 1], a1: [2, 3], b0: [0, 2], b1: [1, 3] };
+  for (const [key, indices] of Object.entries(dependencies)) {
+    const changed = wins({ ...zero, [key]: 45 });
+    const actual = changed.flatMap((v, i) => Math.abs(v - wins(zero)[i]) > 1e-12 ? [i] : []);
+    assert.deepEqual(actual, indices);
+    for (const i of indices) close(changed[i], .5);
+  }
+  const partial = { ...zero, a1: 45, b0: 22.5 };
+  const expected = wins(partial);
+  close(expected[0], q.QUANTUM_MAX);
+  close(expected[1], 1);
+  close(expected[2], q.QUANTUM_MAX);
+  close(expected[3], .5);
+  close(q.expectedWinRate(partial), expected.reduce((a, b) => a + b) / 4);
+});
+
 test("all local deterministic strategies obey the 75% ceiling", () => {
   let optimalCount = 0;
   for (let table = 0; table < 16; table++) {

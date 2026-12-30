@@ -1,10 +1,51 @@
 """Rendered story, viewport fit, privacy and optional simulation regression."""
 from pathlib import Path
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from urllib.parse import unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 url = Path("_site/learn/chsh-game/index.html").resolve().as_uri()
 out = Path("test-artifacts")
 out.mkdir(exist_ok=True)
+
+@contextmanager
+def served_site():
+    # Keep the established file:// walkthroughs unchanged. The new visual
+    # checks use an HTTP origin so absolute Jekyll asset URLs (notably main.css)
+    # resolve correctly and the real fixed masthead and typography participate.
+    class QuietHandler(SimpleHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+    handler = partial(QuietHandler, directory=str(Path("_site").resolve()))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/learn/chsh-game/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+def route_built_assets(page):
+    # Production Pages can emit fully qualified site asset URLs; the local
+    # build can emit root-relative URLs instead. In either case use bytes from
+    # this candidate's _site, never the currently deployed version.
+    asset_root = (Path("_site") / "assets").resolve()
+
+    def serve(route):
+        path = unquote(urlsplit(route.request.url).path).removeprefix("/assets/")
+        asset = (asset_root / path).resolve()
+        if asset.is_relative_to(asset_root) and asset.is_file():
+            route.fulfill(path=str(asset))
+        else:
+            route.abort()
+
+    page.route("https://thequantumturtle.github.io/assets/**", serve)
 
 def snap(page, name):
     page.screenshot(path=str(out / f"{name}.png"))
@@ -603,44 +644,123 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width":390,"height":844})
     page.locator("#chsh-lesson-next").tap()
     assert page.locator("#chsh-lesson-system").is_hidden()
-    assert page.locator("#chsh-lesson-pairs button").count()==4
+    assert page.locator("#chsh-journey-pair").is_hidden()
+    assert page.locator("#chsh-lesson-pairs [data-lesson-pair]").count()==4
+    assert page.locator("#chsh-lesson-pairs [data-plan-setting]").count()==4
     assert page.locator("#chsh-lesson-plan-expected").inner_text()=="75.00% expected wins"
-    page.locator('[data-lesson-pair="2"]').tap()
-    page.locator("#chsh-plan-alice").evaluate("(el)=>{el.value=45;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-    assert "100.00% expected wins" in page.locator('[data-lesson-pair="0"]').inner_text()
-    assert "50.00% expected wins" in page.locator('[data-lesson-pair="2"]').inner_text()
-    assert "50.00% expected wins" in page.locator('[data-lesson-pair="3"]').inner_text()
-    page.locator("#chsh-plan-bob").evaluate("(el)=>{el.value=22.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-    assert "85.36% expected wins" in page.locator('[data-lesson-pair="0"]').inner_text()
-    assert "85.36% expected wins" in page.locator('[data-lesson-pair="2"]').inner_text()
+    wins=lambda:page.locator("#chsh-lesson-pairs .chsh-plan-pair-win").all_text_contents()
+    assert wins()==["100.00%","100.00%","100.00%","0.00%"]
+    # During planning and agreement, none of the shared model's samplers may run.
+    # Once questions arrive, count independent question RNG calls and capture
+    # exactly the committed settings used to sample each competitive round.
+    page.evaluate("""() => {
+        window.plannerDraws=0;window.committedSettings=[];window.questionDraws=0;
+        const model=window.QTMeasurement;
+        const rng=()=>{window.questionDraws++;return window.questionDraws%2===1?.9:.1;};
+        window.QTMeasurement={...model,
+            randomQuestionPair:()=>{window.plannerDraws++;return model.randomQuestionPair(rng);},
+            sampleRound:(x,y,settings)=>{window.plannerDraws++;window.committedSettings.push({...settings});return model.sampleRound(x,y,settings);},
+            sampleSingle:(...args)=>{window.plannerDraws++;return model.sampleSingle(...args);},
+            sampleAlice:(...args)=>{window.plannerDraws++;return model.sampleAlice(...args);},
+            sampleBob:(...args)=>{window.plannerDraws++;return model.sampleBob(...args);},
+            sampleMeasurement:(...args)=>{window.plannerDraws++;return model.sampleMeasurement(...args);}
+        };
+    }""")
+    # Each setting has exactly two linked pair cells. Exercise all four
+    # setting identities at 45 degrees, return each to the aligned default.
+    slider=page.locator("#chsh-plan-angle")
+    def select_setting(key):
+        page.locator(f'[data-plan-setting="{key}"]').tap()
+        assert page.locator(f'[data-plan-setting="{key}"]').get_attribute("aria-pressed")=="true"
+    def move_setting(angle):
+        slider.evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
+    for key,indices in (("a0",[0,1]),("a1",[2,3]),("b0",[0,2]),("b1",[1,3])):
+        select_setting(key)
+        assert [int(i) for i in page.locator('[data-lesson-pair][data-linked="true"]').evaluate_all("(els)=>els.map(e=>e.dataset.lessonPair)")]==indices
+        baseline=wins()
+        move_setting(45)
+        changed=[i for i,(before,after) in enumerate(zip(baseline,wins())) if before!=after]
+        assert changed==indices
+        assert all(wins()[i]=="50.00%" for i in indices)
+        assert page.locator(f'[data-plan-setting="{key}"] strong').inner_text()=="45°"
+        move_setting(0)
+        assert wins()==baseline
+    select_setting("a1")
+    move_setting(45)
+    assert wins()==["100.00%","100.00%","50.00%","50.00%"]
+    assert page.locator("#chsh-lesson-plan-expected").inner_text()=="75.00% expected wins"
+    select_setting("b0")
+    move_setting(22.5)
+    assert wins()==["85.36%","100.00%","85.36%","50.00%"]
     assert float(page.locator("#chsh-lesson-plan-expected").inner_text().split("%")[0])>75
     snap(page,"390-custom-question-settings")
+    # Tab navigation and native range keyboard interaction remain usable.
+    slider.focus()
+    slider.press("ArrowRight")
+    assert slider.input_value()=="25"
+    slider.press("ArrowLeft")
+    assert slider.input_value()=="22.5"
+    assert slider.get_attribute("aria-valuetext")=="22.5 degrees"
+    # Leaving the chapter must preserve draft values and selected control.
+    page.locator('[data-chapter="intro"]').tap()
+    assert slider.is_disabled()
+    page.locator('[data-chapter="quantum"]').tap()
+    assert slider.is_enabled() and slider.input_value()=="22.5"
+    assert wins()==["85.36%","100.00%","85.36%","50.00%"]
+    assert page.locator('[data-plan-setting="b0"]').get_attribute("aria-pressed")=="true"
+    page.locator("#chsh-plan-hint summary").tap()
     page.locator("#chsh-lesson-plan-optimal").tap()
-    assert "best possible quantum" in page.locator("#chsh-lesson-plan-note").inner_text()
+    assert "Best possible quantum" in page.locator("#chsh-lesson-plan-note").inner_text()
+    assert wins()==["85.36%"]*4
     for index,angles in enumerate(((0,22.5),(0,-22.5),(45,22.5),(45,-22.5))):
         button=page.locator(f'[data-lesson-pair="{index}"]')
         button.tap()
-        assert "85.36% expected wins" in button.inner_text()
-        assert ("67.5°" if index==3 else "22.5°") in button.inner_text()
-        assert page.locator("#chsh-journey-x").inner_text()==str(index>>1)
-        assert page.locator("#chsh-journey-y").inner_text()==str(index&1)
-        assert page.locator("#chsh-journey-alice-tool .chsh-qvis-setting").inner_text()==f"{angles[0]}° setting"
-        assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()==f"{angles[1]}° setting"
+        assert button.get_attribute("aria-pressed")=="true"
+        assert "85.36% expected wins" in button.get_attribute("aria-label")
+        assert page.locator("#chsh-plan-preview-details").evaluate("(el)=>el.open")
+        assert page.locator("#chsh-plan-preview-settings").inner_text()==f"Alice {angles[0]}° · Bob {angles[1]}° · "+("67.5°" if index==3 else "22.5°")+" apart"
+        joint=page.locator("#chsh-plan-joint .chsh-system-flow")
+        assert joint.get_attribute("data-stage")=="ready"
+        assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
+        expected_joint=page.evaluate("([a,b])=>Object.values(QTMeasurement.jointProbabilities(a,b)).map(p=>Number((p*100).toFixed(1))+'%')",angles)
+        assert joint.locator(".chsh-system-percent").all_text_contents()==expected_joint
     snap(page,"390-lesson-four-pairs")
     assert page.locator("#chsh-quantum-outcome").is_hidden()
     # Commit a deliberately non-optimal strategy; scoring must use exactly this setting set.
-    page.locator("#chsh-plan-alice").evaluate("(el)=>{el.value=30;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    select_setting("a1")
+    move_setting(30)
     chosen_expected=page.locator("#chsh-lesson-plan-expected").inner_text().split(" ")[0]
     assert chosen_expected!="85.36%"
-    page.evaluate("""() => {
-        window.committedSettings=[];
-        const model=window.QTMeasurement;
-        window.QTMeasurement={...model,sampleRound:(x,y,settings)=>{
-            window.committedSettings.push({...settings});return model.sampleRound(x,y,settings);}};
-    }""")
+    assert page.evaluate("window.plannerDraws")==0
     page.locator("#chsh-lesson-agree").tap()
+    assert page.evaluate("window.plannerDraws")==0
+    assert slider.is_disabled() and page.locator("#chsh-lesson-plan").is_hidden()
+    assert page.locator("#chsh-journey-agreement").is_visible()
+    assert page.locator("#chsh-agreed-alice").inner_text()=="Q0 0° · Q1 30°"
+    assert page.locator("#chsh-agreed-bob").inner_text()=="Q0 22.5° · Q1 -22.5°"
+    # Back returns to the exact draft, then agreement locks it again.
+    page.locator("#chsh-nav-back").tap()
+    assert slider.input_value()=="30" and slider.is_enabled()
+    assert page.locator("#chsh-lesson-plan-expected").inner_text().startswith(chosen_expected)
+    page.locator("#chsh-lesson-agree").tap()
+    assert page.evaluate("window.plannerDraws")==0
     fit(page,"#chsh-journey-prepare")
+    snap(page,"390-agreed-custom-settings")
     page.locator("#chsh-journey-prepare").tap()
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    assert page.evaluate("window.questionDraws")==2
+    assert page.evaluate("window.plannerDraws")==1
+    assert page.locator("#chsh-journey-agreement").is_hidden()
+    assert page.locator("#chsh-agreed-bob").text_content()==""
+    assert page.locator("#chsh-journey-x").text_content()=="1"
+    assert page.locator("#chsh-journey-y").text_content()=="?"
+    assert page.locator("#chsh-journey-b").text_content()=="?"
+    assert page.locator("#chsh-journey-alice-tool .chsh-qvis-setting").inner_text()=="30° setting"
+    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()=="Setting private"
+    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count()==0
+    # Forged input and click events while separated cannot modify the accepted settings.
+    slider.evaluate("(el)=>{el.value=-90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.locator("#chsh-lesson-plan-optimal").evaluate("(el)=>el.dispatchEvent(new Event('click',{bubbles:true}))")
     page.locator("#chsh-journey-measure").tap()
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
     saved=page.locator("#chsh-quantum-outcome").inner_text()
@@ -880,5 +1000,83 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-b").text_content()==answer
     assert "of 5 matched" in page.locator("#chsh-lesson-observed").inner_text()
     page.close()
+    # A focused planner walkthrough at the five target CSS-pixel viewports.
+    # Test geometry by manipulating only the persistent native slider, not
+    # Playwright's locator clicks which may scroll the viewport on our behalf.
+    with served_site() as styled_url:
+        for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
+            page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
+            route_built_assets(page)
+            styles=[]
+            page.on("response",lambda r:styles.append(r.status) if urlsplit(r.url).path=="/assets/css/main.css" else None)
+            page.goto(styled_url)
+            assert styles==[200],("Built site CSS request failed",styles)
+            assert page.locator("link[href$='/assets/css/main.css']").evaluate("(el)=>Boolean(el.sheet)"),"Jekyll site CSS did not load"
+            assert page.locator(".masthead").evaluate("(el)=>getComputedStyle(el).position")=="fixed","Styled masthead must participate in viewport fit"
+            page.locator('[data-chapter="quantum"]').click()
+            page.locator("#chsh-single-measure").click()
+            page.locator("#chsh-single-next").click()
+            page.locator("#chsh-lesson-start").click()
+            page.locator("#chsh-lesson-measure").click()
+            page.locator("#chsh[data-lesson-step=alice-result]").wait_for(state="attached")
+            page.locator("#chsh-lesson-measure").click()
+            page.locator("#chsh[data-lesson-step=pair-result]").wait_for(state="attached")
+            page.locator("#chsh-lesson-next").click()
+            planner=page.locator("#chsh-lesson-plan")
+            assert planner.is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            page.wait_for_timeout(80)
+            snap(page,f"{width}-strategy-planner-entry")
+            # The matrix, slider and prediction should fit on natural entry.
+            # At the narrowest viewport the learner may scroll once for Agree.
+            fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
+            summary=page.locator(".chsh-plan-summary").bounding_box()
+            assert summary["y"]+summary["height"]<=height+2,(width,summary)
+            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            # Capture an intentional manually aligned view too.
+            page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-quantum-journey-title').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-8,behavior:'instant'})""")
+            page.wait_for_timeout(80)
+            snap(page,f"{width}-strategy-planner")
+            for selector in ("#chsh-lesson-pairs button","#chsh-plan-angle","#chsh-lesson-agree"):
+                for control in page.locator(selector).all():
+                    rect=control.bounding_box()
+                    assert rect["height"]>=44 and rect["width"]>=44,(width,selector,rect)
+                    assert rect["x"]>=-1 and rect["x"]+rect["width"]<=width+1,(width,selector,rect)
+            assert page.locator(".chsh-plan-pair-win").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=12
+            # At 320px, one manual scroll for Agree is allowed. The matrix and
+            # the active control should still be together, and larger screens
+            # should fit the entire primary decision.
+            fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
+            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            page.evaluate("""() => {
+                window.plannerNodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
+                window.plannerBounds=window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]);
+                window.plannerScroll=scrollY;
+            }""")
+            for angle in (2.5,45,-90,90,0):
+                page.locator("#chsh-plan-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
+                page.wait_for_timeout(30)
+                assert page.evaluate("""() => {
+                    const nodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
+                    return nodes.every((node,i)=>node===window.plannerNodes[i]&&[node.getBoundingClientRect().top,node.getBoundingClientRect().left,node.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerScroll)<=1;
+                }"""),(width,angle)
+            # Capture the optional preview when explicitly requested; no stale
+            # outcome indicators or movement of the slider during angle changes.
+            page.locator('[data-lesson-pair="3"]').click()
+            joint=page.locator("#chsh-plan-joint .chsh-system-flow")
+            assert joint.is_visible()
+            page.evaluate("window.plannerJoint=document.querySelector('#chsh-plan-joint svg')")
+            page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=67.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            assert page.evaluate("window.plannerJoint===document.querySelector('#chsh-plan-joint svg')")
+            assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
+            joint.scroll_into_view_if_needed()
+            snap(page,f"{width}-strategy-pair-preview")
+            page.locator("#chsh-lesson-agree").click()
+            assert page.locator("#chsh-journey-agreement").is_visible()
+            assert page.locator("#chsh-agreed-alice").inner_text()=="Q0 0° · Q1 67.5°"
+            assert page.locator("#chsh-plan-angle").is_disabled()
+            fit(page,"#chsh-journey-prepare")
+            snap(page,f"{width}-strategy-agreement")
+            page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")
