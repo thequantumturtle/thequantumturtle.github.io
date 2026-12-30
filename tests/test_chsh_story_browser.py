@@ -761,6 +761,9 @@ with sync_playwright() as pw:
     # Forged input and click events while separated cannot modify the accepted settings.
     slider.evaluate("(el)=>{el.value=-90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#chsh-lesson-plan-optimal").evaluate("(el)=>el.dispatchEvent(new Event('click',{bubbles:true}))")
+    page.locator('[data-quantum-stage="plan"]').evaluate("(el)=>el.dispatchEvent(new Event('click',{bubbles:true}))")
+    assert page.locator("#chsh-lesson-nav").is_hidden() and page.locator("#chsh-lesson-plan").is_hidden()
+    assert page.locator("#chsh-journey-y").text_content()=="?"
     page.locator("#chsh-journey-measure").tap()
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
     saved=page.locator("#chsh-quantum-outcome").inner_text()
@@ -1014,6 +1017,42 @@ with sync_playwright() as pw:
             assert page.locator("link[href$='/assets/css/main.css']").evaluate("(el)=>Boolean(el.sheet)"),"Jekyll site CSS did not load"
             assert page.locator(".masthead").evaluate("(el)=>getComputedStyle(el).position")=="fixed","Styled masthead must participate in viewport fit"
             page.locator('[data-chapter="quantum"]').click()
+            nav=page.locator("#chsh-lesson-nav")
+            assert nav.is_visible()
+            assert nav.locator('[aria-current="step"]').get_attribute("data-quantum-stage")=="single"
+            for button in nav.locator("button").all():
+                bounds=button.bounding_box()
+                assert bounds["height"]>=44 and bounds["width"]>=44
+            # Returning learners can reach the planner in two clicks from Intro,
+            # without sampling a qubit or skipping directly to the optimal plan.
+            page.evaluate("""() => {
+                const model=window.QTMeasurement;
+                window.shortcutSamples=0;
+                const names=['sampleSingle','sampleAlice','sampleBob','sampleMeasurement','sampleRound','randomQuestionPair'];
+                window.QTMeasurement={...model,...Object.fromEntries(names.map(name=>[name,(...args)=>{window.shortcutSamples++;return model[name](...args);}]))};
+            }""")
+            nav.locator('[data-quantum-stage="plan"]').click()
+            assert nav.locator('[aria-current="step"]').get_attribute("data-quantum-stage")=="plan"
+            assert page.locator("#chsh-lesson-plan-expected").inner_text()=="75.00% expected wins"
+            assert page.evaluate("window.shortcutSamples")==0
+            s=page.locator("#chsh-plan-angle")
+            s.evaluate("(el)=>{el.value=30;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            nav.locator('[data-quantum-stage="pair"]').click()
+            assert page.locator("#chsh[data-journey-phase=lesson-practice]").count()==1
+            nav.locator('[data-quantum-stage="plan"]').click()
+            assert s.input_value()=="30" and page.evaluate("window.shortcutSamples")==0
+            page.locator("#chsh-lesson-agree").click()
+            assert nav.is_hidden()
+            assert page.locator("#chsh-agreed-alice").inner_text()=="Q0 0° · Q1 30°"
+            assert s.is_disabled()
+            # A forged navigation event cannot reopen planning once locked.
+            nav.locator('[data-quantum-stage="plan"]').evaluate("(el)=>el.dispatchEvent(new Event('click',{bubbles:true}))")
+            assert page.locator("#chsh-journey-agreement").is_visible()
+            page.locator("#chsh-nav-back").click()
+            assert s.input_value()=="30" and s.is_enabled()
+            s.evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            nav.locator('[data-quantum-stage="single"]').click()
+            assert page.evaluate("window.shortcutSamples")==0
             page.locator("#chsh-single-measure").click()
             page.locator("#chsh-single-next").click()
             page.locator("#chsh-lesson-start").click()
@@ -1025,6 +1064,13 @@ with sync_playwright() as pw:
             planner=page.locator("#chsh-lesson-plan")
             assert planner.is_visible()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            assert planner.locator('[data-plan-setting][aria-pressed="true"] .chsh-plan-setting-state').inner_text()=="Editing"
+            assert planner.locator('[data-plan-setting][aria-pressed="false"] .chsh-plan-setting-state').all_text_contents()==["Edit"]*3
+            linked=planner.locator('[data-lesson-pair][data-linked="true"]')
+            assert linked.count()==2
+            assert linked.first.evaluate("(el)=>getComputedStyle(el).borderTopStyle")=="dashed"
+            assert planner.locator('[data-plan-setting][aria-pressed="true"]').evaluate("(el)=>getComputedStyle(el).borderTopStyle")=="solid"
+            assert planner.locator('.chsh-plan-inspect-state').all_text_contents()==["Inspect"]*4
             page.wait_for_timeout(80)
             snap(page,f"{width}-strategy-planner-entry")
             # The matrix, slider and prediction should fit on natural entry.
@@ -1063,6 +1109,10 @@ with sync_playwright() as pw:
             # Capture the optional preview when explicitly requested; no stale
             # outcome indicators or movement of the slider during angle changes.
             page.locator('[data-lesson-pair="3"]').click()
+            assert planner.locator('[data-lesson-pair="3"] .chsh-plan-inspect-state').inner_text()=="Viewing"
+            assert planner.locator('[data-lesson-pair][aria-pressed="true"]').count()==1
+            assert planner.locator('[data-plan-setting][aria-pressed="true"] .chsh-plan-setting-state').inner_text()=="Editing"
+            assert planner.locator('[data-lesson-pair][data-linked="true"]').count()==2
             joint=page.locator("#chsh-plan-joint .chsh-system-flow")
             assert joint.is_visible()
             page.evaluate("window.plannerJoint=document.querySelector('#chsh-plan-joint svg')")
