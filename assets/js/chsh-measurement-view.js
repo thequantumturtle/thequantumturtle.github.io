@@ -220,6 +220,12 @@ function renderSingleExperiment(panel,options){
  if(view.stateVector&&(!compact||predicted))rotateSingleFlow(view.stateVector,compact?o.predictedAngle:o.preparedAngle);
  rotateSingleFlow(view.basis,o.measurementAngle);
  view.stateAngle.textContent=predicted?o.predictedAngle+"°":local?"":o.preparedAngle+"°";
+ if(predicted){
+  // The compact source has a 30-unit label slot. Fit long angles without
+  // clipping the leading digit or touching the adjacent basis angle.
+  view.stateAngle.setAttribute("textLength",String(Math.min(27,6*view.stateAngle.textContent.length)));
+  view.stateAngle.setAttribute("lengthAdjust","spacingAndGlyphs");
+ }
  view.basisAngle.textContent=o.measurementAngle+"°";
  const chances=[p,1-p];
  chances.forEach((prob,n)=>{

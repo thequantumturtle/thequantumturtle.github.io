@@ -500,6 +500,13 @@ with sync_playwright() as pw:
             page.locator('[data-chapter="intro"]').tap()
             page.locator('[data-chapter="quantum"]').tap()
             fit(page,"#chsh-lesson-measure",rule=False,scene="#chsh-lesson-joint")
+            bob=page.locator("#chsh-journey-bob-tool .chsh-single-flow")
+            assert bob.locator(".chsh-local-state-angle").text_content()=="112.5°"
+            assert bob.locator(".chsh-local-state-angle").evaluate("""e => {
+                const angle=e.getBoundingClientRect(),svg=e.closest('svg').getBoundingClientRect();
+                const basis=e.closest('svg').querySelector('.chsh-single-flow-angle').getBoundingClientRect();
+                return angle.left>=svg.left-0.5 && angle.right<=basis.left+0.5;
+            }""")
             snap(page,"320-conditional-state")
             page.set_viewport_size({"width":390,"height":844})
             align_experiment(page)
