@@ -2,6 +2,12 @@
 
 The source of truth for learning-page design. Apply it across interactive quantum tools, without changing unrelated site behavior. The current CHSH lesson is a reference implementation, not a requirement that every future activity look identical.
 
+## 0. Preserve the current experience
+
+- On an existing learning tool, the latest verified deployed implementation is authoritative, not an earlier mockup, PR, screenshot or remembered layout. Record the deployed version and current master before changes.
+- Capture representative baseline screenshots at the relevant stages and viewport sizes before editing. Reuse the existing components and original artwork; preserve measurement diagrams, typography, palette, terminology, scientific model and mobile layout. Change only what the task requires.
+- Match the same screen, state, viewport and scroll position in before-and-after screenshots. Independently inspect the rendered comparison, including unaffected stages. Treat unintended visual, interaction and educational regressions as release blockers regardless of automated test results. Preserve known-good geometry and restore rather than redesign when fixing a regression.
+
 ## 1. Learning experience
 
 - Start with one learning objective and a question the learner can answer by doing something.

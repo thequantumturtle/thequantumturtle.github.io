@@ -37,3 +37,22 @@ If you wish to disable cookies, you may do so through your web browser options. 
 #### Google Analytics
 
 Google Analytics is a web analytics tool I use to help understand how visitors engage with this website. It reports website trends using cookies and web beacons without identifying individual visitors. You can read [Google Analytics Privacy Policy](http://www.google.com/analytics/learn/privacy.html).
+### Interactive learning feedback
+
+The learning activities may offer an optional private feedback form. No account,
+name, email address, or contact details are required. If you choose to submit,
+the form sends your selected category, optional comment, application version,
+lesson stage and screen to the site's feedback database (Supabase). The
+database records the receipt date; feedback is not posted publicly or sent to
+Google Analytics. Please do not include personal information. Authorized site
+maintainers review submissions to improve the learning tools. Infrastructure
+providers may process connection information, such as IP addresses, in their
+normal service logs.
+
+The CHSH activity also uses the site's existing Google Analytics integration to
+count coarse lesson visits, stage milestones and hint use. The activity does
+not send answers, outcomes, settings, scores or feedback text in these custom
+events. It adds no identifiers or browser storage of its own; Google Analytics
+may use its own cookies and standard technical data. The added CHSH events are
+skipped when the browser signals Do Not Track or Global Privacy Control. You can
+use the activity without submitting feedback.

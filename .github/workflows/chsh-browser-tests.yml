@@ -13,6 +13,14 @@ on:
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
       - 'assets/js/chsh-story.js'
+      - 'assets/js/qt-learning-feedback.js'
+      - 'assets/js/chsh-engagement.js'
+      - 'assets/css/qt-learning-feedback.css'
+      - '_includes/learning-feedback.html'
+      - '_config.yml'
+      - 'tests/test_qt_learning_feedback.js'
+      - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   pull_request:
     paths:
@@ -26,6 +34,14 @@ on:
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
       - 'assets/js/chsh-story.js'
+      - 'assets/js/qt-learning-feedback.js'
+      - 'assets/js/chsh-engagement.js'
+      - 'assets/css/qt-learning-feedback.css'
+      - '_includes/learning-feedback.html'
+      - '_config.yml'
+      - 'tests/test_qt_learning_feedback.js'
+      - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   workflow_dispatch:
 jobs:
@@ -41,6 +57,9 @@ jobs:
           node --test tests/test_qt_measurement.js
           node tests/test_chsh_measurement_view.js
           node --test tests/test_chsh_story.js
+          node --test tests/test_qt_learning_feedback.js
+      - name: Validate feedback configuration
+        run: ruby tests/test_feedback_config.rb
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
@@ -48,6 +67,7 @@ jobs:
           destination: ./_site
       - run: pip install playwright
       - run: python -m playwright install chromium --with-deps
+      - run: python tests/test_chsh_feedback_browser.py
       - run: python tests/test_chsh_game.py
       - run: python tests/test_chsh_story_browser.py
       - name: Save story viewport screenshots

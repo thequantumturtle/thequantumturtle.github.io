@@ -153,6 +153,12 @@ analytics:
     tracking_id          : "G-CZ1P9X00W0"
 
 
+# Learning feedback stays disabled until the owner installs and verifies the
+# private insert-only endpoint. Only a browser-publishable key belongs here.
+learning_feedback:
+  endpoint: ""
+  publishable_key: ""
+
 # Reading Files
 include:
   - .htaccess
