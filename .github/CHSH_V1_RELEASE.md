@@ -1,11 +1,12 @@
 # CHSH v1.0 release candidate
 
-**Target release:** January 1, 2027. **Version:** 1.0.0.  
+**Target release:** January 1, 2027. **Version:** 1.0.0.
+
 **Baseline:** master `a02404feb90fe9eb94cb220a3c91ee9d0008c18a` (PR #109), exact-master [browser run 53019857356](https://github.com/thequantumturtle/thequantumturtle.github.io/actions/runs/53019857356), artifact `chsh-story-screenshots`. Live CHSH: [/learn/chsh-game/](https://thequantumturtle.github.io/learn/chsh-game/).
 
 ## Changes for release
 
-- Optional secondary Give feedback control below every CHSH screen, including the intro and classical challenge, all four quantum stages and the advanced lab. The modal identifies the screen as it was when opened; it never interrupts gameplay or requires feedback to continue.
+- Optional secondary Give feedback control in the pre-existing space immediately below every CHSH screen (no added page height), including the intro and classical challenge, all four quantum stages and the advanced lab. The modal identifies the screen as it was when opened; it never interrupts gameplay or requires feedback to continue.
 - Category and optional feedback up to 1,000 characters. No name, email, account, player outcomes, angle values, session identifier or browser storage. A receipt is displayed only after the private endpoint confirms acceptance.
 - Preserve all scientific model behavior, visuals, mobile layout and existing navigation; compare same-state screenshot evidence with the baseline. See the [scientific contract](CHSH_ARCHITECTURE.md), [instructor guide](CHSH_INSTRUCTOR_GUIDE.md) and [release standards](QUANTUM_TURTLE_ENGINEERING.md).
 - The existing GA4 tracker receives a small allowlist of aggregate engagement events, without feedback content. No competing analytics dependency.
@@ -22,7 +23,7 @@ GitHub Pages is static. Do **not** use public GitHub issues, GA events, mailto, 
 
 The SQL records only an internal numeric row key, UTC receipt date, application, version, stage, screen, category and comment. Only database owner/authorized administrators read via the private schema. The anonymous role has execute permission on the narrowly validated insert RPC only, and no table permissions. An initial 2,000 accepted submissions/day global cap bounds storage without IP tracking; it is not protection against concentrated spam, so monitor and revise if necessary. A lost response may cause a duplicate if a visitor retries. Treat free text as untrusted; view as text and never publish or execute it. Owner must set a retention policy (proposed 90 days for raw comments) and regularly remove expired rows. No automated deletion is installed.
 
-For reuse, include `_includes/learning-feedback.html`, load `assets/css/qt-learning-feedback.css` and `assets/js/qt-learning-feedback.js`, provide an application/version and allowlisted context mapping, and mount with the context callback. Expand server allowlist for the new application/version before enabling. Only one instance is intended per page. No new frontend dependencies.
+For reuse, include `_includes/learning-feedback.html`, load `assets/css/qt-learning-feedback.css` and `assets/js/qt-learning-feedback.js`, provide an application/version and allowlisted context mapping, and mount with the context callback. Expand server allowlist for the new application/version before enabling. Only one instance is intended per page. The page must reserve at least 56px between its content and footer; the launcher uses that existing space, not an overlay on the lesson. If the service is unconfigured, the launcher is hidden. No new frontend dependencies.
 
 ## Engagement interpretation
 
@@ -48,4 +49,4 @@ Estimate stage completion as stage-complete count / stage-enter count for the sa
 - [ ] Authorized reviewed head merged and Pages deployment verified; targeted phone Safari playtest remains distinct from emulated Chromium.
 - [ ] Public release announced only when Daniel accepts remaining limitations.
 
-**Current status:** candidate source and deployment instructions; feedback configuration is intentionally empty until the backend is provisioned and validated. Mock transport is not production verification. No announcement, tag or completed release is implied.
+**Current status:** candidate source and deployment instructions; feedback configuration is intentionally empty until the backend is provisioned and validated. Mock transport is not production verification. Enabled-layout screenshot tests use a synthetic browser-only configuration and never submit real feedback. No announcement, tag or completed release is implied.

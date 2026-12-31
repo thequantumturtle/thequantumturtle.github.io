@@ -40,7 +40,7 @@ def events(page):
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
-        for width,height in ((320,568),(390,844),(1280,900)):
+        for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
             page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
             requests=[];errors=[];responses=[False,True]
             page.on("pageerror",lambda error:errors.append(str(error)))
@@ -138,10 +138,8 @@ try:
         page.add_init_script("Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true});")
         page.route("**/*",lambda r:r.fulfill(content_type="text/html",body=disabled_html) if r.request.url==url else (r.continue_() if urlsplit(r.request.url).hostname=="127.0.0.1" else r.abort()))
         page.goto(url)
-        open_feedback(page,"Introduction")
-        expect(page.locator(".qt-feedback-send")).to_be_disabled()
-        expect(page.locator(".qt-feedback-status")).to_contain_text("not available")
-        close_feedback(page)
+        expect(page.locator(".qt-feedback-open")).to_be_hidden()
+        expect(page.locator(".qt-feedback-dialog")).not_to_be_visible()
         page.locator('[data-chapter="quantum"]').click()
         page.locator("#chsh-single-measure").click()
         expect(page.locator("#chsh-single-next")).to_be_visible()

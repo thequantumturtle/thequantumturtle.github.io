@@ -50,6 +50,7 @@ function mountFeedback(container,{getContext,describe}){
  const close=form.querySelector(".qt-feedback-close"),send=form.querySelector(".qt-feedback-send");
  const endpoint=container.dataset.endpoint||"",key=container.dataset.publicKey||"";
  const enabled=configured(endpoint,key);
+ if(!enabled)return; // Never advertise a feedback service that is not configured.
  let context=null,pending=false,done=false;
  function update(){
   category.disabled=comment.disabled=send.disabled=!enabled||pending||done;
