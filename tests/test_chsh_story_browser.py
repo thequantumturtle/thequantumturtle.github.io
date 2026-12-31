@@ -301,12 +301,19 @@ with sync_playwright() as pw:
         page.locator("#chsh-quantum-outcome").wait_for(state="visible")
         assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==0
         assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
+        assert page.locator("#chsh-quantum-outcome").get_attribute("data-won")=="true"
+        assert page.locator("#chsh-quantum-outcome").inner_text().startswith("WIN")
+        assert "need different answers" in page.locator("#chsh-quantum-outcome").inner_text()
+        assert "Before measuring" in page.locator("#chsh-journey-pair-chance").inner_text()
         snap(page,f"{width}-quantum-result")
         page.locator("#chsh-journey-repeat").click()
         assert story.get_attribute("data-phase") == "quantum-receive"
         assert page.evaluate("window.journeyRandomCalls") == 4
         assert page.locator("#chsh-journey-y").text_content() == "?"
         assert page.locator("#chsh-journey-b").text_content() == "?"
+        assert page.locator("#chsh-quantum-outcome").text_content()==""
+        assert page.locator("#chsh-journey-pair-chance").text_content()==""
         page.locator("#chsh-journey-prepare").click()
         page.locator("#chsh-journey-measure").click()
         page.locator("#chsh-journey-compare").click()
@@ -314,9 +321,22 @@ with sync_playwright() as pw:
         assert page.locator(".chsh-qpair").is_hidden()
         assert page.locator("#chsh-quantum-ten span").count()==10
         snap(page,f"{width}-comparison")
+        assert page.locator("#chsh-classical-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==0
+        assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==100
+        assert page.locator("#chsh-journey-adjust").is_hidden()
+        page.locator("#chsh-journey-compare").click()
+        assert page.locator("#chsh-quantum-journey-title").inner_text()=="Quantum challenge complete"
+        assert page.locator("#chsh-comparison-insight").inner_text().startswith("Your expected rate is 10.36 percentage points above")
+        assert page.locator("#chsh-journey-adjust").is_visible()
+        assert page.locator("#chsh-journey-adjust").bounding_box()["height"]>=44
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        snap(page,f"{width}-stage4-complete")
         if width==390:
             # Reset synchronously during preparation: even a pending timer cannot deal or sample.
             page.locator("#chsh-journey-repeat").click()
+            assert page.locator("#chsh-journey-quantum").text_content()==""
+            assert page.locator("#chsh-quantum-ten span").count()==0
+            assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>el.style.width")=="0%"
             page.evaluate("""() => {
                 document.querySelector('#chsh-journey-prepare').click();
                 document.querySelector('#chsh-reset').click();
@@ -386,7 +406,18 @@ with sync_playwright() as pw:
     snap(page,"390-quantum-measuring")
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
     assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
-    # Cancel a second measurement in flight, then ensure its timer cannot expose results.
+    # A timed referee reveal must respect a deliberate manual scroll.
+    page.locator("#chsh-journey-repeat").click()
+    page.locator("#chsh-journey-prepare").click()
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    scroll=page.evaluate("""() => {
+        document.querySelector('#chsh-journey-measure').click();
+        window.scrollTo({top:0,behavior:'instant'});
+        return scrollY;
+    }""")
+    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+    assert abs(page.evaluate("scrollY")-scroll)<=1
+    # Cancel a measurement in flight, then ensure its timer cannot expose results.
     page.locator("#chsh-journey-repeat").click()
     page.locator("#chsh-journey-prepare").click()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
@@ -855,6 +886,7 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-agreement").is_visible()
     assert page.locator("#chsh-agreed-alice").inner_text()=="Q0 0° · Q1 30°"
     assert page.locator("#chsh-agreed-bob").inner_text()=="Q0 22.5° · Q1 -22.5°"
+    assert page.locator("#chsh-agreed-expected").inner_text().startswith(chosen_expected)
     # Back returns to the exact draft, then agreement locks it again.
     page.locator("#chsh-nav-back").tap()
     assert slider.input_value()=="30" and slider.is_enabled()
@@ -869,6 +901,9 @@ with sync_playwright() as pw:
     assert page.evaluate("window.plannerDraws")==1
     assert page.locator("#chsh-journey-agreement").is_hidden()
     assert page.locator("#chsh-agreed-bob").text_content()==""
+    assert page.locator("#chsh-agreed-expected").text_content()==""
+    assert page.locator("#chsh-quantum-outcome").text_content()==""
+    assert page.locator("#chsh-journey-pair-chance").text_content()==""
     assert page.locator("#chsh-journey-x").text_content()=="1"
     assert page.locator("#chsh-journey-y").text_content()=="?"
     assert page.locator("#chsh-journey-b").text_content()=="?"
@@ -897,6 +932,11 @@ with sync_playwright() as pw:
     assert "1,000 won" in page.locator("#chsh-journey-quantum").inner_text()
     assert page.evaluate("window.committedSettings.length")==1010
     assert page.evaluate("window.committedSettings.every(s=>s.a1===30 && s.b0===22.5 && s.b1===-22.5 && s.a0===0)")
+    for kind in ("classical","quantum"):
+        wins=int(page.locator(f"#chsh-journey-{kind}").inner_text().split(" / ")[0])
+        bar=page.locator(f"#chsh-{kind}-observed-bar")
+        assert isclose(bar.evaluate("(el)=>parseFloat(el.style.width)"),wins/10,abs_tol=.01)
+    assert "expected wins" in page.locator("#chsh-comparison-insight").inner_text()
     snap(page,"390-thousand-round-sample")
     page.locator("#chsh-nav-back").tap()
     assert page.locator("#chsh-journey-quantum").inner_text()==sample
@@ -1294,6 +1334,50 @@ with sync_playwright() as pw:
             assert page.locator("#chsh-plan-angle").is_disabled()
             fit(page,"#chsh-journey-prepare")
             snap(page,f"{width}-strategy-agreement")
+            # Deterministic match/differ result and bad plan: all four angles are
+            # locked before private questions. Sample observations can disagree
+            # with expectations; returning to planning keeps the agreed values.
+            page.evaluate("Math.random=()=>.99")
+            page.locator("#chsh-journey-prepare").click()
+            page.locator("#chsh-journey-measure").wait_for(state="visible")
+            assert page.locator("#chsh-journey-y").text_content()=="?"
+            assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count()==0
+            pair=page.locator("#chsh-journey-pair").bounding_box()
+            header=page.locator(".masthead").bounding_box()
+            assert pair["y"]>=header["y"]+header["height"]-2 and pair["y"]+pair["height"]<=height+2,(width,pair,header)
+            snap(page,f"{width}-stage4-private")
+            page.locator("#chsh-journey-measure").click()
+            page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+            assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
+            snap(page,f"{width}-stage4-referee")
+            page.locator("#chsh-journey-compare").click()
+            assert page.locator("#chsh-quantum-comparison").is_visible()
+            assert page.locator("#chsh-quantum-ten span").count()==10
+            ten_text=page.locator("#chsh-journey-quantum").inner_text()
+            for kind in ("classical","quantum"):
+                wins=int(page.locator(f"#chsh-journey-{kind}").inner_text().split(" / ")[0])
+                assert isclose(page.locator(f"#chsh-{kind}-observed-bar").evaluate("(el)=>parseFloat(el.style.width)"),wins*10)
+            # The two comparisons must align and have the same scale.
+            for metric in (".chsh-compare-bar:not(.observed)",".chsh-compare-bar.observed"):
+                left,right=page.locator("#chsh-quantum-comparison "+metric).all()
+                l,r=left.bounding_box(),right.bounding_box()
+                assert abs(l["y"]-r["y"])<=2 and abs(l["width"]-r["width"])<=2,(width,metric,l,r)
+            snap(page,f"{width}-stage4-ten")
+            page.locator("#chsh-journey-compare").click()
+            assert page.locator("#chsh-comparison-insight").inner_text().startswith("Your expected rate is about the classical ceiling of 75%.")
+            assert page.locator("#chsh-journey-adjust").is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            snap(page,f"{width}-stage4-large")
+            page.locator("#chsh-nav-back").click()
+            assert page.locator("#chsh-journey-quantum").inner_text()==ten_text
+            page.locator("#chsh-journey-compare").click()
+            page.locator("#chsh-journey-adjust").click()
+            assert page.locator("#chsh-lesson-plan").is_visible()
+            assert page.locator("#chsh-plan-angle").input_value()=="67.5"
+            assert page.locator("#chsh-plan-angle").is_enabled()
+            assert page.locator("#chsh-journey-quantum").text_content()==""
+            assert page.locator("#chsh-quantum-outcome").text_content()==""
+            assert page.locator("#chsh-quantum-comparison").is_hidden()
             page.close()
     browser.close()
     print("PASS CHSH STORY: five viewport sizes, phase sequence, private inputs, touch targets, simulation, reset")

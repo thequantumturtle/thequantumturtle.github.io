@@ -61,7 +61,7 @@ Optional: have students compute the CHSH correlation S = E00 + E01 + E10 − E11
 
 **Answer key:** 1. The parity constraints contradict each other. 2. 50%. 3. 100% conditioned on Alice's 0; 50% unconditioned. 4. The winning strategy must be local, not changed in response to the other player's private information. 5. Sampling variation.
 
-Keep the public tutorial and blog until the complete experience is polished.
+After the referee reveals a round, ask the learner to identify the required relation and explain the verdict from the two answers. Compare the 10-round and fresh 1,000-round observed bars with the expected rates, even if the observed ordering is surprising. At completion, try a different strategy using the same four-angle planner. The ideal maximum is a predicted average, not a guarantee; the browser is a simulation, not a physical Bell test.
 
 ## Hands-on investigation: discover four settings
 
