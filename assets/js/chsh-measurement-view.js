@@ -144,7 +144,7 @@ function buildSingleFlow(panel,kind){
 function buildCompactLocalFlow(panel){
  const svg=svgNode(null,"svg","chsh-single-flow chsh-compact-local-flow",{viewBox:"0 0 176 94",width:"100%",height:"auto",role:"img",focusable:"false"});
  svg.dataset.kind="local";svg.dataset.compact="true";
- const status=svgText(svg,"chsh-local-status",4,11,"",14,800,"start");
+ const status=svgText(svg,"chsh-local-status",4,13,"",14,800,"start");
  const body=svgNode(svg,"g",null,{transform:"translate(0 14)"});
  const paths=["M67 37 C80 37 79 15 91 15 H97","M67 37 C80 37 79 59 91 59 H97"];
  const branchPaths=paths.map((d,bit)=>{
