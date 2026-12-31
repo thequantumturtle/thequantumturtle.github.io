@@ -13,7 +13,19 @@ Apply this workflow to interactive learning tools. [AGENTS.md](../AGENTS.md) is 
 
 For substantial changes, checkpoint the scoped candidate in a draft PR early enough to recover work if the local environment is interrupted. A checkpoint is not a release; update it with the reviewed, tested head before merging.
 
-Use the smallest team for the task: one implementer for a contained fix, an independent domain/UX reviewer with implementer and QA for targeted experiences, and a coordinated swarm only for substantial work and when authorized. Reviewers should receive the scope, base, diff and evidence, not the intended verdict. Never have multiple agents edit the same files concurrently without coordination. Keep one integration owner. A passing CI run is not independent code review.
+### Choose a development tier
+
+Start with the standard tier unless the work clearly qualifies for a smaller or larger scope. Count functional roles, including the lead, rather than automatically launching a swarm. Explicit user requirements and release gates override the tier defaults.
+
+| Tier | Suitable changes | Team and review | Validation |
+| --- | --- | --- | --- |
+| Lightweight | Contained copy, labels, spacing, style, or docs-only fixes; no scientific/state change. | One implementer; focused self-review of the diff. | Relevant automated regression and affected mobile/desktop views; docs-only checks for documentation. |
+| Standard (default) | Interaction refinements, educational improvements, scoped behavior fixes. | Lead implementer plus one independent reviewer covering science, UX and QA as applicable. | Targeted tests and relevant existing automated suite; inspect affected mobile and desktop screenshots, including all supported narrow widths for phone layout changes. |
+| Full team | New learning stages, model/state/privacy changes, architectural changes or broad high-risk work. | Lead/learning developer, independent educational reviewer, independent QA. | Full relevant deterministic and rendered regression, five supported viewport sizes, independent review of learning and release readiness. |
+
+Escalate if a supposedly small change alters probabilities, sampling, locks, private information, navigation/state, shared components broadly, or cannot be verified with the planned review. The team size is a resource budget, not permission to compromise scientific invariants or test evidence. A passing CI run is not independent code review. Do not use self-review where a user, project rule or identified risk calls for independent review.
+
+Give reviewers only the exact base/head, scoped diff, acceptance criteria, relevant reference sections and raw test artifacts; do not give them the intended verdict. Keep one integration owner and avoid overlapping edits. Run narrow checks before the relevant CI suite, reuse verified exact-head evidence rather than repeating full runs, and inspect the specific changed screenshots. Monitor CI without tight polling; use the wait time for other scoped work.
 
 ## 2. Structure and state
 
@@ -62,7 +74,7 @@ Attach evidence to the PR or a concise report. Check only what was actually veri
 - [ ] Targeted deterministic regression plus relevant existing tests pass on the exact head, with commands/run links.
 - [ ] Jekyll-built browser tests pass; viewport screenshots inspected (not merely generated).
 - [ ] Repeated taps, angle changes, navigation, interrupted animation and reduced motion checked as applicable; no unexpected focus/scroll or clipping.
-- [ ] Independent review appropriate to scope completed; findings resolved or explicitly identified. No manufactured reviewer claim.
+- [ ] Review appropriate to the selected tier and risk completed (independent where required); findings resolved or explicitly identified. No manufactured reviewer claim.
 - [ ] User-authorized merge of the verified head only; keep main/master and unrelated work intact. Confirm merge result and deployment status separately.
 - [ ] Verify the deployed experience; identify real-device Safari/phone playtest as pending until performed. If no UI/runtime code changed, mark applicable UI checks as not needed.
 - [ ] Note any remaining concern, tradeoff or decision made without explicit guidance. Update the relevant reference if the lesson learned changes our standard.
@@ -76,3 +88,17 @@ Do not overwrite the last working experience when attempting a risky redesign. P
 ## 6. Agent handoff
 
 For implementation, ask a learning developer to follow this playbook and the design/subject reference. For QA, hand over the exact commit, scope, expected interactions and test artifacts. QA independently checks the scientific model, state, visuals and release evidence, and reports severity, reproduction, evidence and suggested minimal fixes. QA does not implicitly change or merge the code. Keep the current repository references authoritative rather than copying an old version into each prompt.
+
+### Conversation boundaries and recoverable handoffs
+
+A conversation is a temporary working space; GitHub and the current project guides are the durable record. Keep this protocol and the subject references concise. Do not repeat the entire history, guides or unchanged diffs in every review. Checkpoint early on a scoped branch/draft PR, recording completed work, tests and remaining checks.
+
+At a substantial PR boundary, before a new learning stage, or whenever rising context/recovery overhead makes continuing inefficient, explicitly recommend starting a fresh conversation. Do not rely on knowing a remaining token count. Ideally finish the current scoped release and confirm deployment first; if interrupted, leave an accurate checkpoint rather than claiming completion.
+
+Offer Daniel a concise copyable continuation prompt with:
+- Repository, current baseline/master SHA, branch/PR and exact candidate SHA if unfinished.
+- One next learning objective or defect; what to preserve and the specific acceptance criteria.
+- Relevant reference paths, tier and review roles; evidence links, tests already passed, and unverified checks or blockers.
+- Actual merge and deployment state, next action, and any targeted real-device playtest.
+
+Use that prompt to resume from current GitHub state. Recheck the exact head and changed files before trusting prior evidence; do not recreate work that is already committed or repeat independent checks that still apply to the same head.
