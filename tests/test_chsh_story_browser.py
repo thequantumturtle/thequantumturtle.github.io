@@ -241,7 +241,8 @@ with sync_playwright() as pw:
         page.evaluate("""() => {
             window.journeyRandomCalls=0;
             const model=window.QTMeasurement;
-            const rng=()=>{window.journeyRandomCalls++;return 0.99;};
+            window.journeyRngValues=[];
+            const rng=()=>{window.journeyRandomCalls++;return window.journeyRngValues.shift()??0.99;};
             window.QTMeasurement={...model,
                 randomQuestionPair:()=>model.randomQuestionPair(rng),
                 sampleRound:(x,y,settings)=>model.sampleRound(x,y,settings,rng)};
@@ -301,28 +302,36 @@ with sync_playwright() as pw:
         page.locator("#chsh-quantum-outcome").wait_for(state="visible")
         assert page.locator("#chsh-journey-pair .chsh-single-flow-inlet-pulse").count()==0
         assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
-        assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
+        assert page.locator("#chsh-journey-divider").inner_text().startswith("Referee ·")
         assert page.locator("#chsh-quantum-outcome").get_attribute("data-won")=="true"
         assert page.locator("#chsh-quantum-outcome").inner_text().startswith("WIN")
         assert "need different answers" in page.locator("#chsh-quantum-outcome").inner_text()
         assert "Before measuring" in page.locator("#chsh-journey-pair-chance").inner_text()
         snap(page,f"{width}-quantum-result")
+        page.evaluate("window.journeyRngValues=[0,0,0,0.99]")
         page.locator("#chsh-journey-repeat").click()
-        assert story.get_attribute("data-phase") == "quantum-receive"
-        assert page.evaluate("window.journeyRandomCalls") == 4
+        assert story.is_hidden()
+        assert page.evaluate("window.journeyRandomCalls") == 6
+        assert "1/10 played · 1 won" in page.locator("#chsh-journey-divider").inner_text()
         assert page.locator("#chsh-journey-y").text_content() == "?"
         assert page.locator("#chsh-journey-b").text_content() == "?"
         assert page.locator("#chsh-quantum-outcome").text_content()==""
         assert page.locator("#chsh-journey-pair-chance").text_content()==""
-        page.locator("#chsh-journey-prepare").click()
         page.locator("#chsh-journey-measure").click()
+        page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+        assert "2/10 played · 1 won" in page.locator("#chsh-journey-divider").inner_text()
+        assert page.locator("#chsh-journey-compare").inner_text()=="Simulate 8 remaining rounds"
         page.locator("#chsh-journey-compare").click()
+        assert page.evaluate("window.journeyRandomCalls")==40
+        assert "You played 2 rounds" in page.locator("#chsh-comparison-note").inner_text()
         assert page.locator("#chsh-quantum-comparison").is_visible()
         assert page.locator(".chsh-qpair").is_hidden()
         assert page.locator("#chsh-quantum-ten span").count()==10
+        assert page.locator("#chsh-quantum-ten span").evaluate_all("(rows)=>rows.slice(0,2).map(r=>r.dataset.win)")==["true","false"]
+        assert page.locator("#chsh-classical-ten span").evaluate_all("(rows)=>rows.slice(0,2).map(r=>r.dataset.win)")==["false","true"]
         snap(page,f"{width}-comparison")
-        assert page.locator("#chsh-classical-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==0
-        assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==100
+        assert page.locator("#chsh-classical-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==10
+        assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==90
         assert page.locator("#chsh-journey-adjust").is_hidden()
         page.locator("#chsh-journey-compare").click()
         assert page.locator("#chsh-quantum-journey-title").inner_text()=="Quantum challenge complete"
@@ -332,8 +341,35 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         snap(page,f"{width}-stage4-complete")
         if width==390:
+            # Play all ten manually. No simulation draws, repeat separation or duplicate commits.
+            page.locator("#chsh-journey-adjust").click()
+            page.locator("#chsh-lesson-agree").click()
+            start=page.evaluate("window.journeyRandomCalls")
+            page.locator("#chsh-journey-prepare").click()
+            for i in range(10):
+                page.locator("#chsh-journey-measure").wait_for(state="visible")
+                assert f"{i}/10 played" in page.locator("#chsh-journey-divider").inner_text()
+                assert page.locator("#chsh-journey-y").text_content()=="?"
+                page.evaluate("""() => {
+                    const measure=document.querySelector('#chsh-journey-measure');
+                    measure.click();measure.click();
+                }""")
+                if i<9:
+                    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+                    page.locator("#chsh-journey-repeat").click()
+            page.locator("#chsh-quantum-comparison").wait_for(state="visible")
+            assert page.evaluate("window.journeyRandomCalls")==start+40
+            assert "You played all 10 rounds" in page.locator("#chsh-comparison-note").inner_text()
+            assert page.locator("#chsh-quantum-ten span[data-win='true']").count()==10
+            page.locator("#chsh-nav-back").click()
+            assert "10/10 played" in page.locator("#chsh-journey-divider").inner_text()
+            assert page.locator("#chsh-journey-repeat").is_hidden()
+            page.locator("#chsh-journey-compare").click()
+            assert page.evaluate("window.journeyRandomCalls")==start+40
+            page.locator("#chsh-journey-compare").click()
             # Reset synchronously during preparation: even a pending timer cannot deal or sample.
-            page.locator("#chsh-journey-repeat").click()
+            page.locator("#chsh-journey-adjust").click()
+            page.locator("#chsh-lesson-agree").click()
             assert page.locator("#chsh-journey-quantum").text_content()==""
             assert page.locator("#chsh-quantum-ten span").count()==0
             assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>el.style.width")=="0%"
@@ -409,7 +445,6 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
     # A timed referee reveal must respect a deliberate manual scroll.
     page.locator("#chsh-journey-repeat").click()
-    page.locator("#chsh-journey-prepare").click()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
     scroll=page.evaluate("""() => {
         document.querySelector('#chsh-journey-measure').click();
@@ -420,7 +455,6 @@ with sync_playwright() as pw:
     assert abs(page.evaluate("scrollY")-scroll)<=1
     # Cancel a measurement in flight, then ensure its timer cannot expose results.
     page.locator("#chsh-journey-repeat").click()
-    page.locator("#chsh-journey-prepare").click()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
     page.evaluate("""() => {
         document.querySelector('#chsh-journey-measure').click();
@@ -993,9 +1027,17 @@ with sync_playwright() as pw:
     # A switch during normal-motion quantum measurement cannot reveal the abandoned trial.
     page.emulate_media(reduced_motion="no-preference")
     page.locator('[data-chapter="quantum"]').tap()
-    page.locator("#chsh-journey-repeat").tap()
+    assert page.locator("#chsh-journey-repeat").is_hidden()
+    page.locator("#chsh-journey-compare").tap()
+    assert page.locator("#chsh-journey-quantum").inner_text()==sample
+    page.locator("#chsh-journey-compare").tap()
+    page.locator("#chsh-journey-adjust").tap()
+    page.locator("#chsh-lesson-agree").tap()
     page.locator("#chsh-journey-prepare").tap()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
+    page.locator("#chsh-journey-measure").tap()
+    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+    page.locator("#chsh-journey-repeat").tap()
     page.evaluate("""() => {
         document.querySelector('#chsh-journey-measure').click();
         document.querySelector('[data-chapter="classical"]').click();
@@ -1004,7 +1046,8 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-finale").is_visible()
     assert page.locator("#chsh-journey-y").text_content()=="?"
     page.locator('[data-chapter="quantum"]').tap()
-    assert page.locator("#chsh-story").get_attribute("data-phase")=="quantum-receive"
+    assert page.locator("#chsh-journey-measure").is_visible()
+    assert "1/10 played" in page.locator("#chsh-journey-divider").inner_text()
     assert not errors,errors
     # At the narrowest supported viewport, all chapter targets remain within the page.
     page.set_viewport_size({"width":320,"height":568})
@@ -1367,7 +1410,7 @@ with sync_playwright() as pw:
             snap(page,f"{width}-stage4-private")
             page.locator("#chsh-journey-measure").click()
             page.locator("#chsh-quantum-outcome").wait_for(state="visible")
-            assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
+            assert page.locator("#chsh-journey-divider").inner_text().startswith("Referee ·")
             assert bob.get_attribute("data-private") is None
             for flow in (alice,bob):
                 assert flow.get_attribute("data-status")=="measured"

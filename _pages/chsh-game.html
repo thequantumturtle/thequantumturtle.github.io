@@ -1140,7 +1140,9 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 #chsh-journey-pair-chance{padding:6px 9px;font-size:.82rem}
 .chsh[data-journey-phase="result"] #chsh-journey-divider{color:#5d4b37}
 /* Reuse the guided pair compact local diagrams in competition; keep both wide enough to read. */
-.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:540px;overflow-anchor:none}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:540px;overflow-anchor:none}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:first-of-type{position:relative}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:first-of-type::after{content:"";position:absolute;top:0;bottom:0;right:-5px;width:3px;border-radius:2px;background:#9c8b70;pointer-events:none}
 .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair #chsh-journey-divider{grid-column:1/-1;grid-row:1;max-width:none;justify-self:center;padding:1px 8px}
 .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:first-of-type{grid-area:2/1}
 .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:last-of-type{grid-area:2/2}
@@ -1152,7 +1154,7 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-question{text-align:left;font-size:.88rem;padding-left:3px}
 .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qcard>span:last-of-type{display:none}
 @media(max-width:360px){
- .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{padding:3px;gap:3px}
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{padding:3px;gap:6px}
  .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-person strong{font-size:.69rem}
 }
 #chsh-quantum-comparison h3{margin:0 0 6px;font-size:1.08rem;line-height:1.25}
@@ -1494,8 +1496,8 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
    </details>
   </div>
  </section>
- <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Play 9 more rounds</button>
- <button type="button" id="chsh-journey-repeat" class="chsh-journey-action secondary" hidden>Measure another fresh pair</button>
+ <button type="button" id="chsh-journey-repeat" class="chsh-journey-action" hidden>Next round</button>
+ <button type="button" id="chsh-journey-compare" class="chsh-journey-action" hidden>Simulate 9 remaining rounds</button>
 </section>
 <div class="chsh-scoreboard"><div><span>Round</span><strong id="chsh-score-round">0 / 25</strong></div><div><span>Wins</span><strong id="chsh-score-wins">0</strong></div><div><span>Win rate</span><strong id="chsh-score-rate">—</strong></div></div>
 <section class="chsh-referee" id="chsh-referee" aria-label="Referee"><div class="chsh-ref-person" aria-hidden="true"><div class="chsh-ref-head"><span class="chsh-ref-eyes">●　●</span><span class="chsh-ref-smile">⌣</span></div><div class="chsh-ref-torso"><span class="chsh-ref-hand chsh-ref-hand-left">✋</span><span class="chsh-ref-tie">◆</span><span class="chsh-ref-hand chsh-ref-hand-right">✋</span></div></div><strong>THE REFEREE</strong><p id="chsh-ref-speech" aria-live="polite">I have two sealed questions for you and Bob.</p><p class="chsh-plain-win-rule"><strong>How to win:</strong> Alice and Bob must answer the same number, unless both questions are 1. Then their answers must be different.</p><div id="chsh-deal-stage" class="chsh-deal-stage" hidden><div id="chsh-deal-alice" class="chsh-deal-card"><small>To Alice</small><strong id="chsh-deal-x">?</strong><small id="chsh-alice-delivery">Sealed</small></div><span class="chsh-deal-barrier">NO TALKING</span><div id="chsh-deal-bob" class="chsh-deal-card chsh-private-card"><small>To Bob</small><strong id="chsh-deal-y">?</strong><small id="chsh-deal-bob-status">Private</small></div></div><section id="chsh-answer-panel" class="chsh-answer-panel" hidden aria-label="Alice's private question">
@@ -1588,7 +1590,7 @@ function syncNavigation(){
  });
  const target=chapter==="intro"?"previous introduction step":
   chapter==="classical"?root.dataset.planStep==="playing"||root.dataset.planStep==="review"?"shared plan":"previous planning step":
-  phase==="comparison"?(journeyComparisonSize===1000?"10-round match":"measured answers"):phase==="lesson-plan"?"measurement practice":phase==="lesson-practice"||phase==="lesson-practice-measuring"?"entangled pair preparation":phase==="receive"?"quantum lesson":phase==="lesson-receive"?"single-qubit practice":phase==="lesson-single"||phase==="lesson-single-measuring"||root.dataset.matchView!=="quantum-journey"?"classical lesson":"a fresh entangled pair";
+  phase==="comparison"?(journeyComparisonSize===1000?"10-round match":"measured answers"):phase==="lesson-plan"?"measurement practice":phase==="lesson-practice"||phase==="lesson-practice-measuring"?"entangled pair preparation":phase==="receive"?"quantum lesson":phase==="lesson-receive"?"single-qubit practice":"classical lesson";
  back.setAttribute("aria-label","Back to "+target);
 }
 function syncStory(){
@@ -1831,7 +1833,7 @@ let lessonAngle=0,lessonBobAngle=0,lessonPair=3,lessonPlanSetting="a1",lessonSam
 let lessonPending=null,lessonLast=null;
 let singleAngle=0,singlePrepared=0,singlePrepOpen=false,singleLast=null,singleMeasured=false,singleSamples={};
 let lessonSettings={a0:0,a1:0,b0:0,b1:0},journeySettings={...optimum};
-let journeyLastRound=null,journeyTen=null,journeyComparisonSize=0;
+let journeyLastRound=null,journeyPlayed=[],journeyTen=null,journeyComparisonSize=0;
 function stopJourneyTimer(){
  journeyToken++;
  if(journeyTimer!==null)clearTimeout(journeyTimer);
@@ -1841,7 +1843,7 @@ function cancelJourney(keepLesson=false){
  clearJourneyAgreement();setPlanControlsEnabled(false);
  stopJourneyTimer();journeyQuestion=null;
  lessonPending=null;lessonLast=null;delete root.dataset.lessonStep;
- journeyLastRound=null;journeyTen=null;journeyComparisonSize=0;
+ journeyLastRound=null;journeyPlayed=[];journeyTen=null;journeyComparisonSize=0;
  for(const id of ["chsh-quantum-outcome","chsh-journey-pair-chance","chsh-journey-expected","chsh-journey-classical","chsh-journey-quantum","chsh-classical-ten","chsh-quantum-ten","chsh-comparison-note","chsh-comparison-insight"])el(id).replaceChildren();
  delete el("chsh-quantum-outcome").dataset.won;
  el("chsh-journey-divider").textContent="No talking";
@@ -1869,7 +1871,7 @@ function journeyAfter(fn,ms){
  },reducedMotion()?20:ms);
 }
 function renderJourneyInstruments(x,y,a,b,measuring=false){
- el("chsh-journey-divider").textContent=y===null?"No talking":"Referee";
+ el("chsh-journey-divider").textContent=(y===null?"No talking":"Referee")+" · "+journeyPlayed.length+"/10 played · "+journeyPlayed.filter(round=>round.won).length+" won";
  el("chsh-journey-pair").setAttribute("aria-label",y===null?"Private questions and measurement settings":"Questions and answers revealed by the referee");
  ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",compact:true,party:"Alice",measurementAngle:journeySettings["a"+x],probability0:a===null?.5:1-a,bit:a,measuring});
  if(y===null){
@@ -2293,7 +2295,7 @@ function prepareJourneyPair(fast=false){
  root.dataset.journeyFast=String(fast);
  el("chsh-journey-pair").hidden=true;el("chsh-journey-intro").hidden=false;
  el("chsh-quantum-outcome").hidden=true;el("chsh-journey-pair-chance").hidden=true;el("chsh-journey-repeat").hidden=true;
- el("chsh-quantum-comparison").hidden=true;el("chsh-journey-compare").textContent="Play 9 more rounds";
+ el("chsh-quantum-comparison").hidden=true;el("chsh-journey-compare").textContent="Simulate 9 remaining rounds";
  el("chsh-journey-compare").hidden=true;el("chsh-journey-measure").hidden=true;
  const prepare=el("chsh-journey-prepare");prepare.hidden=false;prepare.disabled=false;
  el("chsh-journey-measure").disabled=false;el("chsh-journey-measure").textContent="Measure my qubit";
@@ -2303,8 +2305,14 @@ function prepareJourneyPair(fast=false){
  journeyPhase("receive");
  stageFocus("chsh-journey-prepare");
 }
-function revealJourneyQuestion(){
+function revealJourneyQuestion(align=true){
  const {x}=journeyQuestion;
+ for(const id of ["chsh-journey-y","chsh-journey-a","chsh-journey-b"])el(id).textContent="?";
+ for(const id of ["chsh-quantum-outcome","chsh-journey-pair-chance"]){el(id).hidden=true;el(id).replaceChildren();}
+ delete el("chsh-quantum-outcome").dataset.won;
+ el("chsh-journey-intro").hidden=true;
+ el("chsh-journey-repeat").hidden=true;el("chsh-journey-compare").hidden=true;
+ el("chsh-journey-measure").disabled=false;el("chsh-journey-measure").textContent="Measure my qubit";
  el("chsh-journey-x").textContent=x;
  renderJourneyInstruments(x,null,null,null);
  el("chsh-journey-prepare").hidden=true;el("chsh-journey-pair").hidden=false;
@@ -2312,6 +2320,7 @@ function revealJourneyQuestion(){
  el("chsh-quantum-journey-title").textContent="Your measurement";
  el("chsh-journey-prompt").textContent="Your question picks your locked angle. Your answer is random: 50/50 for 0 or 1.";
  journeyPhase("answer");
+ if(!align)return;
  /* A short phone must see the private questions and instruments first,
     not jump past the experiment to the button. Scroll once on entry. */
  const action=el("chsh-journey-measure"),pair=el("chsh-journey-pair");
@@ -2345,6 +2354,7 @@ function quantumJourneyStart(){
  if(root.dataset.journeyPhase){
   if(root.dataset.journeyPhase==="lesson-plan"){showLessonPlan();return;}
   syncStory();
+  if(root.dataset.journeyPhase==="result"&&journeyPlayed.length===10&&!journeyTen){finishJourneyTen();return;}
   const focus={"lesson-single":"chsh-single-measure","lesson-receive":"chsh-lesson-start","lesson-practice":"chsh-lesson-measure","lesson-plan":"chsh-plan-setting-"+lessonPlanSetting,receive:"chsh-journey-prepare",answer:"chsh-journey-measure",result:"chsh-quantum-outcome",comparison:"chsh-comparison-title"}[root.dataset.journeyPhase];
   if(root.dataset.journeyPhase==="lesson-practice")focusLessonExperiment();else if(focus)stageFocus(focus);
  }else if(lessonCompleted)prepareJourneyPair();else showSinglePractice();
@@ -2364,19 +2374,18 @@ el("chsh-finale-quantum").addEventListener("click",quantumJourneyStart);
 el("chsh-journey-measure").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="answer"||!journeyQuestion)return;
  const {x,y}=journeyQuestion,{a,b,won}=sampleQuantum(x,y,journeySettings);
- journeyQuestion=null;
  const measure=el("chsh-journey-measure");
  measure.disabled=true;measure.textContent="Measuring…";
  el("chsh-journey-prompt").textContent="Both players measure and send their answers to the referee.";
  renderJourneyInstruments(x,null,null,null,true);
  journeyPhase("measuring");
  journeyAfter(()=>{
-  journeyLastRound={x,y,a,b,won};
+  journeyQuestion=null;journeyLastRound={x,y,a,b,won};journeyPlayed.push(journeyLastRound);
   el("chsh-journey-y").textContent=y;el("chsh-journey-a").textContent=a;el("chsh-journey-b").textContent=b;
   renderJourneyInstruments(x,y,a,b);
   el("chsh-journey-pair-chance").textContent="Before measuring: "+basisGap(journeySettings["a"+x],journeySettings["b"+y])+"° apart · "+pct(QTMeasurement.pairWinProbability(x,y,journeySettings),2)+" chance to "+(x&&y?"differ":"match")+". Each local answer had a 50/50 chance.";
-  el("chsh-journey-pair-chance").hidden=false;el("chsh-journey-repeat").hidden=false;
-  el("chsh-journey-measure").hidden=true;el("chsh-journey-compare").hidden=false;
+  el("chsh-journey-pair-chance").hidden=false;
+  el("chsh-journey-measure").hidden=true;updateJourneyResultActions();
   const result=el("chsh-quantum-outcome");result.hidden=false;
   result.dataset.won=String(won);
   const verdict=document.createElement("strong");verdict.textContent=won?"WIN ✓":"LOSS ×";
@@ -2387,16 +2396,25 @@ el("chsh-journey-measure").addEventListener("click",()=>{
   journeyPhase("result");
   /* A timed reveal must not undo the learner's manual scroll. */
   if(document.activeElement===measure||document.activeElement===document.body)result.focus({preventScroll:true});
+  if(journeyPlayed.length===10)journeyAfter(()=>finishJourneyTen(false),1200);
  },500);
 });
+function updateJourneyResultActions(){
+ const remaining=10-journeyPlayed.length,compare=el("chsh-journey-compare");
+ el("chsh-journey-repeat").hidden=Boolean(journeyTen)||remaining===0;
+ compare.hidden=false;compare.classList.toggle("secondary",!journeyTen&&remaining>0);
+ compare.textContent=journeyTen||remaining===0?"View 10-round match":"Simulate "+remaining+" remaining round"+(remaining===1?"":"s");
+}
 el("chsh-journey-repeat").addEventListener("click",()=>{
- if(root.dataset.matchView==="quantum-journey"&&["result","comparison"].includes(root.dataset.journeyPhase))prepareJourneyPair(true);
+ if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="result"||journeyTen||journeyPlayed.length>=10)return;
+ journeyQuestion=QTMeasurement.randomQuestionPair();
+ revealJourneyQuestion();
 });
 function sampleComparisonRound(){
  const {x,y}=QTMeasurement.randomQuestionPair();
  return {classicalWon:!(x&&y),quantumWon:sampleQuantum(x,y,journeySettings).won};
 }
-function renderComparison(size,rows){
+function renderComparison(size,rows,align=true){
  const ten=size===10;
  journeyComparisonSize=size;
  const section=el("chsh-quantum-comparison");section.dataset.size=String(size);
@@ -2415,7 +2433,8 @@ function renderComparison(size,rows){
  }
  el("chsh-quantum-journey-title").textContent=ten?"Compare strategies":"Quantum challenge complete";
  el("chsh-comparison-title").textContent=ten?"10-round match":"1,000 fresh rounds";
- el("chsh-comparison-note").textContent=ten?"Round 1 is the round you just played. The next 9 are simulated. Both plans face the same random questions.":"Both plans face the same fresh, random questions. A larger sample usually gets closer to the expected rates, but can still vary.";
+ const manual=journeyPlayed.length;
+ el("chsh-comparison-note").textContent=ten?(manual===10?"You played all 10 rounds. Last round: "+(journeyLastRound.won?"win.":"loss."): "You played "+manual+" round"+(manual===1?"":"s")+". The remaining "+(10-manual)+" were simulated.")+" Both plans face the same random questions.":"Both plans face the same fresh, random questions. A larger sample usually gets closer to the expected rates, but can still vary.";
  /* Compare the same two-decimal values shown in the cards, avoiding
     contradictory "0.00 percentage points above" at rounding boundaries. */
  const advantage=(Math.round(expected*10000)-7500)/100,insight=el("chsh-comparison-insight");
@@ -2428,8 +2447,10 @@ function renderComparison(size,rows){
   insight.replaceChildren(heading,document.createTextNode("The ideal quantum maximum is 85.36% expected wins. The angles change how answers match or differ, not either player's own 50/50 chances before measuring. No messages between the players were needed."));
  }
  section.hidden=false;
+ el("chsh-journey-repeat").hidden=true;el("chsh-journey-compare").classList.remove("secondary");
  el("chsh-journey-compare").textContent=ten?"Compare 1,000 fresh rounds":"Sample another 1,000 rounds";
  journeyPhase("comparison");
+ if(!align)return;
  /* Align the comparison on entry, not on a timer. Keep the title and the
     two cards together; on a short phone the learner can scroll to the actions. */
  el("chsh-comparison-title").focus({preventScroll:true});
@@ -2439,21 +2460,24 @@ function renderComparison(size,rows){
  const grid=section.querySelector(".chsh-quantum-compare-grid").getBoundingClientRect();
  if(title.top<safeTop||grid.bottom>window.innerHeight-8)window.scrollBy({top:title.top-safeTop,behavior:"instant"});
 }
+function finishJourneyTen(align=true){
+ if(root.dataset.journeyPhase!=="result"||!journeyLastRound)return;
+ stopJourneyTimer();
+ if(!journeyTen)journeyTen=[...journeyPlayed.map(({x,y,won})=>({classicalWon:!(x&&y),quantumWon:won})),...Array.from({length:10-journeyPlayed.length},sampleComparisonRound)];
+ renderComparison(10,journeyTen,align);
+}
 el("chsh-journey-compare").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||!["result","comparison"].includes(root.dataset.journeyPhase))return;
  if(root.dataset.journeyPhase==="result"){
-  if(!journeyLastRound)return;
-  if(!journeyTen){
-   const {x,y,won}=journeyLastRound;
-   journeyTen=[{classicalWon:!(x&&y),quantumWon:won},...Array.from({length:9},sampleComparisonRound)];
-  }
-  renderComparison(10,journeyTen);
+  finishJourneyTen();
  }else renderComparison(1000,Array.from({length:1000},sampleComparisonRound));
 });
 /* Chapter switches preserve stable guided progress; only unfinished quantum animations are discarded. */
 function leaveQuantumJourney(){
  if(root.dataset.matchView!=="quantum-journey")return;
- if(["separate","dealing","measuring"].includes(root.dataset.journeyPhase))cancelJourney(true);
+ if(["separate","dealing"].includes(root.dataset.journeyPhase))cancelJourney(true);
+ else if(root.dataset.journeyPhase==="measuring"){stopJourneyTimer();revealJourneyQuestion(false);}
+ else if(root.dataset.journeyPhase==="result")stopJourneyTimer();
  else if(root.dataset.journeyPhase==="lesson-practice-measuring"){stopJourneyTimer();showLessonPractice(false);}
  else if(root.dataset.journeyPhase==="lesson-single-measuring"){stopJourneyTimer();showSinglePractice(false);}
  setPlanControlsEnabled(false);
@@ -2511,7 +2535,7 @@ function backStep(){
  if(phase==="comparison"){
   if(journeyComparisonSize===1000&&journeyTen){renderComparison(10,journeyTen);return;}
   el("chsh-quantum-comparison").hidden=true;
-  el("chsh-journey-compare").textContent="Play 9 more rounds";
+  updateJourneyResultActions();
   el("chsh-quantum-journey-title").textContent="The referee reveals both answers";
   journeyPhase("result");stageFocus("chsh-quantum-outcome");
  }else if(phase==="lesson-single"||phase==="lesson-single-measuring")navigateClassical();
@@ -2519,6 +2543,7 @@ function backStep(){
  else if(phase==="lesson-practice"||phase==="lesson-practice-measuring")showLessonIntro();
  else if(phase==="lesson-plan")showLessonPractice();
  else if(phase==="receive"){if(lessonPlanVisited||lessonHasMeasured())showLessonPlan();else showSinglePractice();}
+ else if(["answer","measuring","result"].includes(phase))navigateClassical();
  else prepareJourneyPair(true);
 }
 root.querySelectorAll("[data-chapter]").forEach(button=>button.addEventListener("click",()=>{
