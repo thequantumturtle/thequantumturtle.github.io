@@ -948,6 +948,21 @@ author_profile: false
 .chsh-plan-details summary:focus-visible{outline:2px solid #1a4b79;outline-offset:1px}
 .chsh-plan-preview{padding:6px 8px;background:#f7f3fc;border:1px solid #b4a5cf;border-radius:10px;color:#4c3c66}
 .chsh-plan-preview p{font-size:.78rem;margin:3px 0;line-height:1.3}
+.chsh-plan-workspace{display:grid;gap:5px;align-items:start}
+.chsh-plan-strategy,.chsh-plan-experiment{min-width:0}
+.chsh-plan-experiment{display:grid;gap:4px}
+.chsh-plan-preview h3{font-size:.84rem;margin:0 0 3px;line-height:1.2;color:#4c3c66}
+.chsh-plan-preview #chsh-plan-joint{min-width:0}
+@media(min-width:768px){
+ .chsh-plan-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .chsh-plan-matrix{margin-top:0}
+}
+@media(max-width:767px){
+ .chsh-plan-preview{padding:4px 5px}
+ .chsh-plan-matrix{grid-template-rows:repeat(3,minmax(55px,auto))}
+ .chsh-plan-summary{margin-top:3px;padding:4px 6px}
+ .chsh-plan-summary .chsh-track{margin:4px 0 3px}
+}
 /* In open planning, distinguish two tool axes from any qubit-state arrow.
    The angle comparison and joint win labels remain predictions. */
 .chsh-plan-preview .chsh-system-branch{transition:none}
@@ -1169,7 +1184,7 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
    <p id="chsh-lesson-state-label">One entangled pair</p>
    <div id="chsh-lesson-joint"></div>
    <p id="chsh-lesson-expectation"></p>
-   <p id="chsh-lesson-practice-prompt" role="status">Each tool shows 50/50. Measure yours first.</p>
+   <p id="chsh-lesson-practice-prompt" role="status">Each qubit: 50/50 for 0 or 1. Measure yours first.</p>
   </section>
   <div class="chsh-qcard"><div class="chsh-journey-person"><span class="chsh-journey-portrait" aria-hidden="true"><span class="chsh-story-person chsh-story-alice"><i class="chsh-story-head"></i><i class="chsh-story-body"></i></span></span><strong>Alice (you)</strong></div><span class="chsh-journey-question">Question <b id="chsh-journey-x">?</b></span><div id="chsh-journey-alice-tool"></div><span>Answer</span><output id="chsh-journey-a">?</output></div>
   <span id="chsh-journey-divider">No talking</span>
@@ -1314,7 +1329,7 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
 </div>
 <section class="chsh-quantum-journey" id="chsh-quantum-journey" hidden aria-labelledby="chsh-quantum-journey-title">
  <h2 id="chsh-quantum-journey-title" tabindex="-1">What if we share entangled qubits?</h2>
- <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a shared quantum state: an entangled pair. Test your tools together.</p>
+ <p class="chsh-journey-intro" id="chsh-journey-intro">You and Bob each get one qubit from a shared quantum state: an entangled pair. Test your measurements together.</p>
  <section id="chsh-quantum-lesson" hidden aria-label="Explore measurement and entanglement">
   <div id="chsh-lesson-single" hidden>
    <p id="chsh-single-prompt">Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.</p>
@@ -1331,7 +1346,7 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
    </div>
   </div>
   <div id="chsh-lesson-intro">
-   <button type="button" id="chsh-lesson-start" class="chsh-journey-action">Test our measurement tools</button>
+   <button type="button" id="chsh-lesson-start" class="chsh-journey-action">Test our measurements</button>
   </div>
   <div id="chsh-lesson-practice" hidden>
    <button type="button" id="chsh-lesson-next" class="chsh-journey-action" hidden>Plan the four question pairs</button>
@@ -1339,41 +1354,38 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
    <details class="chsh-lesson-order"><summary>Can Alice send Bob a message?</summary><p>No. The shared display uses both players' information. Once you know Alice's result, the orange arrow shows Bob's predicted input state. Without Alice's result, Bob's chances are 50/50 at any fixed angle. Either player can measure first. In the game they cannot use each other's results to choose a setting.</p></details>
   </div>
   <div id="chsh-lesson-plan" hidden>
-   <p>Can you beat 75% by turning the four tools?</p>
-   <div class="chsh-plan-matrix" id="chsh-lesson-pairs" role="group" aria-label="Four shared settings and predicted wins for question pairs">
-    <span class="chsh-plan-corner">Ref asks<br>0 or 1<br>↳ changes</span>
-    <button type="button" id="chsh-plan-setting-b0" data-plan-setting="b0" aria-pressed="false"><span>Bob · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
-    <button type="button" id="chsh-plan-setting-b1" data-plan-setting="b1" aria-pressed="false"><span>Bob · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
-    <button type="button" id="chsh-plan-setting-a0" data-plan-setting="a0" aria-pressed="false"><span>Alice · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
-    <button type="button" data-lesson-pair="0" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
-    <button type="button" data-lesson-pair="1" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,1 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
-    <button type="button" id="chsh-plan-setting-a1" data-plan-setting="a1" aria-pressed="true"><span>Alice · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Editing</span></button>
-    <button type="button" data-lesson-pair="2" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
-    <button type="button" data-lesson-pair="3" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,1 · Differ</span><strong class="chsh-plan-pair-win">0.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
-   </div>
-   <div class="chsh-plan-controls">
-    <label class="chsh-lesson-slider" for="chsh-plan-angle"><span class="chsh-plan-control-heading"><span id="chsh-plan-angle-label">Editing Alice · question 1</span><output id="chsh-plan-angle-value">0°</output></span><span id="chsh-plan-linked">Changes pairs 1,0 and 1,1</span><input id="chsh-plan-angle" type="range" min="-90" max="90" step="2.5" value="0" aria-labelledby="chsh-plan-angle-label" aria-describedby="chsh-plan-linked" aria-valuetext="0 degrees"></label>
-   </div>
-   <div class="chsh-plan-summary">
-    <div class="chsh-plan-summary-heading"><span>75% classical ceiling</span><output id="chsh-lesson-plan-expected" aria-live="polite">75.00% expected wins</output></div>
-    <div class="chsh-track" aria-hidden="true"><div class="chsh-fill" id="chsh-plan-expected-bar" style="width:75%"></div></div>
-    <p id="chsh-lesson-plan-note">Average of 4 equally likely pairs. Raise 1,1.</p>
-   </div>
-   <button type="button" id="chsh-lesson-agree" class="chsh-journey-action">Agree on these settings</button>
-   <details class="chsh-plan-details" id="chsh-plan-hint">
-    <summary>Need a hint?</summary>
-    <p>Try turning Alice’s question 1 tool. Raising the chance to differ in 1,1 may lower the chance to match in 1,0. Then try turning Bob’s two tools in different directions.</p>
-    <button type="button" id="chsh-lesson-plan-optimal" class="chsh-journey-action secondary">Try best-known angles</button>
-    <p id="chsh-plan-optimal-insight" hidden>At the best-known angles, the three match pairs have gaps of 22.5° and the differ pair has a gap of 67.5°. All four win chances are 85.36%.</p>
-    <p><strong>Why?</strong> As the tools turn, the quantum amplitudes from the two parts of the shared state add together or can cancel. Their squared magnitudes give the joint chances.</p>
-   </details>
-   <details class="chsh-plan-details" id="chsh-plan-preview-details">
-    <summary id="chsh-plan-preview-title">Inspect pair 1,1 · Differ</summary>
-    <div class="chsh-plan-preview">
+   <p>Can you beat 75%? Tap a question setting and turn its measurement basis (the 0 and 1 directions).</p>
+   <div class="chsh-plan-workspace">
+    <div class="chsh-plan-strategy">
+     <div class="chsh-plan-matrix" id="chsh-lesson-pairs" role="group" aria-label="Four shared settings and predicted wins for question pairs">
+      <span class="chsh-plan-corner">Ref asks<br>0 or 1<br>↳ changes</span>
+      <button type="button" id="chsh-plan-setting-b0" data-plan-setting="b0" aria-pressed="false"><span>Bob · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+      <button type="button" id="chsh-plan-setting-b1" data-plan-setting="b1" aria-pressed="false"><span>Bob · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+      <button type="button" id="chsh-plan-setting-a0" data-plan-setting="a0" aria-pressed="false"><span>Alice · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+      <button type="button" data-lesson-pair="0" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
+      <button type="button" data-lesson-pair="1" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,1 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
+      <button type="button" id="chsh-plan-setting-a1" data-plan-setting="a1" aria-pressed="true"><span>Alice · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Editing</span></button>
+      <button type="button" data-lesson-pair="2" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
+      <button type="button" data-lesson-pair="3" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,1 · Differ</span><strong class="chsh-plan-pair-win">0.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
+     </div>
+     <div class="chsh-plan-summary">
+      <div class="chsh-plan-summary-heading"><span>75% classical ceiling</span><output id="chsh-lesson-plan-expected" aria-live="polite">75.00% expected wins</output></div>
+      <div class="chsh-track" aria-hidden="true"><div class="chsh-fill" id="chsh-plan-expected-bar" style="width:75%"></div></div>
+      <p id="chsh-lesson-plan-note">Average of 4 equally likely pairs. Raise 1,1.</p>
+     </div>
+    </div>
+    <div class="chsh-plan-experiment">
+     <div class="chsh-plan-controls">
+      <label class="chsh-lesson-slider" for="chsh-plan-angle"><span class="chsh-plan-control-heading"><span id="chsh-plan-angle-label">Angle · Alice · question 1</span><output id="chsh-plan-angle-value">0°</output></span><span id="chsh-plan-linked">Changes pairs 1,0 and 1,1</span><input id="chsh-plan-angle" type="range" min="-90" max="90" step="2.5" value="0" aria-labelledby="chsh-plan-angle-label" aria-describedby="chsh-plan-linked" aria-valuetext="0 degrees"></label>
+     </div>
+    <section class="chsh-plan-preview" id="chsh-plan-preview-details" aria-labelledby="chsh-plan-preview-title">
+     <h3 id="chsh-plan-preview-title">Questions 1,1 · Differ</h3>
+     <div id="chsh-plan-joint"></div>
+     <p id="chsh-plan-preview-note"></p>
      <div id="chsh-plan-preview-settings" class="chsh-plan-preset-map">
       <div class="chsh-plan-preset"><strong>Alice</strong><span id="chsh-plan-alice-question"></span><span id="chsh-plan-alice-angle" class="chsh-plan-preset-angle"></span><span class="chsh-plan-axis-key">0 axis</span></div>
       <div class="chsh-plan-gap">
-       <svg id="chsh-plan-relative-angles" viewBox="0 0 88 68" role="img" aria-label="Compare the two tool axes">
+       <svg id="chsh-plan-relative-angles" viewBox="0 0 88 68" role="img" aria-label="Compare the measurement basis 0 axes">
         <circle cx="44" cy="34" r="30" fill="#fffaf0" stroke="#c6b8d5" stroke-width="1"/>
         <path id="chsh-plan-relative-arc" fill="none" stroke="#80659e" stroke-width="3" stroke-linecap="round"/>
         <line id="chsh-plan-relative-a" stroke="#365d49" stroke-width="3" stroke-linecap="round"/>
@@ -1384,12 +1396,19 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
       </div>
       <div class="chsh-plan-preset bob"><strong>Bob</strong><span id="chsh-plan-bob-question"></span><span id="chsh-plan-bob-angle" class="chsh-plan-preset-angle"></span><span class="chsh-plan-axis-key">0 axis</span></div>
      </div>
-     <p>Tool axes, not qubit states. For this fresh pair, aligned tools always match; 90° apart, they always differ.</p>
-     <div id="chsh-plan-joint"></div>
-     <p id="chsh-plan-preview-note"></p>
+     <p>A measurement basis has two perpendicular directions for outcomes 0 and 1. These lines compare the 0 directions, not qubit states.</p>
      <p id="chsh-plan-local-chances">Each answer stays 50/50. Only how the answers match or differ changes.</p>
-     <p>Rounded chances for a fresh pair. No measurements yet.</p>
+     <p>Fresh pairs always match at 0° apart and differ at 90° apart. These are predictions, not measured results.</p>
+    </section>
     </div>
+   </div>
+   <button type="button" id="chsh-lesson-agree" class="chsh-journey-action">Agree on these settings</button>
+   <details class="chsh-plan-details" id="chsh-plan-hint">
+    <summary>Need a hint?</summary>
+    <p>Try changing Alice’s measurement angle for question 1. Raising the chance to differ in 1,1 may lower the chance to match in 1,0. Then turn Bob’s two measurement bases in different directions.</p>
+    <button type="button" id="chsh-lesson-plan-optimal" class="chsh-journey-action secondary">Try best-known angles</button>
+    <p id="chsh-plan-optimal-insight" hidden>At the best-known angles, the three match pairs have gaps of 22.5° and the differ pair has a gap of 67.5°. All four win chances are 85.36%.</p>
+    <p><strong>Why?</strong> As the measurement bases turn, the quantum amplitudes from the two parts of the shared state add together or can cancel. Their squared magnitudes give the joint chances.</p>
    </details>
   </div>
   <button type="button" id="chsh-lesson-skip" class="chsh-journey-action secondary">Skip to a round with best settings</button>
@@ -1770,7 +1789,7 @@ function cancelJourney(keepLesson=false){
   lessonAngle=0;lessonBobAngle=0;lessonPair=3;lessonPlanSetting="a1";lessonSamples={};lessonCompleted=false;lessonPlanVisited=false;
   singleAngle=0;singlePrepared=0;singlePrepOpen=false;singleLast=null;singleMeasured=false;singleSamples={};
   lessonSettings={a0:0,a1:0,b0:0,b1:0};journeySettings={...optimum};
-  el("chsh-plan-hint").open=false;el("chsh-plan-preview-details").open=false;
+  el("chsh-plan-hint").open=false;
  }
  delete root.dataset.journeyPhase;delete root.dataset.journeyFast;
  ["chsh-journey-x","chsh-journey-y","chsh-journey-a","chsh-journey-b"].forEach(id=>el(id).textContent="?");
@@ -1815,7 +1834,7 @@ function lessonScreen(screen){
 }
 /* Known pure qubit calibration, distinct from the reduced state of an entangled pair. */
 function renderSingleTool(bit=null,animateOutcome=false,measuring=false){
- el("chsh-journey-pair").setAttribute("aria-label","Alice's qubit, measurement tool and expected outcome chances");
+ el("chsh-journey-pair").setAttribute("aria-label","Alice's qubit, measurement basis and expected outcome chances");
  el("chsh-journey-x").textContent="?";el("chsh-journey-y").textContent="?";
  el("chsh-journey-a").textContent=bit===null?"?":bit;el("chsh-journey-b").textContent="?";
  el("chsh-journey-bob-tool").replaceChildren();
@@ -1825,10 +1844,10 @@ function renderSingleTool(bit=null,animateOutcome=false,measuring=false){
 function singleSettingsKey(prepared=singlePrepared,angle=singleAngle){return prepared+"|"+angle;}
 function singleInsight(){
  const gap=Math.abs(singlePrepared-singleAngle);
- if(gap===0)return singlePrepOpen?"Aligned! Both angles can change, but the chance of 0 is still 100%.":"The state and tool line up: always 0. Try turning the tool to 45°.";
- if(gap===45)return "Halfway between the tool's two directions: 0 and 1 are equally likely. Try measuring again.";
+ if(gap===0)return singlePrepOpen?"Aligned! Both angles can change, but the chance of 0 is still 100%.":"The state and 0 direction line up: always 0. Try a measurement angle of 45°.";
+ if(gap===45)return "Halfway between the two measurement directions: 0 and 1 are equally likely. Try measuring again.";
  if(gap===90)return "The state lines up with the 1 direction: always 1. Try another angle.";
- return singlePrepOpen?"Only the angle between the state and tool matters. Try lining them up again.":"The angle between the state and tool changes the chances. Try 45° or 90°.";
+ return singlePrepOpen?"Only the angle between the state and measurement basis matters. Try lining them up again.":"The measurement angle relative to the state changes the chances. Try 45° or 90°.";
 }
 function showSinglePractice(focus=true,animateOutcome=false){
  lessonScreen("single");
@@ -1838,7 +1857,7 @@ function showSinglePractice(focus=true,animateOutcome=false){
  el("chsh-single-prep-label").hidden=!singlePrepOpen;
  el("chsh-single-prep").value=singlePrepared;el("chsh-single-prep").disabled=!singlePrepOpen;
  el("chsh-single-prep-value").textContent=singlePrepared+"°";
- el("chsh-single-prompt").textContent=singlePrepOpen?"The tool sets the measurement basis. Can you make 0 or 1 certain, or both equally likely?":"Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.";
+ el("chsh-single-prompt").textContent=singlePrepOpen?"The angle sets the measurement basis (0 and 1 directions). Can you make either bit certain, or both equally likely?":"Measure at 0°, then at 45°. Wider paths show chances, not a split qubit.";
  renderSingleTool(singleLast,animateOutcome);
  const measure=el("chsh-single-measure");measure.disabled=false;measure.textContent="Measure a fresh qubit";
  const result=el("chsh-single-result"),counts=singleSamples[singleSettingsKey()]||[0,0],total=counts[0]+counts[1];
@@ -1910,7 +1929,7 @@ function renderLessonTools(angleA,angleB,questionA,questionB,last=null,ready=tru
  el("chsh-journey-x").textContent=questionA??"?";el("chsh-journey-y").textContent=questionB??"?";
  el("chsh-journey-a").textContent=last?.a??"?";el("chsh-journey-b").textContent=last?.b??"?";
  el("chsh-journey-divider").textContent=questionA===null?(last?.b!==null&&last?"Alice "+last.a+" · Bob "+last.b+" · "+(last.a===last.b?"Match":"Differ"):last?"Alice "+last.a+" · Bob next":"One entangled pair"):"Agree on settings";
- el("chsh-journey-pair").setAttribute("aria-label",questionA===null?"Shared quantum system and local measurement tools":"Open practice, both local measurement settings visible");
+ el("chsh-journey-pair").setAttribute("aria-label",questionA===null?"Shared quantum system and local measurements":"Open practice, both local measurement settings visible");
  if(questionA===null&&questionB===null){
   const a=last?.a??null,b=last?.b??null;
   /* These are the marginals of the shared public prediction, not a signal
@@ -1942,7 +1961,7 @@ function renderLessonSamples(samples){
   grid.append(tile);
  });
  const gap=basisGap(lessonAngle,lessonBobAngle);
- const insight=gap===0?"At the same angle, fresh pairs always match. A shared coin can do that too.":gap===90?"At opposite directions, fresh pairs always differ.":gap===45?"45° apart: fresh pairs match or differ equally often.":"The angle between the tools sets the chance of a match.";
+ const insight=gap===0?"At the same angle, fresh pairs always match. A shared coin can do that too.":gap===90?"With measurement bases 90° apart, fresh pairs always differ.":gap===45?"45° apart: fresh pairs match or differ equally often.":"The gap between measurement angles sets the chance of a match.";
  el("chsh-lesson-insight").textContent=insight+" Before measuring at fixed settings, each bit has a 50/50 chance.";
 }
 /* Entry/re-entry is the only automatic scroll. Keep both local tools and the
@@ -2095,17 +2114,17 @@ function renderPlanRelativeAngles(angleA,angleB){
  el("chsh-plan-relative-arc").setAttribute("d",gap===0?"":"M "+start.join(" ")+" A 18 18 0 0 "+(signedGap<0?1:0)+" "+end.join(" "));
  const diagram=el("chsh-plan-relative-angles");
  diagram.dataset.angleA=String(angleA);diagram.dataset.angleB=String(angleB);diagram.dataset.gap=String(gap);
- diagram.setAttribute("aria-label","Tool 0 axes: Alice solid line at "+angleA+" degrees; Bob dashed line at "+angleB+" degrees. Shortest gap "+gap+" degrees.");
+ diagram.setAttribute("aria-label","Measurement basis 0 axes: Alice solid line at "+angleA+" degrees; Bob dashed line at "+angleB+" degrees. Shortest gap "+gap+" degrees.");
  el("chsh-plan-angle-gap").textContent=gap+"° apart";
 }
 function renderPlanPairPreview(){
  const x=lessonPair>>1,y=lessonPair&1,angleA=lessonSettings["a"+x],angleB=lessonSettings["b"+y];
  const winParity=x&y,need=winParity?"Differ":"Match";
- el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · "+need;
+ el("chsh-plan-preview-title").textContent="Questions "+planPairName(lessonPair)+" · "+need;
  el("chsh-plan-alice-question").textContent="If asked "+x;
  el("chsh-plan-bob-question").textContent="If asked "+y;
- el("chsh-plan-alice-angle").textContent=angleA+"° tool";
- el("chsh-plan-bob-angle").textContent=angleB+"° tool";
+ el("chsh-plan-alice-angle").textContent=angleA+"°";
+ el("chsh-plan-bob-angle").textContent=angleB+"°";
  renderPlanRelativeAngles(angleA,angleB);
  ChshQvis.renderJointSystem(el("chsh-plan-joint"),{probabilities:QTMeasurement.jointProbabilities(angleA,angleB),winParity});
  el("chsh-plan-preview-note").textContent=need+" to win: "+(winParity?"01 + 10":"00 + 11")+" = "+pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2)+" chance.";
@@ -2119,11 +2138,11 @@ function renderLessonPlan(){
   button.querySelector(".chsh-qvis-orthogonal").style.setProperty("--qvis-angle",(90-angle)+"deg");
   const editing=key===lessonPlanSetting;
   button.querySelector(".chsh-plan-setting-state").textContent=editing?"Editing":"Edit";
-  button.setAttribute("aria-label","Edit "+planSettingName(key)+": "+angle+" degrees");
+  button.setAttribute("aria-label","Edit measurement angle for "+planSettingName(key)+": "+angle+" degrees");
   button.setAttribute("aria-pressed",String(editing));
  });
  const angle=lessonSettings[lessonPlanSetting],slider=el("chsh-plan-angle");
- el("chsh-plan-angle-label").textContent="Editing "+planSettingName(lessonPlanSetting);
+ el("chsh-plan-angle-label").textContent="Angle · "+planSettingName(lessonPlanSetting);
  el("chsh-plan-linked").textContent="Changes pairs "+linked.map(planPairName).join(" and ");
  slider.value=angle;slider.setAttribute("aria-valuetext",angle+" degrees");
  el("chsh-plan-angle-value").textContent=angle+"°";
@@ -2132,7 +2151,7 @@ function renderLessonPlan(){
   const win=pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2);
   button.querySelector(".chsh-plan-pair-win").textContent=win;
   button.dataset.linked=String(linked.includes(index));
-  const viewing=el("chsh-plan-preview-details").open&&index===lessonPair;
+  const viewing=index===lessonPair;
   button.querySelector(".chsh-plan-inspect-state").textContent=viewing?"Viewing":"Inspect";
   button.setAttribute("aria-pressed",String(viewing));
   button.setAttribute("aria-label","Questions "+planPairName(index)+". Need "+(index===3?"different":"matching")+" answers. "+win+" expected wins. "+(linked.includes(index)?"Linked to selected setting. ":"")+"Inspect shared state.");
@@ -2142,8 +2161,7 @@ function renderLessonPlan(){
  el("chsh-plan-expected-bar").style.width=(100*expected)+"%";
  el("chsh-plan-optimal-insight").hidden=expected<QTMeasurement.QUANTUM_MAX-1e-8;
  el("chsh-lesson-plan-note").textContent=expected>=QTMeasurement.QUANTUM_MAX-1e-8?"4 equally likely pairs. Best possible quantum plan!":expected>.75+1e-8?"Average of 4 equally likely pairs. Above 75%!":expected<.75-1e-8?"Average of 4 equally likely pairs. Below 75%.":"Average of 4 equally likely pairs. Raise 1,1.";
- if(el("chsh-plan-preview-details").open)renderPlanPairPreview();
- else el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · "+(lessonPair===3?"Differ":"Match");
+ renderPlanPairPreview();
 }
 function showLessonPlan(focus=true){
  lessonPlanVisited=true;
@@ -2156,16 +2174,20 @@ function showLessonPlan(focus=true){
  renderLessonPlan();
  journeyPhase("lesson-plan");
  if(focus){
-  /* On entry, keep the matrix, slider and expected rate below the fixed
-     masthead together. Do not move the viewport on later edits or selection. */
+  /* On entry, keep the matrix, active angle and live channels below the
+     masthead where possible. Never scroll on later edits or selection. */
   el("chsh-plan-setting-"+lessonPlanSetting).focus({preventScroll:true});
   const title=el("chsh-quantum-journey-title").getBoundingClientRect();
   const masthead=document.querySelector(".masthead");
   const safeTop=(masthead?Math.max(0,masthead.getBoundingClientRect().bottom):0)+8;
   const summary=el("chsh-plan-expected-bar").closest(".chsh-plan-summary").getBoundingClientRect();
-  if(title.top<safeTop||summary.bottom>window.innerHeight-8){
+  const joint=el("chsh-plan-joint").getBoundingClientRect();
+  const bottom=Math.max(summary.bottom,joint.bottom);
+  if(title.top<safeTop||bottom>window.innerHeight-8){
    const nav=el("chsh-lesson-nav").getBoundingClientRect();
-   const anchor=summary.bottom-nav.top<=window.innerHeight-safeTop-8?nav:title;
+   const matrix=el("chsh-lesson-pairs").getBoundingClientRect();
+   const fits=anchor=>bottom-anchor.top<=window.innerHeight-safeTop-8;
+   const anchor=fits(nav)?nav:fits(title)?title:matrix;
    window.scrollBy({top:anchor.top-safeTop,behavior:"instant"});
   }
  }
@@ -2173,15 +2195,16 @@ function showLessonPlan(focus=true){
 root.querySelectorAll("[data-plan-setting]").forEach(button=>button.addEventListener("click",()=>{
  if(!isLessonPlanning())return;
  lessonPlanSetting=button.dataset.planSetting;
+ const linked=planSettingPairs[lessonPlanSetting];
+ if(!linked.includes(lessonPair))lessonPair=linked[0];
  renderLessonPlan();
 }));
 root.querySelectorAll("[data-lesson-pair]").forEach(button=>button.addEventListener("click",()=>{
  if(!isLessonPlanning())return;
  lessonPair=Number(button.dataset.lessonPair);
- el("chsh-plan-preview-details").open=true;
+ if(!planSettingPairs[lessonPlanSetting].includes(lessonPair))lessonPlanSetting="a"+(lessonPair>>1);
  renderLessonPlan();
 }));
-el("chsh-plan-preview-details").addEventListener("toggle",()=>{if(isLessonPlanning())renderLessonPlan();});
 el("chsh-plan-angle").addEventListener("input",()=>{
  if(!isLessonPlanning())return;
  lessonSettings[lessonPlanSetting]=Number(el("chsh-plan-angle").value);
@@ -2199,7 +2222,7 @@ function prepareJourneyPair(fast=false){
  cancelJourney(true);lessonCompleted=true;
  el("chsh-lesson-system").hidden=true;el("chsh-lesson-actions").hidden=true;el("chsh-lesson-joint").replaceChildren();
  el("chsh-quantum-lesson").hidden=true;
- el("chsh-journey-intro").textContent="You each take a qubit. Each player’s private question picks their tool setting. No changes after separation.";
+ el("chsh-journey-intro").textContent="You each take a qubit. Each player’s private question picks their agreed measurement setting. No changes after separation.";
  if(!fast){
   el("chsh-agreed-alice").textContent="Q0 "+journeySettings.a0+"° · Q1 "+journeySettings.a1+"°";
   el("chsh-agreed-bob").textContent="Q0 "+journeySettings.b0+"° · Q1 "+journeySettings.b1+"°";
