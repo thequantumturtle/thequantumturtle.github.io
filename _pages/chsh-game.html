@@ -948,7 +948,33 @@ author_profile: false
 .chsh-plan-details summary:focus-visible{outline:2px solid #1a4b79;outline-offset:1px}
 .chsh-plan-preview{padding:6px 8px;background:#f7f3fc;border:1px solid #b4a5cf;border-radius:10px;color:#4c3c66}
 .chsh-plan-preview p{font-size:.78rem;margin:3px 0;line-height:1.3}
+/* In open planning, distinguish two tool axes from any qubit-state arrow.
+   The angle comparison and joint win labels remain predictions. */
 .chsh-plan-preview .chsh-system-branch{transition:none}
+.chsh-plan-preview .chsh-system-branch[data-win="true"]{stroke:#57446f}
+.chsh-plan-preview .chsh-system-branch[data-win="false"]{stroke:#aa97bf}
+.chsh-plan-preview .chsh-system-row[data-win="true"] .chsh-system-percent{fill:#234d38}
+
+.chsh-plan-preset-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px;margin:3px 0}
+.chsh-plan-preset{display:grid;place-content:center;gap:3px;min-width:0;text-align:center;padding:4px 2px;border:1px solid #77a087;border-radius:8px;background:#e0f1e6;color:#294a38;font-size:.76rem;line-height:1.2}
+.chsh-plan-preset.bob{border-color:#8c9eae;background:#e3ebf2;color:#344f69}
+.chsh-plan-preset strong{font-size:.85rem}
+.chsh-plan-preset-angle{font-size:.96rem;font-weight:850;white-space:nowrap}
+.chsh-plan-axis-key{display:flex;gap:4px;align-items:center;justify-content:center;font-size:.72rem;white-space:nowrap}
+.chsh-plan-axis-key::before{content:"";width:17px;border-top:3px solid #365d49}
+.chsh-plan-preset.bob .chsh-plan-axis-key::before{border-top:3px dashed #344f69}
+.chsh-plan-gap{display:grid;place-items:center;align-content:center;text-align:center;color:#4c3c66;font-size:.76rem;line-height:1.15;min-width:0}
+#chsh-plan-relative-angles{display:block;width:100%;max-width:96px;height:auto;overflow:hidden}
+#chsh-plan-angle-gap{font-weight:850;font-size:.86rem;white-space:nowrap;color:#4c3c66}
+#chsh-plan-preview-note{background:#e6eee3;border:1px solid #9bb2a0;border-radius:6px;padding:5px;color:#234d38;font-weight:800}
+#chsh-plan-local-chances{font-weight:750}
+@media(max-width:360px){
+ .chsh-plan-preset{font-size:.72rem}
+ .chsh-plan-preset-angle{font-size:.85rem}
+ .chsh-plan-axis-key{font-size:.68rem;gap:2px}
+ .chsh-plan-axis-key::before{width:12px}
+ #chsh-plan-angle-gap{font-size:.76rem}
+}
 .chsh-agreement{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}
 .chsh-agreement>div{background:#e0f1e6;border:1px solid #77a087;border-radius:8px;padding:5px;text-align:center;font-size:.82rem;line-height:1.25}
 .chsh-agreement>div:last-child{background:#e3ebf2;border-color:#8c9eae}
@@ -1315,13 +1341,13 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
   <div id="chsh-lesson-plan" hidden>
    <p>Can you beat 75% by turning the four tools?</p>
    <div class="chsh-plan-matrix" id="chsh-lesson-pairs" role="group" aria-label="Four shared settings and predicted wins for question pairs">
-    <span class="chsh-plan-corner">Each question<br>picks a tool<br>↳ changes</span>
-    <button type="button" id="chsh-plan-setting-b0" data-plan-setting="b0" aria-pressed="false"><span>Bob · Q0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
-    <button type="button" id="chsh-plan-setting-b1" data-plan-setting="b1" aria-pressed="false"><span>Bob · Q1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
-    <button type="button" id="chsh-plan-setting-a0" data-plan-setting="a0" aria-pressed="false"><span>Alice · Q0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+    <span class="chsh-plan-corner">Ref asks<br>0 or 1<br>↳ changes</span>
+    <button type="button" id="chsh-plan-setting-b0" data-plan-setting="b0" aria-pressed="false"><span>Bob · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+    <button type="button" id="chsh-plan-setting-b1" data-plan-setting="b1" aria-pressed="false"><span>Bob · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
+    <button type="button" id="chsh-plan-setting-a0" data-plan-setting="a0" aria-pressed="false"><span>Alice · if 0</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Edit</span></button>
     <button type="button" data-lesson-pair="0" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
     <button type="button" data-lesson-pair="1" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">0,1 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
-    <button type="button" id="chsh-plan-setting-a1" data-plan-setting="a1" aria-pressed="true"><span>Alice · Q1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Editing</span></button>
+    <button type="button" id="chsh-plan-setting-a1" data-plan-setting="a1" aria-pressed="true"><span>Alice · if 1</span><span class="chsh-plan-setting-angle"><span class="chsh-qvis-dial" aria-hidden="true"><span class="chsh-qvis-axis"></span><span class="chsh-qvis-orthogonal"></span><span class="chsh-qvis-hub"></span></span><strong>0°</strong></span><span class="chsh-plan-setting-state" aria-hidden="true">Editing</span></button>
     <button type="button" data-lesson-pair="2" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,0 · Match</span><strong class="chsh-plan-pair-win">100.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
     <button type="button" data-lesson-pair="3" data-linked="false" aria-pressed="false"><span class="chsh-plan-pair-label">1,1 · Differ</span><strong class="chsh-plan-pair-win">0.00%</strong><span class="chsh-plan-pair-state" aria-hidden="true"><span class="chsh-plan-pair-link">↳</span> <span class="chsh-plan-inspect-state">Inspect</span></span></button>
    </div>
@@ -1339,14 +1365,30 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase^="lesson-pr
     <p>Try turning Alice’s question 1 tool. Raising the chance to differ in 1,1 may lower the chance to match in 1,0. Then try turning Bob’s two tools in different directions.</p>
     <button type="button" id="chsh-lesson-plan-optimal" class="chsh-journey-action secondary">Try best-known angles</button>
     <p id="chsh-plan-optimal-insight" hidden>At the best-known angles, the three match pairs have gaps of 22.5° and the differ pair has a gap of 67.5°. All four win chances are 85.36%.</p>
+    <p><strong>Why?</strong> As the tools turn, the quantum amplitudes from the two parts of the shared state add together or can cancel. Their squared magnitudes give the joint chances.</p>
    </details>
    <details class="chsh-plan-details" id="chsh-plan-preview-details">
-    <summary id="chsh-plan-preview-title">Inspect pair 1,1 · shared state</summary>
+    <summary id="chsh-plan-preview-title">Inspect pair 1,1 · Differ</summary>
     <div class="chsh-plan-preview">
-     <p id="chsh-plan-preview-settings"></p>
+     <div id="chsh-plan-preview-settings" class="chsh-plan-preset-map">
+      <div class="chsh-plan-preset"><strong>Alice</strong><span id="chsh-plan-alice-question"></span><span id="chsh-plan-alice-angle" class="chsh-plan-preset-angle"></span><span class="chsh-plan-axis-key">0 axis</span></div>
+      <div class="chsh-plan-gap">
+       <svg id="chsh-plan-relative-angles" viewBox="0 0 88 68" role="img" aria-label="Compare the two tool axes">
+        <circle cx="44" cy="34" r="30" fill="#fffaf0" stroke="#c6b8d5" stroke-width="1"/>
+        <path id="chsh-plan-relative-arc" fill="none" stroke="#80659e" stroke-width="3" stroke-linecap="round"/>
+        <line id="chsh-plan-relative-a" stroke="#365d49" stroke-width="3" stroke-linecap="round"/>
+        <line id="chsh-plan-relative-b" stroke="#344f69" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+        <circle cx="44" cy="34" r="2" fill="#4c3c66"/>
+       </svg>
+       <output id="chsh-plan-angle-gap"></output>
+      </div>
+      <div class="chsh-plan-preset bob"><strong>Bob</strong><span id="chsh-plan-bob-question"></span><span id="chsh-plan-bob-angle" class="chsh-plan-preset-angle"></span><span class="chsh-plan-axis-key">0 axis</span></div>
+     </div>
+     <p>Tool axes, not qubit states. For this fresh pair, aligned tools always match; 90° apart, they always differ.</p>
      <div id="chsh-plan-joint"></div>
      <p id="chsh-plan-preview-note"></p>
-     <p>These are chances for a fresh entangled pair. No measurements have been made.</p>
+     <p id="chsh-plan-local-chances">Each answer stays 50/50. Only how the answers match or differ changes.</p>
+     <p>Rounded chances for a fresh pair. No measurements yet.</p>
     </div>
    </details>
   </div>
@@ -2040,13 +2082,33 @@ const isLessonPlanning=()=>root.dataset.matchView==="quantum-journey"&&root.data
 function setPlanControlsEnabled(enabled){
  el("chsh-lesson-plan").querySelectorAll("button,input").forEach(control=>control.disabled=!enabled);
 }
+function renderPlanRelativeAngles(angleA,angleB){
+ /* A real basis has the same probabilities after a 180° turn. Compare
+    undirected tool axes and draw the shortest gap, not a qubit-state arrow. */
+ const gap=basisGap(angleA,angleB),signedGap=((angleB-angleA+90)%180+180)%180-90;
+ const point=(angle,r)=>[44+r*Math.cos(angle*Math.PI/180),34-r*Math.sin(angle*Math.PI/180)];
+ for(const [id,angle] of [["chsh-plan-relative-a",angleA],["chsh-plan-relative-b",angleB]]){
+  const end=point(angle,29),start=point(angle+180,29),line=el(id);
+  for(const [name,value] of [["x1",start[0]],["y1",start[1]],["x2",end[0]],["y2",end[1]]])line.setAttribute(name,String(value));
+ }
+ const start=point(angleA,18),end=point(angleA+signedGap,18);
+ el("chsh-plan-relative-arc").setAttribute("d",gap===0?"":"M "+start.join(" ")+" A 18 18 0 0 "+(signedGap<0?1:0)+" "+end.join(" "));
+ const diagram=el("chsh-plan-relative-angles");
+ diagram.dataset.angleA=String(angleA);diagram.dataset.angleB=String(angleB);diagram.dataset.gap=String(gap);
+ diagram.setAttribute("aria-label","Tool 0 axes: Alice solid line at "+angleA+" degrees; Bob dashed line at "+angleB+" degrees. Shortest gap "+gap+" degrees.");
+ el("chsh-plan-angle-gap").textContent=gap+"° apart";
+}
 function renderPlanPairPreview(){
  const x=lessonPair>>1,y=lessonPair&1,angleA=lessonSettings["a"+x],angleB=lessonSettings["b"+y];
- const need=x&&y?"differ":"match";
- el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · shared state";
- el("chsh-plan-preview-settings").textContent="Alice "+angleA+"° · Bob "+angleB+"° · "+basisGap(angleA,angleB)+"° apart";
- ChshQvis.renderJointSystem(el("chsh-plan-joint"),{probabilities:QTMeasurement.jointProbabilities(angleA,angleB)});
- el("chsh-plan-preview-note").textContent="Need answers to "+need+": "+pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2)+" expected wins.";
+ const winParity=x&y,need=winParity?"Differ":"Match";
+ el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · "+need;
+ el("chsh-plan-alice-question").textContent="If asked "+x;
+ el("chsh-plan-bob-question").textContent="If asked "+y;
+ el("chsh-plan-alice-angle").textContent=angleA+"° tool";
+ el("chsh-plan-bob-angle").textContent=angleB+"° tool";
+ renderPlanRelativeAngles(angleA,angleB);
+ ChshQvis.renderJointSystem(el("chsh-plan-joint"),{probabilities:QTMeasurement.jointProbabilities(angleA,angleB),winParity});
+ el("chsh-plan-preview-note").textContent=need+" to win: "+(winParity?"01 + 10":"00 + 11")+" = "+pct(QTMeasurement.pairWinProbability(x,y,lessonSettings),2)+" chance.";
 }
 function renderLessonPlan(){
  const linked=planSettingPairs[lessonPlanSetting];
@@ -2081,7 +2143,7 @@ function renderLessonPlan(){
  el("chsh-plan-optimal-insight").hidden=expected<QTMeasurement.QUANTUM_MAX-1e-8;
  el("chsh-lesson-plan-note").textContent=expected>=QTMeasurement.QUANTUM_MAX-1e-8?"4 equally likely pairs. Best possible quantum plan!":expected>.75+1e-8?"Average of 4 equally likely pairs. Above 75%!":expected<.75-1e-8?"Average of 4 equally likely pairs. Below 75%.":"Average of 4 equally likely pairs. Raise 1,1.";
  if(el("chsh-plan-preview-details").open)renderPlanPairPreview();
- else el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · shared state";
+ else el("chsh-plan-preview-title").textContent="Inspect pair "+planPairName(lessonPair)+" · "+(lessonPair===3?"Differ":"Match");
 }
 function showLessonPlan(focus=true){
  lessonPlanVisited=true;
