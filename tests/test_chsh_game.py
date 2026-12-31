@@ -447,6 +447,7 @@ with sync_playwright() as pw:
     assert 700 < classical_sample < 800 and 800 < quantum_sample < 910
     assert quantum_sample > classical_sample
     assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    phone.locator("#chsh-comparison-more summary").click()
     phone.locator("#chsh-journey-discover").click()
     assert phone.locator("#chsh-quantum-journey").is_hidden()
     assert phone.locator("#chsh-angle-expected").inner_text() == "75.00%"
