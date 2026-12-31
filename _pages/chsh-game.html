@@ -1139,6 +1139,12 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 #chsh-quantum-outcome>strong{display:block;font-size:1.12rem}
 #chsh-journey-pair-chance{padding:6px 9px;font-size:.82rem}
 .chsh[data-journey-phase="result"] #chsh-journey-divider{color:#5d4b37}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-setting{min-height:2.5em;font-size:.82rem;line-height:1.2;display:grid;place-items:center}
+@media(max-width:360px){
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-casing{width:min(100%,64px);padding:5px}
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-question{font-size:.82rem}
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-setting{font-size:.75rem}
+}
 #chsh-quantum-comparison h3{margin:0 0 6px;font-size:1.08rem;line-height:1.25}
 .chsh-quantum-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .chsh-quantum-compare-grid>div{display:flex;flex-direction:column;min-width:0;gap:2px}
@@ -1155,6 +1161,8 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 #chsh-comparison-note{font-size:.84rem}
 .chsh-comparison-lab-links summary,.chsh-quantum-comparison-details summary{min-height:44px;display:list-item;padding:10px 0;cursor:pointer}
 #chsh-journey-adjust{margin-top:7px}
+@media(min-width:380px){.chsh-compare-label,.chsh-compare-subtitle{min-height:1.25em}}
+@media(min-width:600px){.chsh-quantum-compare-grid p{min-height:1.25em}}
 @media(max-width:360px){.chsh-quantum-compare-grid>div{padding:6px}.chsh-compare-label{font-size:.78rem}.chsh-compare-subtitle{font-size:.71rem}.chsh-quantum-compare-grid p{font-size:.77rem}}
 </style>
 <div class="chsh" id="chsh" data-intro-step="0" data-active-mode="classical">
@@ -2266,11 +2274,11 @@ function prepareJourneyPair(fast=false){
  cancelJourney(true);lessonCompleted=true;
  el("chsh-lesson-system").hidden=true;el("chsh-lesson-actions").hidden=true;el("chsh-lesson-joint").replaceChildren();
  el("chsh-quantum-lesson").hidden=true;
- el("chsh-journey-intro").textContent="Take one qubit each. Your plan is locked. Each private question picks its agreed angle.";
+ el("chsh-journey-intro").textContent="Each takes a qubit. Each private question picks its locked angle.";
  if(!fast){
   el("chsh-agreed-alice").textContent="Q0 "+journeySettings.a0+"° · Q1 "+journeySettings.a1+"°";
   el("chsh-agreed-bob").textContent="Q0 "+journeySettings.b0+"° · Q1 "+journeySettings.b1+"°";
-  el("chsh-agreed-expected").textContent=pct(QTMeasurement.expectedWinRate(journeySettings),2)+" expected wins across all four question pairs";
+  el("chsh-agreed-expected").textContent=pct(QTMeasurement.expectedWinRate(journeySettings),2)+" expected wins";
   el("chsh-journey-agreement").hidden=false;
  }
  root.dataset.journeyFast=String(fast);
@@ -2295,7 +2303,14 @@ function revealJourneyQuestion(){
  el("chsh-quantum-journey-title").textContent="Your measurement";
  el("chsh-journey-prompt").textContent="Your question picks your locked angle. Your answer is random: 50/50 for 0 or 1.";
  journeyPhase("answer");
- stageFocus("chsh-journey-measure");
+ /* A short phone must see the private questions and instruments first,
+    not jump past the experiment to the button. Scroll once on entry. */
+ const action=el("chsh-journey-measure"),pair=el("chsh-journey-pair");
+ action.focus({preventScroll:true});
+ const header=document.querySelector(".masthead");
+ const safeTop=(header?Math.max(0,header.getBoundingClientRect().bottom):0)+8;
+ const box=pair.getBoundingClientRect(),bottom=action.getBoundingClientRect().bottom;
+ if(box.top<safeTop||bottom>window.innerHeight-8)window.scrollBy({top:box.top-safeTop,behavior:"instant"});
 }
 el("chsh-journey-prepare").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||root.dataset.journeyPhase!=="receive")return;
@@ -2390,14 +2405,16 @@ function renderComparison(size,rows){
  }
  el("chsh-quantum-journey-title").textContent=ten?"Compare strategies":"Quantum challenge complete";
  el("chsh-comparison-title").textContent=ten?"10-round match":"1,000 fresh rounds";
- el("chsh-comparison-note").textContent=ten?"Round 1 is the round you just played. The next 9 are simulated. Both plans face the same random questions.":"Both plans face the same random questions again. A larger sample usually gets closer to the expected rates, but can still vary.";
- const advantage=expected-.75,insight=el("chsh-comparison-insight");
+ el("chsh-comparison-note").textContent=ten?"Round 1 is the round you just played. The next 9 are simulated. Both plans face the same random questions.":"Both plans face the same fresh, random questions. A larger sample usually gets closer to the expected rates, but can still vary.";
+ /* Compare the same two-decimal values shown in the cards, avoiding
+    contradictory "0.00 percentage points above" at rounding boundaries. */
+ const advantage=(Math.round(expected*10000)-7500)/100,insight=el("chsh-comparison-insight");
  const heading=document.createElement("strong");
  if(ten){
   heading.textContent="One match is not the whole story.";
   insight.replaceChildren(heading,document.createTextNode("Try 1,000 fresh rounds. A small sample can be above or below its expected rate."));
  }else{
-  heading.textContent=Math.abs(advantage)<1e-8?"Your expected rate matches the classical ceiling.":"Your expected rate is "+(Math.abs(advantage)*100).toFixed(2)+" percentage points "+(advantage>0?"above":"below")+" the classical ceiling.";
+  heading.textContent=advantage===0?"Your expected rate is about the classical ceiling of 75%.":"Your expected rate is "+Math.abs(advantage).toFixed(2)+" percentage points "+(advantage>0?"above":"below")+" the classical ceiling.";
   insight.replaceChildren(heading,document.createTextNode("The ideal quantum maximum is 85.36% expected wins. The angles change how answers match or differ, not either player's own 50/50 chances before measuring. No messages between the players were needed."));
  }
  section.hidden=false;

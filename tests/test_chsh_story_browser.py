@@ -312,6 +312,8 @@ with sync_playwright() as pw:
         assert page.evaluate("window.journeyRandomCalls") == 4
         assert page.locator("#chsh-journey-y").text_content() == "?"
         assert page.locator("#chsh-journey-b").text_content() == "?"
+        assert page.locator("#chsh-quantum-outcome").text_content()==""
+        assert page.locator("#chsh-journey-pair-chance").text_content()==""
         page.locator("#chsh-journey-prepare").click()
         page.locator("#chsh-journey-measure").click()
         page.locator("#chsh-journey-compare").click()
@@ -332,6 +334,9 @@ with sync_playwright() as pw:
         if width==390:
             # Reset synchronously during preparation: even a pending timer cannot deal or sample.
             page.locator("#chsh-journey-repeat").click()
+            assert page.locator("#chsh-journey-quantum").text_content()==""
+            assert page.locator("#chsh-quantum-ten span").count()==0
+            assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>el.style.width")=="0%"
             page.evaluate("""() => {
                 document.querySelector('#chsh-journey-prepare').click();
                 document.querySelector('#chsh-reset').click();
@@ -401,7 +406,18 @@ with sync_playwright() as pw:
     snap(page,"390-quantum-measuring")
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
     assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
-    # Cancel a second measurement in flight, then ensure its timer cannot expose results.
+    # A timed referee reveal must respect a deliberate manual scroll.
+    page.locator("#chsh-journey-repeat").click()
+    page.locator("#chsh-journey-prepare").click()
+    page.locator("#chsh-journey-measure").wait_for(state="visible")
+    scroll=page.evaluate("""() => {
+        document.querySelector('#chsh-journey-measure').click();
+        window.scrollTo({top:0,behavior:'instant'});
+        return scrollY;
+    }""")
+    page.locator("#chsh-quantum-outcome").wait_for(state="visible")
+    assert abs(page.evaluate("scrollY")-scroll)<=1
+    # Cancel a measurement in flight, then ensure its timer cannot expose results.
     page.locator("#chsh-journey-repeat").click()
     page.locator("#chsh-journey-prepare").click()
     page.locator("#chsh-journey-measure").wait_for(state="visible")
@@ -1326,6 +1342,9 @@ with sync_playwright() as pw:
             page.locator("#chsh-journey-measure").wait_for(state="visible")
             assert page.locator("#chsh-journey-y").text_content()=="?"
             assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count()==0
+            pair=page.locator("#chsh-journey-pair").bounding_box()
+            header=page.locator(".masthead").bounding_box()
+            assert pair["y"]>=header["y"]+header["height"]-2 and pair["y"]+pair["height"]<=height+2,(width,pair,header)
             snap(page,f"{width}-stage4-private")
             page.locator("#chsh-journey-measure").click()
             page.locator("#chsh-quantum-outcome").wait_for(state="visible")
@@ -1338,9 +1357,14 @@ with sync_playwright() as pw:
             for kind in ("classical","quantum"):
                 wins=int(page.locator(f"#chsh-journey-{kind}").inner_text().split(" / ")[0])
                 assert isclose(page.locator(f"#chsh-{kind}-observed-bar").evaluate("(el)=>parseFloat(el.style.width)"),wins*10)
+            # The two comparisons must align and have the same scale.
+            for metric in (".chsh-compare-bar:not(.observed)",".chsh-compare-bar.observed"):
+                left,right=page.locator("#chsh-quantum-comparison "+metric).all()
+                l,r=left.bounding_box(),right.bounding_box()
+                assert abs(l["y"]-r["y"])<=2 and abs(l["width"]-r["width"])<=2,(width,metric,l,r)
             snap(page,f"{width}-stage4-ten")
             page.locator("#chsh-journey-compare").click()
-            assert page.locator("#chsh-comparison-insight").inner_text().startswith("Your expected rate matches the classical ceiling.")
+            assert page.locator("#chsh-comparison-insight").inner_text().startswith("Your expected rate is about the classical ceiling of 75%.")
             assert page.locator("#chsh-journey-adjust").is_visible()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
             snap(page,f"{width}-stage4-large")
