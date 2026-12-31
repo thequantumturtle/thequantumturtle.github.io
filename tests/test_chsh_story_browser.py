@@ -62,8 +62,8 @@ def assert_plan_preview(page,index,angles):
     gap=min(abs(a-b)%180,180-abs(a-b)%180)
     assert page.locator("#chsh-plan-alice-question").inner_text()==f"If asked {x}"
     assert page.locator("#chsh-plan-bob-question").inner_text()==f"If asked {y}"
-    assert page.locator("#chsh-plan-alice-angle").inner_text()==f"{a:g}° tool"
-    assert page.locator("#chsh-plan-bob-angle").inner_text()==f"{b:g}° tool"
+    assert page.locator("#chsh-plan-alice-angle").inner_text()==f"{a:g}°"
+    assert page.locator("#chsh-plan-bob-angle").inner_text()==f"{b:g}°"
     assert page.locator("#chsh-plan-angle-gap").inner_text()==f"{gap:g}° apart"
     relative=page.locator("#chsh-plan-relative-angles")
     assert float(relative.get_attribute("data-angle-a"))==a
@@ -814,7 +814,7 @@ with sync_playwright() as pw:
         button.tap()
         assert button.get_attribute("aria-pressed")=="true"
         assert "85.36% expected wins" in button.get_attribute("aria-label")
-        assert page.locator("#chsh-plan-preview-details").evaluate("(el)=>el.open")
+        assert page.locator("#chsh-plan-preview-details").is_visible()
         assert_plan_preview(page,index,angles)
     snap(page,"390-lesson-four-pairs")
     # Arbitrary shared presets must map to the correct pair and shortest
@@ -1187,15 +1187,22 @@ with sync_playwright() as pw:
             assert linked.count()==2
             assert linked.first.evaluate("(el)=>getComputedStyle(el).borderTopStyle")=="dashed"
             assert planner.locator('[data-plan-setting][aria-pressed="true"]').evaluate("(el)=>getComputedStyle(el).borderTopStyle")=="solid"
-            assert planner.locator('.chsh-plan-inspect-state').all_text_contents()==["Inspect"]*4
+            assert planner.locator('.chsh-plan-inspect-state').all_text_contents()==["Inspect"]*3+["Viewing"]
             page.wait_for_timeout(80)
             snap(page,f"{width}-strategy-planner-entry")
-            # The matrix, slider and prediction should fit on natural entry.
-            # At the narrowest viewport the learner may scroll once for Agree.
+            # Natural entry presents the matrix, active slider and joint
+            # channels together. On the smallest phone, one deliberate scroll
+            # may be required; slider and channels must still fit together.
             fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
             summary=page.locator(".chsh-plan-summary").bounding_box()
             assert summary["y"]+summary["height"]<=height+2,(width,summary)
-            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            assert_plan_preview(page,3,(0,0))
+            if width>320:
+                fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-plan-joint")
+            else:
+                page.locator("#chsh-plan-joint").scroll_into_view_if_needed()
+                fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-plan-joint")
+            snap(page,f"{width}-strategy-integrated")
             # Capture an intentional manually aligned view too.
             page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-quantum-journey-title').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-8,behavior:'instant'})""")
             page.wait_for_timeout(80)
@@ -1206,11 +1213,11 @@ with sync_playwright() as pw:
                     assert rect["height"]>=44 and rect["width"]>=44,(width,selector,rect)
                     assert rect["x"]>=-1 and rect["x"]+rect["width"]<=width+1,(width,selector,rect)
             assert page.locator(".chsh-plan-pair-win").first.evaluate("(el)=>parseFloat(getComputedStyle(el).fontSize)")>=12
-            # At 320px, one manual scroll for Agree is allowed. The matrix and
-            # the active control should still be together, and larger screens
-            # should fit the entire primary decision.
+            # The new primary activity is the live prediction, not agreement.
+            # Align the matrix deliberately to verify the workspace geometry.
+            page.evaluate("""() => window.scrollBy({top:document.querySelector('#chsh-lesson-pairs').getBoundingClientRect().top-document.querySelector('.masthead').getBoundingClientRect().bottom-4,behavior:'instant'})""")
             fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-lesson-pairs")
-            if width>320: fit(page,"#chsh-lesson-agree",rule=False,scene="#chsh-lesson-pairs")
+            if width>320: fit(page,"#chsh-plan-angle",rule=False,scene="#chsh-plan-joint")
             page.evaluate("""() => {
                 window.plannerNodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
                 window.plannerBounds=window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]);
@@ -1222,9 +1229,17 @@ with sync_playwright() as pw:
                 assert page.evaluate("""() => {
                     const nodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
                     return nodes.every((node,i)=>node===window.plannerNodes[i]&&[node.getBoundingClientRect().top,node.getBoundingClientRect().left,node.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerScroll)<=1;
-                }"""),(width,angle)
-            # Capture the optional preview when explicitly requested; no stale
-            # outcome indicators or movement of the slider during angle changes.
+                }"""),(width,angle,page.evaluate("""() => ({before:window.plannerBounds,after:window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]),scroll:[window.plannerScroll,scrollY]})"""))
+            # Selection always shows a pair affected by the active slider.
+            # Picking an unrelated setting or pair updates the linked selection
+            # without drawing outcomes or changing any angles.
+            page.locator('[data-plan-setting="b0"]').click()
+            assert planner.locator('[data-lesson-pair][aria-pressed="true"]').get_attribute("data-lesson-pair")=="0"
+            assert_plan_preview(page,0,(0,0))
+            page.locator('[data-lesson-pair="3"]').click()
+            assert planner.locator('[data-plan-setting][aria-pressed="true"]').get_attribute("data-plan-setting")=="a1"
+            assert page.locator("#chsh-plan-angle").input_value()=="0"
+            # No stale outcome indicators or moving controls during edits.
             preview_sample_count=page.evaluate("window.shortcutSamples")
             page.locator('[data-lesson-pair="3"]').click()
             assert planner.locator('[data-lesson-pair="3"] .chsh-plan-inspect-state').inner_text()=="Viewing"

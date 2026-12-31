@@ -10,7 +10,7 @@ The source of truth for learning-page design. Apply it across interactive quantu
 - Give the learner one primary decision at each stage; separate secondary actions and advanced explanations. Avoid repeated headings, scoreboards, instructions and status messages.
 - Keep the relevant scientific system visually primary. Supporting displays explain it rather than compete with it. In the entangled-pair lesson, show the joint distribution above the two local views.
 - Show the winning condition when the learner must reason about it. Keep the agreed strategy or settings visible when planning; do not reveal information that a player must not know.
-- Prefer short sentences, concrete subjects and active verbs (Joseph Williams' clarity principles, adapted for the audience). Aim for a fifth-grade reading level where feasible; explain necessary terms rather than sacrificing precision. Use “chance,” “measuring tool,” “match,” and “differ” before the formal terminology. Distinguish prediction, observation and sample frequency.
+- Prefer short sentences, concrete subjects and active verbs (Joseph Williams' clarity principles, adapted for the audience). Aim for a fifth-grade reading level where feasible; explain necessary terms rather than sacrificing precision. Use “chance,” “measurement angle,” “match,” and “differ” before the formal terminology. Introduce a measurement basis through its 0 and 1 directions; distinguish the basis from a player’s selected setting. Distinguish prediction, observation and sample frequency.
 
 ## 2. Semantic palette
 
@@ -36,7 +36,7 @@ The 0/1 colors identify the **bit**, not a player, a match, a win, or a desirabl
 | Alice, Bob and referee | Consistent stylized characters make agency and role visible. Preserve their distinguishing silhouettes, role labels and panel colors. Use the existing original artwork/markup; do not publish personal reference photos. |
 | Prepared state | Orange vector, angle in degrees, and reference axes for a known real-basis qubit. Pair symbol instead of a made-up vector when a subsystem has no pure prepared direction. |
 | Entangled pair | Interlocking rings represent the shared source, not a pair of independent prepared vectors or a communication link. |
-| Measurement tool | Rotatable basis with a solid 0 axis and perpendicular dashed 1 axis. Label the tool angle, distinct from the state angle. |
+| Measurement basis | Rotatable basis with a solid 0 axis and perpendicular dashed 1 axis. Label the measurement angle, distinct from the state angle. |
 | Probability channels | Smooth branches with width proportional to probability. Keep outcomes and numeric percentages visible even at zero; use a faint dashed zero branch rather than a misleading positive width. A thick branch is a chance, not a physical stream or a split qubit. |
 | Detector | Outline for possible outcome; solid/high-contrast fill plus checkmark and text for known measured result. Animate one sampled outcome along its path; do not animate all possibilities as outcomes. |
 | Joint display | Four labeled branches 00, 01, 10, 11; normalize to the current known information. Highlight incompatible branches as unavailable; after both readings show the known pair rather than suggesting the observed bit was certain beforehand. |

@@ -121,7 +121,7 @@ function buildSingleFlow(panel,kind){
  const toolHeading=svgText(svg,"chsh-single-flow-title",116,14,"Measuring",13.5,750);
  toolHeading.setAttribute("textLength","81");
  toolHeading.setAttribute("lengthAdjust","spacingAndGlyphs");
- svgText(svg,"chsh-single-flow-title",116,29,"tool",13.5,750);
+ svgText(svg,"chsh-single-flow-title",116,29,"basis",13.5,750);
  svgText(svg,"chsh-single-flow-title",261,14,local?"Local chances":conditional?"Bob’s chances":"Expected chances",15,750);
  const stateAngle=svgText(svg,"chsh-single-flow-angle",34,112,"",17,800);
  const basisAngle=svgText(svg,"chsh-single-flow-angle",113,112,"",17,800);
