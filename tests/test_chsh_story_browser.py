@@ -1,5 +1,6 @@
 """Rendered story, viewport fit, privacy and optional simulation regression."""
 from pathlib import Path
+from math import cos, sin, radians, isclose
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -49,6 +50,102 @@ def route_built_assets(page):
 
 def snap(page, name):
     page.screenshot(path=str(out / f"{name}.png"))
+
+def assert_plan_preview(page,index,angles):
+    """Cross-check the selected question mapping and the actual plotted distribution.
+
+    The expected probabilities here are calculated independently of the page's
+    model so a shared implementation error cannot make both sides of a test pass.
+    """
+    x,y=index>>1,index&1
+    a,b=angles
+    gap=min(abs(a-b)%180,180-abs(a-b)%180)
+    assert page.locator("#chsh-plan-alice-question").inner_text()==f"If asked {x}"
+    assert page.locator("#chsh-plan-bob-question").inner_text()==f"If asked {y}"
+    assert page.locator("#chsh-plan-alice-angle").inner_text()==f"{a:g}° tool"
+    assert page.locator("#chsh-plan-bob-angle").inner_text()==f"{b:g}° tool"
+    assert page.locator("#chsh-plan-angle-gap").inner_text()==f"{gap:g}° apart"
+    relative=page.locator("#chsh-plan-relative-angles")
+    assert float(relative.get_attribute("data-angle-a"))==a
+    assert float(relative.get_attribute("data-angle-b"))==b
+    assert float(relative.get_attribute("data-gap"))==gap
+    # The drawn measurement axes must agree with the selected angles, even
+    # when the gap wraps across +90/-90. Measure the line vectors in the SVG
+    # coordinate system (including any transforms), not just their data labels.
+    drawn=relative.evaluate("""svg => {
+      const basis=svg.getCTM().inverse();
+      const lines=['a','b'].map(id=>{
+        const line=svg.querySelector('#chsh-plan-relative-'+id);
+        const tf=basis.multiply(line.getCTM());
+        const p=new DOMPoint(line.x1.baseVal.value,line.y1.baseVal.value).matrixTransform(tf);
+        const q=new DOMPoint(line.x2.baseVal.value,line.y2.baseVal.value).matrixTransform(tf);
+        const angle=Math.atan2(p.y-q.y,q.x-p.x)*180/Math.PI;
+        return {angle,length:Math.hypot(q.x-p.x,q.y-p.y),center:[(p.x+q.x)/2,(p.y+q.y)/2]};
+      });
+      const path=svg.querySelector('#chsh-plan-relative-arc'),d=path.getAttribute('d')||'';
+      const length=d?path.getTotalLength():0;
+      const samples=length?[0,.5,1].map(t=>{
+        const p=path.getPointAtLength(t*length).matrixTransform(basis.multiply(path.getCTM()));
+        const [cx,cy]=lines[0].center;
+        return {angle:Math.atan2(cy-p.y,p.x-cx)*180/Math.PI,radius:Math.hypot(p.x-cx,p.y-cy)};
+      }):[];
+      return {lines,arc:{length,samples}};
+    }""")
+    for angle,line in zip(angles,drawn["lines"]):
+        assert line["length"]>0
+        assert abs((line["angle"]-angle+90)%180-90)<.05,(index,angles,drawn)
+    assert all(abs(u-v)<.05 for u,v in zip(drawn["lines"][0]["center"],drawn["lines"][1]["center"]))
+    arc=drawn["arc"]
+    if not gap:
+        assert arc["length"]==0
+    else:
+        assert arc["length"]>0 and len(arc["samples"])==3
+        assert all(abs(sample["radius"]-18)<.2 for sample in arc["samples"]),arc
+        assert abs(arc["length"]-18*radians(gap))<.5,(gap,arc)
+        ends=[arc["samples"][0]["angle"],arc["samples"][-1]["angle"]]
+        assert any(all(abs((actual-wanted+90)%180-90)<.1 for actual,wanted in zip(ends,order)) for order in (angles,angles[::-1])),(angles,arc)
+    assert relative.locator("[marker-end], .chsh-single-flow-state-vector").count()==0
+    local_text=page.locator("#chsh-plan-local-chances").inner_text()
+    assert "50/50" in local_text
+    assert "match or differ" in local_text
+    match=cos(radians(a-b))**2
+    differ=sin(radians(a-b))**2
+    expected=[match/2,differ/2,differ/2,match/2]
+    parity=x&y
+    win_rows=["01","10"] if parity else ["00","11"]
+    expected_win=differ if parity else match
+    joint=page.locator("#chsh-plan-joint .chsh-system-flow")
+    assert joint.get_attribute("data-stage")=="ready"
+    assert joint.get_attribute("data-win-parity")==("differ" if parity else "match")
+    assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
+    assert joint.locator(".chsh-system-row[data-selected=true], .chsh-system-pulse").count()==0
+    rows=joint.locator(".chsh-system-row[data-win=true]")
+    assert rows.evaluate_all("(els)=>els.map(e=>e.dataset.pair)")==win_rows
+    assert rows.locator(".chsh-system-win-tag").all_text_contents()==["WIN","WIN"]
+    assert joint.locator(".chsh-system-row[data-win=false]").count()==2
+    probabilities=joint.locator(".chsh-system-branch").evaluate_all("(els)=>els.map(e=>Number(e.dataset.probability))")
+    assert len(probabilities)==4 and all(isclose(actual,wanted,abs_tol=1e-10) for actual,wanted in zip(probabilities,expected))
+    assert abs(sum(probabilities)-1)<1e-10
+    for marginal in (probabilities[0]+probabilities[1],probabilities[0]+probabilities[2]):
+        assert isclose(marginal,.5,abs_tol=1e-10)
+    assert abs(sum(p for bits,p in zip(("00","01","10","11"),probabilities) if bits in win_rows)-expected_win)<1e-10
+    assert joint.locator(".chsh-system-percent").all_text_contents()==[f"{100*p:.2f}%" for p in expected]
+    # Real rendered column separation, including full-width 50.00% labels.
+    # Merely checking viewBox bounds misses collisions with neighboring bits.
+    column_gaps=joint.evaluate("""svg => [...svg.querySelectorAll('.chsh-system-row')].map(row=>{
+      const bits=[...row.querySelectorAll('.chsh-system-bit-box')].map(n=>n.getBBox());
+      const chance=row.querySelector('.chsh-system-percent').getBBox();
+      const win=row.querySelector('.chsh-system-win-tag').getBBox();
+      return [bits[1].x-bits[0].x-bits[0].width,
+        chance.x-bits[1].x-bits[1].width,win.x-chance.x-chance.width];
+    })""")
+    assert all(gap>=3 for row in column_gaps for gap in row),(index,angles,column_gaps)
+    win=f"{100*expected_win:.2f}%"
+    assert page.locator(f'[data-lesson-pair="{index}"] .chsh-plan-pair-win').inner_text()==win
+    note=page.locator("#chsh-plan-preview-note").inner_text()
+    assert all(bits in note for bits in win_rows) and win in note
+    assert "chance" in note.lower()
+    assert "win" in joint.get_attribute("aria-label").lower()
 
 def fit(page, action, *, rule=True, scene="#chsh-story"):
     # Measure hitbox and story (not just visibility); account for the fixed masthead.
@@ -718,13 +815,33 @@ with sync_playwright() as pw:
         assert button.get_attribute("aria-pressed")=="true"
         assert "85.36% expected wins" in button.get_attribute("aria-label")
         assert page.locator("#chsh-plan-preview-details").evaluate("(el)=>el.open")
-        assert page.locator("#chsh-plan-preview-settings").inner_text()==f"Alice {angles[0]}° · Bob {angles[1]}° · "+("67.5°" if index==3 else "22.5°")+" apart"
-        joint=page.locator("#chsh-plan-joint .chsh-system-flow")
-        assert joint.get_attribute("data-stage")=="ready"
-        assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
-        expected_joint=page.evaluate("([a,b])=>Object.values(QTMeasurement.jointProbabilities(a,b)).map(p=>Number((p*100).toFixed(1))+'%')",angles)
-        assert joint.locator(".chsh-system-percent").all_text_contents()==expected_joint
+        assert_plan_preview(page,index,angles)
     snap(page,"390-lesson-four-pairs")
+    # Arbitrary shared presets must map to the correct pair and shortest
+    # relative basis angle. Endpoints +90/-90 represent the same tool axis;
+    # at 0°/90° some winning paths have zero chance but remain rule-marked.
+    wrapped={"a0":-90,"a1":67.5,"b0":90,"b1":0}
+    for key,angle in wrapped.items():
+        select_setting(key)
+        move_setting(angle)
+    assert wins()==["100.00%","0.00%","85.36%","85.36%"]
+    page.evaluate("""() => {
+      window.planPreviewNodes=[...document.querySelectorAll('#chsh-plan-relative-angles, #chsh-plan-relative-a, #chsh-plan-relative-b, #chsh-plan-relative-arc, #chsh-plan-joint svg, #chsh-plan-joint .chsh-system-branch')];
+    }""")
+    for index in range(4):
+        page.locator(f'[data-lesson-pair="{index}"]').tap()
+        assert_plan_preview(page,index,(wrapped["a"+str(index>>1)],wrapped["b"+str(index&1)]))
+        assert page.evaluate("""() => window.planPreviewNodes.every((node,i)=>node===document.querySelectorAll('#chsh-plan-relative-angles, #chsh-plan-relative-a, #chsh-plan-relative-b, #chsh-plan-relative-arc, #chsh-plan-joint svg, #chsh-plan-joint .chsh-system-branch')[i])""")
+    # Nontrivial wrap: 165° directed angle becomes a 15° basis separation.
+    select_setting("a0")
+    move_setting(82.5)
+    select_setting("b0")
+    move_setting(-82.5)
+    page.locator('[data-lesson-pair="0"]').tap()
+    assert_plan_preview(page,0,(82.5,-82.5))
+    assert page.evaluate("window.plannerDraws")==0
+    page.locator("#chsh-lesson-plan-optimal").tap()
+    assert wins()==["85.36%"]*4
     assert page.locator("#chsh-quantum-outcome").is_hidden()
     # Commit a deliberately non-optimal strategy; scoring must use exactly this setting set.
     select_setting("a1")
@@ -1108,6 +1225,7 @@ with sync_playwright() as pw:
                 }"""),(width,angle)
             # Capture the optional preview when explicitly requested; no stale
             # outcome indicators or movement of the slider during angle changes.
+            preview_sample_count=page.evaluate("window.shortcutSamples")
             page.locator('[data-lesson-pair="3"]').click()
             assert planner.locator('[data-lesson-pair="3"] .chsh-plan-inspect-state').inner_text()=="Viewing"
             assert planner.locator('[data-lesson-pair][aria-pressed="true"]').count()==1
@@ -1115,11 +1233,45 @@ with sync_playwright() as pw:
             assert planner.locator('[data-lesson-pair][data-linked="true"]').count()==2
             joint=page.locator("#chsh-plan-joint .chsh-system-flow")
             assert joint.is_visible()
-            page.evaluate("window.plannerJoint=document.querySelector('#chsh-plan-joint svg')")
-            page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=67.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-            assert page.evaluate("window.plannerJoint===document.querySelector('#chsh-plan-joint svg')")
-            assert joint.locator(".chsh-system-bit[data-lit=true]").count()==0
+            assert_plan_preview(page,3,(0,0))
+            # The open inspector must update in place too. Check scroll and
+            # primary-control geometry both at the matrix and after intentional
+            # manual scrolling to the detailed prediction.
+            page.evaluate("""() => {
+              window.plannerPreviewNodes=[document.querySelector('#chsh-plan-relative-angles'),...document.querySelectorAll('#chsh-plan-relative-angles line,#chsh-plan-relative-angles path,#chsh-plan-joint svg,#chsh-plan-joint .chsh-system-branch'),document.querySelector('#chsh-plan-angle'),document.querySelector('#chsh-lesson-agree')];
+              window.plannerPreviewBounds=window.plannerPreviewNodes.slice(-2).map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]);
+              window.plannerPreviewScroll=scrollY;
+            }""")
+            for angle in (22.5,90,-90,67.5):
+                page.locator("#chsh-plan-angle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",angle)
+                assert_plan_preview(page,3,(angle,0))
+                assert page.evaluate("""() => {
+                  const list=[document.querySelector('#chsh-plan-relative-angles'),...document.querySelectorAll('#chsh-plan-relative-angles line,#chsh-plan-relative-angles path,#chsh-plan-joint svg,#chsh-plan-joint .chsh-system-branch'),document.querySelector('#chsh-plan-angle'),document.querySelector('#chsh-lesson-agree')];
+                  return list.every((node,i)=>node===window.plannerPreviewNodes[i])&&list.slice(-2).every((n,i)=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerPreviewBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerPreviewScroll)<=1;
+                }"""),(width,angle)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            page.locator("#chsh-plan-preview-settings").scroll_into_view_if_needed()
+            snap(page,f"{width}-strategy-relative-angles")
             joint.scroll_into_view_if_needed()
+            # Inspect the actual rendered SVG label geometry, not just CSS.
+            geometry=joint.evaluate("""svg => {
+              const vb=svg.viewBox.baseVal;
+              return [...svg.querySelectorAll('.chsh-system-percent,.chsh-system-win-tag')].map(n=>{
+                const r=n.getBBox(),style=getComputedStyle(n),m=n.getScreenCTM();
+                return {text:n.textContent,x:r.x,y:r.y,right:r.x+r.width,bottom:r.y+r.height,maxX:vb.x+vb.width,maxY:vb.y+vb.height,font:parseFloat(style.fontSize)*Math.hypot(m.a,m.b)};
+              });
+            }""")
+            for box in geometry:
+                assert box["x"]>=-1 and box["y"]>=-1 and box["right"]<=box["maxX"]+1 and box["bottom"]<=box["maxY"]+1,(width,box)
+                if box["text"].endswith("%"):
+                    assert box["font"]>=12,(width,box)
+            manual_scroll=page.evaluate("scrollY")
+            page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=45;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            assert_plan_preview(page,3,(45,0))
+            assert abs(page.evaluate("scrollY")-manual_scroll)<=1
+            page.locator("#chsh-plan-angle").evaluate("(el)=>{el.value=67.5;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            assert abs(page.evaluate("scrollY")-manual_scroll)<=1
+            assert page.evaluate("window.shortcutSamples")==preview_sample_count
             snap(page,f"{width}-strategy-pair-preview")
             page.locator("#chsh-lesson-agree").click()
             assert page.locator("#chsh-journey-agreement").is_visible()
