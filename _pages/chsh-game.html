@@ -1139,11 +1139,21 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 #chsh-quantum-outcome>strong{display:block;font-size:1.12rem}
 #chsh-journey-pair-chance{padding:6px 9px;font-size:.82rem}
 .chsh[data-journey-phase="result"] #chsh-journey-divider{color:#5d4b37}
-.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-setting{min-height:2.5em;font-size:.82rem;line-height:1.2;display:grid;place-items:center}
+/* Reuse the guided pair compact local diagrams in competition; keep both wide enough to read. */
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:540px;overflow-anchor:none}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair #chsh-journey-divider{grid-column:1/-1;grid-row:1;max-width:none;justify-self:center;padding:1px 8px}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:first-of-type{grid-area:2/1}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair>.chsh-qcard:last-of-type{grid-area:2/2}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qcard{align-items:stretch;padding:3px 4px;gap:2px}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-person{justify-content:flex-start;padding-left:1px;min-height:26px;gap:3px}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-portrait{width:26px;height:24px;flex:none}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-portrait .chsh-story-person{transform:scale(.52)}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-person strong{font-size:.76rem;white-space:nowrap}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-question{text-align:left;font-size:.88rem;padding-left:3px}
+.chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qcard>span:last-of-type{display:none}
 @media(max-width:360px){
- .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-casing{width:min(100%,64px);padding:5px}
- .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-question{font-size:.82rem}
- .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-qvis-setting{font-size:.75rem}
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair{padding:3px;gap:3px}
+ .chsh[data-match-view="quantum-journey"]:is([data-journey-phase="answer"],[data-journey-phase="measuring"],[data-journey-phase="result"]) #chsh-journey-pair .chsh-journey-person strong{font-size:.69rem}
 }
 #chsh-quantum-comparison h3{margin:0 0 6px;font-size:1.08rem;line-height:1.25}
 .chsh-quantum-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
@@ -1858,15 +1868,14 @@ function journeyAfter(fn,ms){
   if(token===journeyToken&&root.dataset.matchView==="quantum-journey")fn();
  },reducedMotion()?20:ms);
 }
-function renderJourneyInstruments(x,y,a,b){
+function renderJourneyInstruments(x,y,a,b,measuring=false){
  el("chsh-journey-divider").textContent=y===null?"No talking":"Referee";
  el("chsh-journey-pair").setAttribute("aria-label",y===null?"Private questions and measurement settings":"Questions and answers revealed by the referee");
- const inputQubit=a===null;
- ChshQvis.renderInstrument(el("chsh-journey-alice-tool"),{party:"Alice",question:x,angle:journeySettings["a"+x],bit:a,private:false,compact:true,inputQubit,probability0:.5});
+ ChshQvis.renderSingleExperiment(el("chsh-journey-alice-tool"),{kind:"local",compact:true,party:"Alice",measurementAngle:journeySettings["a"+x],probability0:a===null?.5:1-a,bit:a,measuring});
  if(y===null){
-  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",private:true,compact:true,inputQubit});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",compact:true,party:"Bob",private:true});
  }else{
-  ChshQvis.renderInstrument(el("chsh-journey-bob-tool"),{party:"Bob",question:y,angle:journeySettings["b"+y],bit:b,private:false,compact:true,inputQubit,probability0:.5});
+  ChshQvis.renderSingleExperiment(el("chsh-journey-bob-tool"),{kind:"local",compact:true,party:"Bob",measurementAngle:journeySettings["b"+y],probability0:b===null?.5:1-b,bit:b});
  }
 }
 /* A fixed-setting calibration before questions arrive. These samples never count toward a CHSH match. */
@@ -2359,6 +2368,7 @@ el("chsh-journey-measure").addEventListener("click",()=>{
  const measure=el("chsh-journey-measure");
  measure.disabled=true;measure.textContent="Measuring…";
  el("chsh-journey-prompt").textContent="Both players measure and send their answers to the referee.";
+ renderJourneyInstruments(x,null,null,null,true);
  journeyPhase("measuring");
  journeyAfter(()=>{
   journeyLastRound={x,y,a,b,won};

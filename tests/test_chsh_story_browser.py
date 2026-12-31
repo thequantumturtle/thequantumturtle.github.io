@@ -284,11 +284,11 @@ with sync_playwright() as pw:
         assert page.evaluate("window.journeyRandomCalls") == 2
         assert page.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
         assert page.locator("#chsh-journey-bob-tool .chsh-qvis-channels").count()==0
-        assert page.locator("#chsh-journey-pair .chsh-single-flow").count()==0
+        assert page.locator("#chsh-journey-pair .chsh-compact-local-flow").count()==2
         assert page.locator("#chsh-journey-y").inner_text()=="?"
         assert page.locator("#chsh-journey-pair .chsh-story-person:visible").count()==2
-        assert page.locator("#chsh-journey-pair .chsh-journey-input:visible").count()==2
-        assert page.locator("#chsh-journey-pair .chsh-journey-input").first.evaluate("(el)=>getComputedStyle(el).animationName")== "none"
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-pair-ring:visible").count()==4
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-inlet-pulse").count()==0
         snap(page,f"{width}-quantum")
         if width in (390,430):
             bounds=page.locator("#chsh-journey-measure").bounding_box()
@@ -299,8 +299,8 @@ with sync_playwright() as pw:
         page.locator("#chsh-journey-measure").click()
         assert page.evaluate("window.journeyRandomCalls") == 4
         page.locator("#chsh-quantum-outcome").wait_for(state="visible")
-        assert page.locator("#chsh-journey-pair .chsh-journey-input").count()==0
-        assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-inlet-pulse").count()==0
+        assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
         assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
         assert page.locator("#chsh-quantum-outcome").get_attribute("data-won")=="true"
         assert page.locator("#chsh-quantum-outcome").inner_text().startswith("WIN")
@@ -402,10 +402,11 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-y").text_content()=="?"
     assert page.locator("#chsh-journey-b").text_content()=="?"
     assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==0
-    assert page.locator(".chsh-journey-input").first.evaluate("(el)=>getComputedStyle(el).animationName")=="chsh-qubit-enter"
+    assert page.locator("#chsh-journey-alice-tool .chsh-single-flow-inlet-pulse").count()==1
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-inlet-pulse").count()==0
     snap(page,"390-quantum-measuring")
     page.locator("#chsh-quantum-outcome").wait_for(state="visible")
-    assert page.locator("#chsh-journey-pair .chsh-qvis-detector[data-lit='true']").count()==2
+    assert page.locator("#chsh-journey-pair .chsh-single-flow-detector[data-lit='true']").count()==2
     # A timed referee reveal must respect a deliberate manual scroll.
     page.locator("#chsh-journey-repeat").click()
     page.locator("#chsh-journey-prepare").click()
@@ -907,9 +908,9 @@ with sync_playwright() as pw:
     assert page.locator("#chsh-journey-x").text_content()=="1"
     assert page.locator("#chsh-journey-y").text_content()=="?"
     assert page.locator("#chsh-journey-b").text_content()=="?"
-    assert page.locator("#chsh-journey-alice-tool .chsh-qvis-setting").inner_text()=="30° setting"
-    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-setting").inner_text()=="Setting private"
-    assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count()==0
+    assert page.locator("#chsh-journey-alice-tool .chsh-single-flow-basis").get_attribute("data-angle")=="30"
+    assert page.locator("#chsh-journey-bob-tool .chsh-local-status").text_content()=="Basis private"
+    assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count()==0
     # Forged input and click events while separated cannot modify the accepted settings.
     slider.evaluate("(el)=>{el.value=-90;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.locator("#chsh-lesson-plan-optimal").evaluate("(el)=>el.dispatchEvent(new Event('click',{bubbles:true}))")
@@ -1341,7 +1342,25 @@ with sync_playwright() as pw:
             page.locator("#chsh-journey-prepare").click()
             page.locator("#chsh-journey-measure").wait_for(state="visible")
             assert page.locator("#chsh-journey-y").text_content()=="?"
-            assert page.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count()==0
+            assert page.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count()==0
+            alice=page.locator("#chsh-journey-alice-tool .chsh-compact-local-flow")
+            bob=page.locator("#chsh-journey-bob-tool .chsh-compact-local-flow")
+            assert alice.get_attribute("data-status")=="ready"
+            assert bob.get_attribute("data-private")=="true"
+            assert bob.locator("[data-angle], [data-probability], [data-lit='true']").count()==0
+            assert bob.locator(".chsh-single-flow-percent").all_text_contents()==["?","?"]
+            assert alice.locator(".chsh-single-flow-percent").all_text_contents()==["50%","50%"]
+            assert page.locator("#chsh-lesson-system").is_hidden()
+            assert page.locator("#chsh-journey-pair .chsh-qvis-station").count()==0
+            for flow in (alice,bob):
+                labels=flow.evaluate("""svg=>[...svg.querySelectorAll('.chsh-single-flow-percent,.chsh-single-flow-angle,.chsh-local-status')].map(n=>{
+                  const r=n.getBBox(),m=n.getScreenCTM(),sty=getComputedStyle(n),v=svg.viewBox.baseVal;
+                  return {text:n.textContent,left:r.x,right:r.x+r.width,top:r.y,bottom:r.y+r.height,maxX:v.width,maxY:v.height,font:parseFloat(sty.fontSize)*Math.hypot(m.a,m.b)}
+                })""")
+                for label in labels:
+                    assert label["left"]>=-1 and label["right"]<=label["maxX"]+1 and label["top"]>=-1 and label["bottom"]<=label["maxY"]+1,(width,label)
+                    if label["text"].endswith("%"):
+                        assert label["font"]>=12,(width,label)
             pair=page.locator("#chsh-journey-pair").bounding_box()
             header=page.locator(".masthead").bounding_box()
             assert pair["y"]>=header["y"]+header["height"]-2 and pair["y"]+pair["height"]<=height+2,(width,pair,header)
@@ -1349,6 +1368,14 @@ with sync_playwright() as pw:
             page.locator("#chsh-journey-measure").click()
             page.locator("#chsh-quantum-outcome").wait_for(state="visible")
             assert page.locator("#chsh-journey-divider").inner_text()=="Referee"
+            assert bob.get_attribute("data-private") is None
+            for flow in (alice,bob):
+                assert flow.get_attribute("data-status")=="measured"
+                assert flow.get_attribute("data-source")=="pair"
+                assert flow.locator(".chsh-single-flow-axis").count()==2
+                bit=flow.locator(".chsh-single-flow-detector[data-lit='true']").get_attribute("data-bit")
+                assert flow.locator(".chsh-single-flow-percent").all_text_contents()==(["100%","0%"] if bit=="0" else ["0%","100%"])
+                assert flow.locator(".chsh-single-flow-detector[data-lit='true'] .chsh-measured-check").is_visible()
             snap(page,f"{width}-stage4-referee")
             page.locator("#chsh-journey-compare").click()
             assert page.locator("#chsh-quantum-comparison").is_visible()

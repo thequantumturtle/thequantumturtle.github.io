@@ -144,7 +144,7 @@ function buildSingleFlow(panel,kind){
 function buildCompactLocalFlow(panel){
  const svg=svgNode(null,"svg","chsh-single-flow chsh-compact-local-flow",{viewBox:"0 0 176 94",width:"100%",height:"auto",role:"img",focusable:"false"});
  svg.dataset.kind="local";svg.dataset.compact="true";
- const status=svgText(svg,"chsh-local-status",4,11,"",14,800,"start");
+ const status=svgText(svg,"chsh-local-status",4,13,"",14,800,"start");
  const body=svgNode(svg,"g",null,{transform:"translate(0 14)"});
  const paths=["M67 37 C80 37 79 15 91 15 H97","M67 37 C80 37 79 59 91 59 H97"];
  const branchPaths=paths.map((d,bit)=>{
@@ -195,14 +195,29 @@ function rotateSingleFlow(part,angle){
 }
 function renderSingleExperiment(panel,options){
  if(!panel)return;
- const o=options||{},p=publicProbability(o.probability0);
+  const o=options||{};
  const kind=o.kind==="local"?"local":o.kind==="conditional"?"conditional":"single";
  const local=kind==="local",compact=local&&Boolean(o.compact);
+  // Competition: use the same local geometry without ever accepting a private
+  // angle, probability, or bit. A cleared dial and placeholders are not data.
+  if(compact&&o.private===true){
+   let view=singleFlows.get(panel);
+   if(!view||panel.firstChild!==view.svg||view.svg.dataset.private!=="true"){
+    view=buildCompactLocalFlow(panel);singleFlows.set(panel,view);
+    view.svg.dataset.private="true";view.svg.dataset.source="pair";view.svg.dataset.status="private";
+    view.svg.setAttribute("aria-label","Bob's local qubit from the entangled pair. Measurement basis and answer private until the referee reveal.");
+    view.status.textContent="Basis private";
+    view.basis.replaceChildren();view.basisAngle.textContent="?";
+    view.percents.forEach(label=>label.textContent="?");
+   }
+   return;
+  }
+  const p=publicProbability(o.probability0);
  if((!local&&!Number.isFinite(o.preparedAngle))||!Number.isFinite(o.measurementAngle)||p===null){
   panel.replaceChildren();singleFlows.delete(panel);return;
  }
  let view=singleFlows.get(panel);
- if(!view||panel.firstChild!==view.svg||view.kind!==kind||Boolean(view.compact)!==compact){
+  if(!view||panel.firstChild!==view.svg||view.kind!==kind||Boolean(view.compact)!==compact||view.svg.dataset.private==="true"){
   view=compact?buildCompactLocalFlow(panel):buildSingleFlow(panel,kind);singleFlows.set(panel,view);
  }
  const bit=(o.bit===0||o.bit===1)?o.bit:null;

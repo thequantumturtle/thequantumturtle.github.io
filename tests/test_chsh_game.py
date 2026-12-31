@@ -399,10 +399,10 @@ with sync_playwright() as pw:
     phone.locator("#chsh-journey-measure").wait_for(state="visible")
     assert phone.locator("#chsh-story").is_hidden()
     assert phone.locator("#chsh-journey-x").inner_text() == "1"
-    assert phone.locator("#chsh-journey-alice-tool .chsh-qvis-axis").evaluate("(el) => el.style.getPropertyValue('--qvis-angle')") == "-45deg"
+    assert phone.locator("#chsh-journey-alice-tool .chsh-single-flow-basis").evaluate("(el) => el.style.getPropertyValue('--flow-angle')") == "-45deg"
     assert phone.locator("#chsh-journey-bob-tool [data-private='true']").is_visible()
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count() == 0
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count() == 0
     phone.set_viewport_size({"width": 320, "height": 720})
     assert phone.locator(".chsh-qpair > span").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
     assert phone.locator(".chsh-qpair").evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
@@ -415,14 +415,14 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-quantum-outcome").is_visible()
     assert "LOSS" in phone.locator("#chsh-quantum-outcome").inner_text() or "WIN" in phone.locator("#chsh-quantum-outcome").inner_text()
     assert "85.36%" in phone.locator("#chsh-journey-pair-chance").inner_text()
-    assert phone.locator("#chsh-journey-alice-tool .chsh-qvis-detector[data-lit='true']").inner_text() == phone.locator("#chsh-journey-a").inner_text()
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").inner_text() == phone.locator("#chsh-journey-b").inner_text()
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").is_visible()
+    assert phone.locator("#chsh-journey-alice-tool .chsh-single-flow-detector[data-lit='true']").get_attribute("data-bit") == phone.locator("#chsh-journey-a").inner_text()
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").get_attribute("data-bit") == phone.locator("#chsh-journey-b").inner_text()
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count() == 2
     phone.locator("#chsh-journey-repeat").click()
     assert phone.locator("#chsh-journey-y").text_content() == "?"
     assert phone.locator("#chsh-journey-b").text_content() == "?"
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-axis").count() == 0
-    assert phone.locator("#chsh-journey-bob-tool .chsh-qvis-detector[data-lit='true']").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count() == 0
+    assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count() == 0
     assert phone.locator("#chsh-journey-pair-chance").is_hidden()
     assert phone.locator("#chsh-story").get_attribute("data-phase") == "quantum-receive"
     assert phone.locator(".chsh-story-qubit:visible").count() == 2
