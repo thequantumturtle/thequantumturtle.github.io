@@ -424,9 +424,8 @@ with sync_playwright() as pw:
     assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-axis").count() == 0
     assert phone.locator("#chsh-journey-bob-tool .chsh-single-flow-detector[data-lit='true']").count() == 0
     assert phone.locator("#chsh-journey-pair-chance").is_hidden()
-    assert phone.locator("#chsh-story").get_attribute("data-phase") == "quantum-receive"
-    assert phone.locator(".chsh-story-qubit:visible").count() == 2
-    phone.locator("#chsh-journey-prepare").click()
+    assert phone.locator("#chsh-story").is_hidden()
+    assert "1/10 played" in phone.locator("#chsh-journey-divider").inner_text()
     phone.locator("#chsh-journey-measure").click()
     phone.evaluate("""() => {
         let seed = 123456789;
