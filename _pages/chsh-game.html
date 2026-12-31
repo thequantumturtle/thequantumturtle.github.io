@@ -906,7 +906,7 @@ author_profile: false
 .chsh-plan-corner{display:grid;align-content:center;text-align:center;font-size:.76rem;line-height:1.2;color:#4d6255;font-weight:750}
 .chsh-plan-matrix button{min-width:0;min-height:44px;padding:3px 2px;border:2px solid #b7a88b;border-radius:8px;background:#fffaf0;color:#3c463c;text-align:center;line-height:1.2;font-weight:750;font-size:.8rem}
 .chsh-plan-matrix button:focus-visible{outline:2px solid #1a4b79;outline-offset:1px}
-.chsh-plan-matrix [data-plan-setting]{background:#e0f1e6;border-color:#77a087;display:grid;place-content:center;gap:1px}
+.chsh-plan-matrix [data-plan-setting]{background:#e0f1e6;border-color:#77a087;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:1px}
 .chsh-plan-matrix [data-plan-setting^="b"]{background:#e3ebf2;border-color:#8c9eae}
 .chsh-plan-matrix [data-plan-setting][aria-pressed="true"]{border-color:#365d49;box-shadow:inset 0 0 0 1px #365d49;background:#d6e9dc}
 .chsh-plan-matrix [data-plan-setting^="b"][aria-pressed="true"]{background:#dbe8f0;border-color:#344f69;box-shadow:inset 0 0 0 1px #344f69}
@@ -921,7 +921,7 @@ author_profile: false
 .chsh-plan-setting-angle .chsh-qvis-orthogonal{border-top-width:1px}
 .chsh-plan-setting-angle .chsh-qvis-orthogonal::after{width:3px;height:3px;right:-1px;top:-2px}
 .chsh-plan-setting-angle .chsh-qvis-hub{width:4px;height:4px;border-width:1px}
-.chsh-plan-matrix [data-lesson-pair]{display:grid;place-content:center;gap:1px;font-weight:700}
+.chsh-plan-matrix [data-lesson-pair]{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:1px;font-weight:700}
 .chsh-plan-matrix [data-lesson-pair][data-linked="true"]{border-color:#668c72;border-style:dashed;background:#edf3e8}
 .chsh-plan-matrix [data-lesson-pair] .chsh-plan-pair-state{color:#554177}
 .chsh-plan-matrix [data-lesson-pair][aria-pressed="true"]{box-shadow:inset 0 -3px #80659e}
@@ -955,7 +955,7 @@ author_profile: false
 .chsh-plan-preview #chsh-plan-joint{min-width:0}
 @media(min-width:768px){
  .chsh-plan-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
- .chsh-plan-matrix{margin-top:0}
+ .chsh-plan-matrix{margin-top:0;grid-template-rows:repeat(3,72px)}
 }
 @media(max-width:767px){
  .chsh-plan-preview{padding:4px 5px}
@@ -963,7 +963,7 @@ author_profile: false
  .chsh-plan-summary{margin-top:3px;padding:4px 6px}
  .chsh-plan-summary .chsh-track{margin:4px 0 3px}
 }
-/* In open planning, distinguish two tool axes from any qubit-state arrow.
+/* In open planning, distinguish two measurement axes from any qubit-state arrow.
    The angle comparison and joint win labels remain predictions. */
 .chsh-plan-preview .chsh-system-branch{transition:none}
 .chsh-plan-preview .chsh-system-branch[data-win="true"]{stroke:#57446f}
@@ -981,7 +981,7 @@ author_profile: false
 .chsh-plan-gap{display:grid;place-items:center;align-content:center;text-align:center;color:#4c3c66;font-size:.76rem;line-height:1.15;min-width:0}
 #chsh-plan-relative-angles{display:block;width:100%;max-width:96px;height:auto;overflow:hidden}
 #chsh-plan-angle-gap{font-weight:850;font-size:.86rem;white-space:nowrap;color:#4c3c66}
-#chsh-plan-preview-note{background:#e6eee3;border:1px solid #9bb2a0;border-radius:6px;padding:5px;color:#234d38;font-weight:800}
+#chsh-plan-preview-note{min-height:calc(2.6em + 10px);background:#e6eee3;border:1px solid #9bb2a0;border-radius:6px;padding:5px;color:#234d38;font-weight:800}
 #chsh-plan-local-chances{font-weight:750}
 @media(max-width:360px){
  .chsh-plan-preset{font-size:.72rem}
@@ -1000,7 +1000,7 @@ author_profile: false
  .chsh-plan-setting-angle .chsh-qvis-dial{width:22px;height:22px}
  .chsh-plan-setting-angle{font-size:.9rem}
  .chsh-plan-pair-win{font-size:.93rem}
- .chsh-plan-summary-heading{font-size:.72rem}
+ .chsh-plan-summary-heading{font-size:.72rem;flex-direction:column;align-items:flex-start;gap:1px}
  #chsh-lesson-plan-expected{font-size:.93rem}
 }
 @media(max-width:360px){

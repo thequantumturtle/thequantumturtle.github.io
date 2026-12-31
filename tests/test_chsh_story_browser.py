@@ -1229,7 +1229,7 @@ with sync_playwright() as pw:
                 assert page.evaluate("""() => {
                     const nodes=[document.querySelector('#chsh-plan-angle'),...document.querySelectorAll('#chsh-lesson-pairs button'),document.querySelector('#chsh-lesson-agree')];
                     return nodes.every((node,i)=>node===window.plannerNodes[i]&&[node.getBoundingClientRect().top,node.getBoundingClientRect().left,node.getBoundingClientRect().height].every((v,j)=>Math.abs(v-window.plannerBounds[i][j])<=1))&&Math.abs(scrollY-window.plannerScroll)<=1;
-                }"""),(width,angle)
+                }"""),(width,angle,page.evaluate("""() => ({before:window.plannerBounds,after:window.plannerNodes.map(n=>[n.getBoundingClientRect().top,n.getBoundingClientRect().left,n.getBoundingClientRect().height]),scroll:[window.plannerScroll,scrollY]})"""))
             # Selection always shows a pair affected by the active slider.
             # Picking an unrelated setting or pair updates the linked selection
             # without drawing outcomes or changing any angles.
