@@ -285,9 +285,9 @@ function buildJointSystem(panel,winMode=false){
  const svg=svgNode(null,"svg","chsh-system-flow",{viewBox:"0 0 340 159",width:"100%",height:"auto",role:"img",focusable:"false"});
  /* The open planner reserves one column for winning-path labels. The
     practice display retains its original geometry and measured-state styling. */
- const aliceX=winMode?158:210,bobX=winMode?195:251,chanceX=winMode?282:334;
+ const aliceX=winMode?145:210,bobX=winMode?182:251,chanceX=winMode?282:334;
  const rows=jointKeys.map((key,i)=>{
-  const y=33+36*i,d=winMode?"M56 87 C83 87 106 "+y+" 121 "+y+" H136":"M56 87 C96 87 120 "+y+" 161 "+y+" H188";
+  const y=33+36*i,d=winMode?"M56 87 C83 87 96 "+y+" 108 "+y+" H123":"M56 87 C96 87 120 "+y+" 161 "+y+" H188";
   svgNode(svg,"path","chsh-system-guide",{d,fill:"none",stroke:"#b3a8c1","stroke-width":1.2,"stroke-dasharray":"3 3"});
   return {key,y,d};
  });
@@ -356,6 +356,9 @@ function renderJointSystem(panel,options){
   row.bits.forEach((badge,j)=>{badge.dataset.lit=String(compatible[i]&&(j===0?alice!==null:bob!==null));});
   row.percent.textContent=winMode?(100*probability).toFixed(2)+"%":pct(probability);
   if(winMode){
+   // Reserve space for the full two-decimal label across browser fonts.
+   row.percent.setAttribute("textLength",String(row.percent.textContent.length>=6?75:62));
+   row.percent.setAttribute("lengthAdjust","spacingAndGlyphs");
    const wins=winning(row.key);
    row.group.dataset.win=String(wins);
    row.path.dataset.win=String(wins);

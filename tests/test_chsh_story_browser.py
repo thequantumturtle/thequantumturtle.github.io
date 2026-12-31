@@ -130,6 +130,16 @@ def assert_plan_preview(page,index,angles):
         assert isclose(marginal,.5,abs_tol=1e-10)
     assert abs(sum(p for bits,p in zip(("00","01","10","11"),probabilities) if bits in win_rows)-expected_win)<1e-10
     assert joint.locator(".chsh-system-percent").all_text_contents()==[f"{100*p:.2f}%" for p in expected]
+    # Real rendered column separation, including full-width 50.00% labels.
+    # Merely checking viewBox bounds misses collisions with neighboring bits.
+    column_gaps=joint.evaluate("""svg => [...svg.querySelectorAll('.chsh-system-row')].map(row=>{
+      const bits=[...row.querySelectorAll('.chsh-system-bit-box')].map(n=>n.getBBox());
+      const chance=row.querySelector('.chsh-system-percent').getBBox();
+      const win=row.querySelector('.chsh-system-win-tag').getBBox();
+      return [bits[1].x-bits[0].x-bits[0].width,
+        chance.x-bits[1].x-bits[1].width,win.x-chance.x-chance.width];
+    })""")
+    assert all(gap>=3 for row in column_gaps for gap in row),(index,angles,column_gaps)
     win=f"{100*expected_win:.2f}%"
     assert page.locator(f'[data-lesson-pair="{index}"] .chsh-plan-pair-win').inner_text()==win
     note=page.locator("#chsh-plan-preview-note").inner_text()
