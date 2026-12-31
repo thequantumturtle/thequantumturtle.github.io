@@ -138,7 +138,7 @@ with sync_playwright() as pw:
     assert "Need different" in page.locator("#chsh-pair-selected").inner_text()
     assert "Match 14.6%" in page.locator("#chsh-pair-correlation").inner_text()
     assert "Differ 85.4%" in page.locator("#chsh-pair-correlation").inner_text()
-    assert page.locator("#chsh-pair-alice .chsh-single-flow-basis").evaluate("(el) => el.style.getPropertyValue('--flow-angle')") == "-45deg"
+    assert page.locator("#chsh-pair-alice .chsh-qvis-axis").evaluate("(el) => el.style.getPropertyValue('--qvis-angle')") == "-45deg"
     assert "0: 50%" in page.locator("#chsh-pair-correlation").inner_text()
     assert "1: 50%" in page.locator("#chsh-pair-correlation").inner_text()
     page.evaluate("""() => {
