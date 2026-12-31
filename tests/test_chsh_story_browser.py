@@ -241,7 +241,8 @@ with sync_playwright() as pw:
         page.evaluate("""() => {
             window.journeyRandomCalls=0;
             const model=window.QTMeasurement;
-            const rng=()=>{window.journeyRandomCalls++;return 0.99;};
+            window.journeyRngValues=[];
+            const rng=()=>{window.journeyRandomCalls++;return window.journeyRngValues.shift()??0.99;};
             window.QTMeasurement={...model,
                 randomQuestionPair:()=>model.randomQuestionPair(rng),
                 sampleRound:(x,y,settings)=>model.sampleRound(x,y,settings,rng)};
@@ -307,6 +308,7 @@ with sync_playwright() as pw:
         assert "need different answers" in page.locator("#chsh-quantum-outcome").inner_text()
         assert "Before measuring" in page.locator("#chsh-journey-pair-chance").inner_text()
         snap(page,f"{width}-quantum-result")
+        page.evaluate("window.journeyRngValues=[0,0,0,0.99]")
         page.locator("#chsh-journey-repeat").click()
         assert story.is_hidden()
         assert page.evaluate("window.journeyRandomCalls") == 6
@@ -317,7 +319,7 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-journey-pair-chance").text_content()==""
         page.locator("#chsh-journey-measure").click()
         page.locator("#chsh-quantum-outcome").wait_for(state="visible")
-        assert "2/10 played · 2 won" in page.locator("#chsh-journey-divider").inner_text()
+        assert "2/10 played · 1 won" in page.locator("#chsh-journey-divider").inner_text()
         assert page.locator("#chsh-journey-compare").inner_text()=="Simulate 8 remaining rounds"
         page.locator("#chsh-journey-compare").click()
         assert page.evaluate("window.journeyRandomCalls")==40
@@ -325,9 +327,11 @@ with sync_playwright() as pw:
         assert page.locator("#chsh-quantum-comparison").is_visible()
         assert page.locator(".chsh-qpair").is_hidden()
         assert page.locator("#chsh-quantum-ten span").count()==10
+        assert page.locator("#chsh-quantum-ten span").evaluate_all("(rows)=>rows.slice(0,2).map(r=>r.dataset.win)")==["true","false"]
+        assert page.locator("#chsh-classical-ten span").evaluate_all("(rows)=>rows.slice(0,2).map(r=>r.dataset.win)")==["false","true"]
         snap(page,f"{width}-comparison")
-        assert page.locator("#chsh-classical-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==0
-        assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==100
+        assert page.locator("#chsh-classical-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==10
+        assert page.locator("#chsh-quantum-observed-bar").evaluate("(el)=>parseFloat(el.style.width)")==90
         assert page.locator("#chsh-journey-adjust").is_hidden()
         page.locator("#chsh-journey-compare").click()
         assert page.locator("#chsh-quantum-journey-title").inner_text()=="Quantum challenge complete"

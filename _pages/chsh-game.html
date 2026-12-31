@@ -2396,7 +2396,7 @@ el("chsh-journey-measure").addEventListener("click",()=>{
   journeyPhase("result");
   /* A timed reveal must not undo the learner's manual scroll. */
   if(document.activeElement===measure||document.activeElement===document.body)result.focus({preventScroll:true});
-  if(journeyPlayed.length===10)journeyAfter(()=>finishJourneyTen(),1200);
+  if(journeyPlayed.length===10)journeyAfter(()=>finishJourneyTen(false),1200);
  },500);
 });
 function updateJourneyResultActions(){
@@ -2414,7 +2414,7 @@ function sampleComparisonRound(){
  const {x,y}=QTMeasurement.randomQuestionPair();
  return {classicalWon:!(x&&y),quantumWon:sampleQuantum(x,y,journeySettings).won};
 }
-function renderComparison(size,rows){
+function renderComparison(size,rows,align=true){
  const ten=size===10;
  journeyComparisonSize=size;
  const section=el("chsh-quantum-comparison");section.dataset.size=String(size);
@@ -2450,6 +2450,7 @@ function renderComparison(size,rows){
  el("chsh-journey-repeat").hidden=true;el("chsh-journey-compare").classList.remove("secondary");
  el("chsh-journey-compare").textContent=ten?"Compare 1,000 fresh rounds":"Sample another 1,000 rounds";
  journeyPhase("comparison");
+ if(!align)return;
  /* Align the comparison on entry, not on a timer. Keep the title and the
     two cards together; on a short phone the learner can scroll to the actions. */
  el("chsh-comparison-title").focus({preventScroll:true});
@@ -2459,11 +2460,11 @@ function renderComparison(size,rows){
  const grid=section.querySelector(".chsh-quantum-compare-grid").getBoundingClientRect();
  if(title.top<safeTop||grid.bottom>window.innerHeight-8)window.scrollBy({top:title.top-safeTop,behavior:"instant"});
 }
-function finishJourneyTen(){
+function finishJourneyTen(align=true){
  if(root.dataset.journeyPhase!=="result"||!journeyLastRound)return;
  stopJourneyTimer();
  if(!journeyTen)journeyTen=[...journeyPlayed.map(({x,y,won})=>({classicalWon:!(x&&y),quantumWon:won})),...Array.from({length:10-journeyPlayed.length},sampleComparisonRound)];
- renderComparison(10,journeyTen);
+ renderComparison(10,journeyTen,align);
 }
 el("chsh-journey-compare").addEventListener("click",()=>{
  if(root.dataset.matchView!=="quantum-journey"||!["result","comparison"].includes(root.dataset.journeyPhase))return;
