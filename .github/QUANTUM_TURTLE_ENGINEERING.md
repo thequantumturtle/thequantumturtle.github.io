@@ -85,6 +85,12 @@ Make user playtests short and precise: identify one journey, expected visual/sta
 
 Keep anonymous feedback private and separate from analytics. Collect only purpose-bound allowlisted application/version/stage/screen metadata and optional learner-provided feedback. Verify the receiving service and access controls before enabling collection; a mocked POST is not proof of private production storage. Never put private keys or feedback contents in public code, analytics or public issues.
 
+### Analytics hygiene
+
+For manual development or agent/browser QA on the production site, enter through a URL with `qt_dev=1` (use `&qt_dev=1` if there are already query parameters). This opts the current tab into GA4 debug mode across same-origin navigation until the tab closes or a URL with `qt_dev=0` clears the marker. Local loopback previews are also debug traffic. With no opt-in the public page uses the original analytics configuration; public campaign URLs must never carry the development flag. The tab marker contains only a one-bit setting, not an identifier or feedback. If storage is blocked, include the option on each test page.
+
+Before enabling permanent exclusion, configure the GA4 Developer Traffic data filter in **Testing** mode. Verify the tagged page view and learning events appear in DebugView and are identified by the test filter, while a clean browser and the public LinkedIn campaign link remain unmarked. Only activate after owner approval and successful verification, because excluded future data cannot be recovered. The filter cannot retroactively cleanse historical data; use report segments as estimates and do not exclude all ChatGPT referrals. See [GA4 developer traffic filters](https://support.google.com/analytics/answer/13296662) and run `node --test tests/test_ga4_developer_mode.js` before changing the shared analytics provider. Do not send synthetic feedback to the private production database for routine QA; analytics debug mode affects analytics only.
+
 Do not overwrite the last working experience when attempting a risky redesign. Preserve a known-good commit or PR for rollback; avoid force-pushing shared branches. Record exact failed checks, fix and rerun on the new head. Never weaken tests simply to get a green run. Keep work and release reports honest and concise.
 
 ## 6. Agent handoff
