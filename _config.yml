@@ -156,8 +156,8 @@ analytics:
 # Learning feedback stays disabled until the owner installs and verifies the
 # private insert-only endpoint. Only a browser-publishable key belongs here.
 learning_feedback:
-  endpoint: ""
-  publishable_key: ""
+  endpoint: "https://mzwzbhfnuurruyaoynmr.supabase.co/rest/v1/rpc/qt_submit_learning_feedback"
+  publishable_key: "sb_publishable_Dkj7DX0XUlBeYnIte-IrKw_I-_9Y31T"
 
 # Reading Files
 include:

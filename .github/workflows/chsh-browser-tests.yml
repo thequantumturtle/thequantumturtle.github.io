@@ -20,6 +20,7 @@ on:
       - '_config.yml'
       - 'tests/test_qt_learning_feedback.js'
       - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_chsh_feedback_live.py'
       - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   pull_request:
@@ -41,9 +42,15 @@ on:
       - '_config.yml'
       - 'tests/test_qt_learning_feedback.js'
       - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_chsh_feedback_live.py'
       - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   workflow_dispatch:
+    inputs:
+      live_feedback:
+        description: Send one marked synthetic feedback submission (owner cleanup required)
+        type: boolean
+        default: false
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -68,6 +75,11 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install chromium --with-deps
       - run: python tests/test_chsh_feedback_browser.py
+      - name: Verify real private feedback transport (release only)
+        # Only the original, owner-authorized release PR or an explicit manual
+        # dispatch may submit real synthetic feedback. Never a fork or master push.
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.number == 110 && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && inputs.live_feedback) }}
+        run: python tests/test_chsh_feedback_live.py
       - run: python tests/test_chsh_game.py
       - run: python tests/test_chsh_story_browser.py
       - name: Save story viewport screenshots

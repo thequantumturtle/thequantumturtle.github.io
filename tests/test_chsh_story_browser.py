@@ -51,7 +51,7 @@ def route_built_assets(page):
 
 def snap(page, name):
     page.screenshot(path=str(out / f"{name}.png"))  # Preserve evidence even when a guard fails.
-    if page.locator(".qt-feedback-open").is_visible():
+    if page.url.startswith("http") and page.locator(".qt-feedback-open").is_visible():
         # Enabled feedback occupies the theme's existing footer whitespace,
         # not lesson space. Hiding the launcher must not change page height.
         geometry=page.evaluate("""() => {
