@@ -17,6 +17,8 @@ on:
       - 'assets/js/chsh-engagement.js'
       - 'assets/css/qt-learning-feedback.css'
       - '_includes/learning-feedback.html'
+      - '_includes/analytics-providers/google-analytics-4.html'
+      - 'tests/test_ga4_developer_mode.js'
       - '_config.yml'
       - 'tests/test_qt_learning_feedback.js'
       - 'tests/test_chsh_feedback_browser.py'
@@ -39,6 +41,8 @@ on:
       - 'assets/js/chsh-engagement.js'
       - 'assets/css/qt-learning-feedback.css'
       - '_includes/learning-feedback.html'
+      - '_includes/analytics-providers/google-analytics-4.html'
+      - 'tests/test_ga4_developer_mode.js'
       - '_config.yml'
       - 'tests/test_qt_learning_feedback.js'
       - 'tests/test_chsh_feedback_browser.py'
@@ -65,6 +69,7 @@ jobs:
           node tests/test_chsh_measurement_view.js
           node --test tests/test_chsh_story.js
           node --test tests/test_qt_learning_feedback.js
+          node --test tests/test_ga4_developer_mode.js
       - name: Validate feedback configuration
         run: ruby tests/test_feedback_config.rb
       - name: Build Jekyll site
