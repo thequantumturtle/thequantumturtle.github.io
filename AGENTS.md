@@ -14,6 +14,7 @@ These instructions apply to work in this repository. This is Daniel Justice's Je
 - Keep the mathematical model, public state, rendering and controls distinct. Reuse existing helpers; extend tests when extending behavior.
 - Never conflate observed results with predicted chances, conditionals with unconditioned local statistics, or a simulator with experimental hardware.
 - Preserve mobile readability, safe touch targets, fixed-header visibility, intentional scrolling, keyboard and reduced-motion behavior. Do not hide private data merely with CSS.
+- Treat the latest verified deployed UI as the visual and interaction baseline. Capture representative rendered screenshots before code changes; compare matched screens before and after with an independent reviewer. Preserve existing artwork, components, typography, colors, terminology, navigation and mobile layout; unintended design, interaction or educational regression blocks release even with green CI.
 - Start from the latest master on a scoped branch. Do not make unrelated edits. Verify checks and obtain independent review appropriate to the risk before merging; follow the release checklist. Report actual evidence and any unverified behavior, especially on a real phone.
 
 Checkpoint substantial work in GitHub early. At a substantial PR boundary, before a new learning stage, or when context recovery outweighs implementation, recommend a fresh conversation and provide a concise copyable handoff with the verified repository state and next task. Do not wait for context exhaustion.

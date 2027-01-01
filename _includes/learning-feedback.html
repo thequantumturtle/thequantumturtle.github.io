@@ -1,0 +1,30 @@
+{% assign feedback_key_prefix = site.learning_feedback.publishable_key | slice: 0, 15 %}
+<section class="qt-learning-feedback" id="qt-learning-feedback"
+  data-endpoint="{{ site.learning_feedback.endpoint | escape }}"
+  data-public-key="{% if feedback_key_prefix == 'sb_publishable_' %}{{ site.learning_feedback.publishable_key | escape }}{% endif %}">
+  <button type="button" class="qt-feedback-open" hidden>Give feedback</button>
+  <dialog class="qt-feedback-dialog" aria-labelledby="qt-feedback-title">
+    <form class="qt-feedback-form">
+      <h2 id="qt-feedback-title">Give feedback</h2>
+      <p class="qt-feedback-context"></p>
+      <p>No account or name needed. Your feedback is private. Please don’t include personal information.</p>
+      <label for="qt-feedback-category">What did you notice?</label>
+      <select id="qt-feedback-category" required>
+        <option value="" selected>Choose an option</option>
+        <option value="confusing">Something was confusing</option>
+        <option value="bug">Something didn’t work</option>
+        <option value="suggestion">I have a suggestion</option>
+        <option value="helpful">Something helped me learn</option>
+        <option value="other">Something else</option>
+      </select>
+      <label for="qt-feedback-comment">Tell us more (optional)</label>
+      <textarea id="qt-feedback-comment" rows="4" maxlength="1000" autocomplete="off"></textarea>
+      <p class="qt-feedback-status" role="status" aria-live="polite"></p>
+      <div class="qt-feedback-actions">
+        <button type="button" class="qt-feedback-close">Close</button>
+        <button type="submit" class="qt-feedback-send">Send feedback</button>
+      </div>
+      <p class="qt-feedback-privacy"><a href="{{ '/terms/' | relative_url }}">Privacy policy</a></p>
+    </form>
+  </dialog>
+</section>

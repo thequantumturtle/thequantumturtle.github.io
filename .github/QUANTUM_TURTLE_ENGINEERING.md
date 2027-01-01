@@ -7,7 +7,7 @@ Apply this workflow to interactive learning tools. [AGENTS.md](../AGENTS.md) is 
 1. Define one learning objective, the intended audience, the key action, and a measurable improvement. Reproduce the reported issue in the current version before changing it when practical.
 2. Establish the mathematical/physical model and invariants, including terminology, units, allowed settings, private/public information, and the meaning of probabilities and observations. Use a pure, independently testable calculation layer.
 3. Plan the interaction and mobile layout. Identify stable, intermediate and terminal states, which settings are editable, what triggers a sample, and what happens on repeat, cancel, reset or navigation.
-4. Inspect the authoritative current master, related files and existing regression tests. Work in a scoped branch/PR, protect existing pages, and avoid unrelated formatting, dependencies or broad redesigns.
+4. Inspect the authoritative current master, related files and existing regression tests. Confirm the deployed implementation and capture representative baseline screenshots before changing the UI; retain exact commit, viewport, state and scroll evidence. Work in a scoped branch/PR, protect existing pages, and avoid unrelated formatting, dependencies or broad redesigns.
 5. Implement and test incrementally. Preserve the API and DOM structure where possible; move reusable pure physics or view logic into modules when it reduces coupling. Let each visual state derive from actual committed state rather than a timer or CSS trick.
 6. Review the rendered experience and science; obtain an independent review appropriate to the risk before merging. Test deployment and solicit targeted human/phone feedback.
 
@@ -72,7 +72,7 @@ Attach evidence to the PR or a concise report. Check only what was actually veri
 - [ ] Latest master used; one scoped change and clear learning objective or bug.
 - [ ] Scientific invariants, angle units, private/public boundary, accessibility and current copy reviewed.
 - [ ] Targeted deterministic regression plus relevant existing tests pass on the exact head, with commands/run links.
-- [ ] Jekyll-built browser tests pass; viewport screenshots inspected (not merely generated).
+- [ ] Jekyll-built browser tests pass; compare matched before/after screenshots from the authoritative deployed baseline and exact candidate head. Independent reviewer confirms only intended visual, interaction and educational changes; any unintended regression blocks release even when CI passes.
 - [ ] Repeated taps, angle changes, navigation, interrupted animation and reduced motion checked as applicable; no unexpected focus/scroll or clipping.
 - [ ] Review appropriate to the selected tier and risk completed (independent where required); findings resolved or explicitly identified. No manufactured reviewer claim.
 - [ ] User-authorized merge of the verified head only; keep main/master and unrelated work intact. Confirm merge result and deployment status separately.
@@ -82,6 +82,8 @@ Attach evidence to the PR or a concise report. Check only what was actually veri
 ## 5. Feedback and maintenance
 
 Make user playtests short and precise: identify one journey, expected visual/state response, settings, and device(s). Ask for screenshots or a recording when motion is the problem. Diagnose the experience, not just the reported symptom. Add a regression that would have caught the defect and compare the new rendered screen against the stable baseline.
+
+Keep anonymous feedback private and separate from analytics. Collect only purpose-bound allowlisted application/version/stage/screen metadata and optional learner-provided feedback. Verify the receiving service and access controls before enabling collection; a mocked POST is not proof of private production storage. Never put private keys or feedback contents in public code, analytics or public issues.
 
 Do not overwrite the last working experience when attempting a risky redesign. Preserve a known-good commit or PR for rollback; avoid force-pushing shared branches. Record exact failed checks, fix and rerun on the new head. Never weaken tests simply to get a green run. Keep work and release reports honest and concise.
 

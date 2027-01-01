@@ -4,6 +4,7 @@ title: "CHSH: Alice & Bob's Quantum Challenge"
 permalink: /learn/chsh-game/
 author_profile: false
 ---
+<link rel="stylesheet" href="../../assets/css/qt-learning-feedback.css">
 <style>
 .chsh{
  --outcome-0:#176f71;--outcome-1:#87436d;
@@ -1559,6 +1560,9 @@ html:has(.chsh[data-match-view="quantum-journey"][data-journey-phase="measuring"
 <p>For the entangled |Φ⁺⟩ state, angle α specifies the real measurement basis with vectors cos(α)|0⟩ + sin(α)|1⟩ and its orthogonal partner. Bob uses angle β in the same way. Their correlation is E = cos(2(α−β)). The browser centrally samples the joint distribution of the two measurement outcomes. Each individual answer is uniformly random, independent of the other player's question; the measurement settings affect how the two outcomes are correlated, not either individual distribution. Thus entanglement cannot send a message. The favorable correlation raises the team's expected win rate without predetermining a win, and finite samples can be above or below the theoretical limits. Changing settings clears prior results. Classical practice can deviate from the selected plan; the statistics show how often this happens.</p>
 <p>This is a local browser simulation, not an experiment on quantum hardware. In classical play, Alice sees only her local question and Bob follows his committed rule. In quantum play, the computer performs both simulated measurements and displays their results; the central joint sampling reproduces the no-signaling quantum statistics, rather than simulating two physically separated devices. <a href="/learn/">Explore more Quantum Play Lab activities</a>.</p>
 </details></div></div>
+{% include learning-feedback.html %}
+<script src="../../assets/js/qt-learning-feedback.js"></script>
+<script src="../../assets/js/chsh-engagement.js"></script>
 <script src="../../assets/js/qt-measurement.js"></script>
 <script src="../../assets/js/chsh-measurement-view.js"></script>
 <script src="../../assets/js/chsh-story.js"></script>
@@ -1974,6 +1978,7 @@ el("chsh-single-measure").addEventListener("click",()=>{
  journeyAfter(()=>{
   const counts=singleSamples[key]??=[0,0];counts[bit]++;
   singleLast=bit;singleMeasured=true;
+  window.CHSHLearning?.complete("single_qubit","sampled");
   /* Keep the repeat measurement button in place; do not scroll to Next. */
   showSinglePractice(false,true);
   if(hadFocus&&(document.activeElement===document.body||document.activeElement===measure))measure.focus({preventScroll:true});
@@ -2119,6 +2124,7 @@ el("chsh-lesson-measure").addEventListener("click",()=>{
    const pair={a,b:QTMeasurement.sampleBob(angleA,angleB,a)};
    (lessonSamples[lessonSettingsKey(angleA,angleB)]??=[]).push(pair);
    lessonLast=pair;lessonPending=null;
+   window.CHSHLearning?.complete("entangled_pair","pair_revealed");
    root.dataset.lessonStep="bob-pulse";
    renderLessonTools(lessonAngle,lessonBobAngle,null,null,pair,false,"bob");
    renderLessonSystem(pair,null,true);
@@ -2275,7 +2281,7 @@ el("chsh-plan-angle").addEventListener("input",()=>{
 });
 el("chsh-lesson-plan-optimal").addEventListener("click",()=>{if(isLessonPlanning()){lessonSettings={...optimum};renderLessonPlan();}});
 el("chsh-lesson-next").addEventListener("click",()=>{if(root.dataset.journeyPhase==="lesson-practice"&&!lessonPending&&lessonHasMeasured())showLessonPlan();});
-el("chsh-lesson-agree").addEventListener("click",()=>{if(isLessonPlanning()){journeySettings={...lessonSettings};prepareJourneyPair();}});
+el("chsh-lesson-agree").addEventListener("click",()=>{if(isLessonPlanning()){journeySettings={...lessonSettings};window.CHSHLearning?.complete("quantum_strategy","agreement");prepareJourneyPair();}});
 el("chsh-lesson-skip").addEventListener("click",()=>{if(root.dataset.matchView==="quantum-journey"&&root.dataset.journeyPhase.startsWith("lesson-")&&!el("chsh-lesson-skip").hidden){journeySettings={...optimum};prepareJourneyPair();}});
 function clearJourneyAgreement(){
  el("chsh-journey-agreement").hidden=true;
@@ -2450,6 +2456,7 @@ function renderComparison(size,rows,align=true){
  el("chsh-journey-repeat").hidden=true;el("chsh-journey-compare").classList.remove("secondary");
  el("chsh-journey-compare").textContent=ten?"Compare 1,000 fresh rounds":"Sample another 1,000 rounds";
  journeyPhase("comparison");
+ if(!ten)window.CHSHLearning?.complete("quantum_game","comparison_thousand");
  if(!align)return;
  /* Align the comparison on entry, not on a timer. Keep the title and the
     two cards together; on a short phone the learner can scroll to the actions. */

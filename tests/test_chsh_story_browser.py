@@ -6,6 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import unquote, urlsplit
+import re
 from playwright.sync_api import sync_playwright
 
 url = Path("_site/learn/chsh-game/index.html").resolve().as_uri()
@@ -49,7 +50,30 @@ def route_built_assets(page):
     page.route("https://thequantumturtle.github.io/assets/**", serve)
 
 def snap(page, name):
-    page.screenshot(path=str(out / f"{name}.png"))
+    page.screenshot(path=str(out / f"{name}.png"))  # Preserve evidence even when a guard fails.
+    if page.url.startswith("http") and page.locator(".qt-feedback-open").is_visible():
+        # Enabled feedback occupies the theme's existing footer whitespace,
+        # not lesson space. Hiding the launcher must not change page height.
+        geometry=page.evaluate("""() => {
+          const button=document.querySelector('.qt-feedback-open');
+          const root=document.querySelector('#chsh').getBoundingClientRect();
+          const footer=document.querySelector('.page__footer').getBoundingClientRect();
+          const b=button.getBoundingClientRect(), height=document.documentElement.scrollHeight;
+          button.hidden=true;
+          const without=document.documentElement.scrollHeight;
+          button.hidden=false;
+          return {height,without,rootBottom:root.bottom,footerTop:footer.top,top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:innerWidth};
+        }""")
+        assert geometry["height"]==geometry["without"],(name,geometry)
+        assert geometry["top"]>=geometry["rootBottom"] and geometry["bottom"]<=geometry["footerTop"],(name,geometry)
+        assert geometry["left"]>=0 and geometry["right"]<=geometry["width"],(name,geometry)
+        if name.startswith(("430-","1280-")) and name.endswith(("-stage4-private","-stage4-referee","-stage4-ten")):
+            heading=page.locator("#chsh h1").bounding_box()
+            masthead=page.locator(".masthead").bounding_box()
+            # The deployed desktop heading's line box starts 11px behind
+            # the masthead, with its glyphs still readable. Prevent a larger
+            # shift; matched screenshots independently check the actual text.
+            assert heading["y"]+.30*heading["height"]>=masthead["y"]+masthead["height"]-2,(name,heading,masthead)
 
 def assert_plan_preview(page,index,angles):
     """Cross-check the selected question mapping and the actual plotted distribution.
@@ -1211,6 +1235,15 @@ with sync_playwright() as pw:
         for width,height in ((320,568),(390,844),(430,932),(768,1024),(1280,900)):
             page=browser.new_page(viewport={"width":width,"height":height},has_touch=width<=768,is_mobile=width<=430,reduced_motion="reduce")
             route_built_assets(page)
+            # Render the *enabled* layout even while the real service is
+            # unconfigured. This test-only endpoint is never contacted.
+            styled_html=Path("_site/learn/chsh-game/index.html").read_text()
+            for attr,value in (("data-endpoint","https://test.supabase.co/rest/v1/rpc/qt_submit_learning_feedback"),
+                               ("data-public-key","sb_publishable_test_only")):
+                styled_html,count=re.subn(rf'{attr}=(?:"[^"]*"|\'[^\']*\')',f'{attr}="{value}"',styled_html,count=1)
+                assert count==1,attr
+            page.route(styled_url,lambda route:route.fulfill(content_type="text/html",body=styled_html))
+            page.route("https://test.supabase.co/**",lambda route:route.abort())
             styles=[]
             page.on("response",lambda r:styles.append(r.status) if urlsplit(r.url).path=="/assets/css/main.css" else None)
             page.goto(styled_url)

@@ -1,0 +1,24 @@
+/* The site already reserves 9em of bottom padding before its footer. Place
+   the secondary launcher in that existing space, without changing document
+   height, scroll clamping, or the lesson itself. */
+.qt-learning-feedback{position:relative;height:0;max-width:1040px;margin:0 auto;text-align:right;font-family:system-ui,-apple-system,sans-serif;color:#443829}
+.qt-learning-feedback button,.qt-learning-feedback select,.qt-learning-feedback textarea{font:inherit}
+.qt-learning-feedback [hidden]{display:none!important}
+.qt-feedback-open,.qt-feedback-close,.qt-feedback-send{min-height:44px;padding:8px 14px;border:1px solid #b8a88c;border-radius:8px;background:#fffaf0;color:#365d49;font-weight:700;cursor:pointer}
+.qt-feedback-open{position:absolute;top:12px;right:0;background:transparent;font-size:.86rem}
+.qt-feedback-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);padding:20px;border:1px solid #b8a88c;border-radius:14px;background:#fffaf0;color:#443829;text-align:left;overflow:auto}
+.qt-feedback-dialog::backdrop{background:rgba(41,38,32,.56)}
+.qt-feedback-form{margin:0}
+.qt-feedback-form h2{font-size:1.2rem;margin:0 0 8px;color:#30493d}
+.qt-feedback-form p{font-size:.88rem;margin:0 0 12px;line-height:1.45}
+.qt-feedback-context{font-weight:700}
+.qt-feedback-form label{display:block;margin:12px 0 4px;font-size:.88rem;font-weight:700}
+.qt-feedback-form select,.qt-feedback-form textarea{box-sizing:border-box;width:100%;padding:8px;min-height:44px;border:1px solid #b8a88c;border-radius:6px;background:#fff;color:#443829;font-size:16px;margin:0}
+.qt-feedback-form textarea{resize:vertical}
+.qt-feedback-status:empty{display:none}
+.qt-feedback-status{margin-top:12px!important}
+.qt-feedback-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.qt-feedback-send{background:#365d49;color:#fff;border-color:#365d49}
+.qt-feedback-form button:disabled,.qt-feedback-form select:disabled,.qt-feedback-form textarea:disabled{opacity:.6;cursor:default}
+.qt-feedback-privacy{margin:12px 0 0!important;font-size:.78rem!important}
+.qt-learning-feedback :focus-visible{outline:3px solid #1a4b79;outline-offset:2px}

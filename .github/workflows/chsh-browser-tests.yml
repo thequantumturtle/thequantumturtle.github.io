@@ -13,6 +13,15 @@ on:
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
       - 'assets/js/chsh-story.js'
+      - 'assets/js/qt-learning-feedback.js'
+      - 'assets/js/chsh-engagement.js'
+      - 'assets/css/qt-learning-feedback.css'
+      - '_includes/learning-feedback.html'
+      - '_config.yml'
+      - 'tests/test_qt_learning_feedback.js'
+      - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_chsh_feedback_live.py'
+      - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   pull_request:
     paths:
@@ -26,8 +35,22 @@ on:
       - 'assets/js/qt-measurement.js'
       - 'assets/js/chsh-measurement-view.js'
       - 'assets/js/chsh-story.js'
+      - 'assets/js/qt-learning-feedback.js'
+      - 'assets/js/chsh-engagement.js'
+      - 'assets/css/qt-learning-feedback.css'
+      - '_includes/learning-feedback.html'
+      - '_config.yml'
+      - 'tests/test_qt_learning_feedback.js'
+      - 'tests/test_chsh_feedback_browser.py'
+      - 'tests/test_chsh_feedback_live.py'
+      - 'tests/test_feedback_config.rb'
       - '.github/workflows/chsh-browser-tests.yml'
   workflow_dispatch:
+    inputs:
+      live_feedback:
+        description: Send one marked synthetic feedback submission (owner cleanup required)
+        type: boolean
+        default: false
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -41,6 +64,9 @@ jobs:
           node --test tests/test_qt_measurement.js
           node tests/test_chsh_measurement_view.js
           node --test tests/test_chsh_story.js
+          node --test tests/test_qt_learning_feedback.js
+      - name: Validate feedback configuration
+        run: ruby tests/test_feedback_config.rb
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
@@ -48,6 +74,12 @@ jobs:
           destination: ./_site
       - run: pip install playwright
       - run: python -m playwright install chromium --with-deps
+      - run: python tests/test_chsh_feedback_browser.py
+      - name: Verify real private feedback transport (release only)
+        # Only the original, owner-authorized release PR or an explicit manual
+        # dispatch may submit real synthetic feedback. Never a fork or master push.
+        if: ${{ github.repository == 'thequantumturtle/thequantumturtle.github.io' && ((github.event_name == 'pull_request' && github.event.pull_request.number == 110 && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'workflow_dispatch' && inputs.live_feedback)) }}
+        run: python tests/test_chsh_feedback_live.py
       - run: python tests/test_chsh_game.py
       - run: python tests/test_chsh_story_browser.py
       - name: Save story viewport screenshots
